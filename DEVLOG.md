@@ -9,6 +9,35 @@ backlog; if you are looking for how something came to be the way it is, you are 
 
 ---
 
+## The app stops looking washed out — 2026-12-03
+
+One evening, four releases, each on Ben's word, all from screenshots of his phone. Version 1.3.0 →
+1.4.0. Detail in `logs/2026-12-03.md`; the rows are BTL-B162 to B170.
+
+**How it started.** A Dashboard screenshot with empty space in the climbing cards: *"can we add a
+'last climbed' x days ago message?"* (B162 — per discipline, one reader shared with the friend
+board). Then *"Any comments on overall text size for the widgets?"* — below the 18px headlines
+nearly everything was 10–11px, the most-used grey (`#bbbcc8`) was 1.9:1 on white, and some lines
+were in the system font beside Barlow. One scale went into the widgets (B163). Then: *"very very
+greyer white on white seems almost bleached"* — white cards on a white page with a 1px pale
+border as the only edge. A grey page under white cards fixed the Dashboard (B164).
+
+**The whole app.** *"All the other tabs are the old style … nothing major … match everyone to the
+option 1 we just did."* Every screen was screenshotted and reviewed first, then the same rules
+went everywhere (B166): the grey page, the soft card shadow, nothing under 11px, no pale grey for
+text, dark section headings, one font for list titles, and disabled buttons as a quiet grey rather
+than a faded block of colour. The one thing that needed care: the app used `#f4f5f9` as the fill
+for tab strips and idle buttons, which disappears on a grey page — tried app-wide first, Log's
+tabs and its Flash / Send buttons vanished, so the Dashboard went first and the rest followed with
+those fills made white with a border.
+
+**The rules now live in the widget system spec** (*Type scale*, *Page and card surface*), so new
+screens start from them. Still Ben's call, from the same review: accent edges on cards (B165),
+dark mode (B167, needs colours moved onto tokens first — about 2,100 hex literals), a calmer
+History (B168), shorter goal copy (B169), empty states with an action (B170).
+
+---
+
 ## A full review, and three releases from it — 2026-10-11
 
 One day: a sweep of every screen, then the first three rounds of what it found, each on its own
