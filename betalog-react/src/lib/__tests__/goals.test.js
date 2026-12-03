@@ -4,6 +4,7 @@ import {
   calcGoalProgress, GRADE_WINDOW_DAYS, goalMet, goalEvidence, goalKind, goalKindLabel,
   describeAchievedBy, buildPublicProfileWithBase, impliedGradeTarget, RECENT_WINDOW_DAYS,
   PUBLIC_PROFILE_VERSION, completedGoalPrompts, nextGoalAfter,
+  lastClimbedOn, daysSinceDate, describeDaysAgo,
 } from '../goals'
 
 const TODAY = '2026-09-11'
@@ -509,5 +510,34 @@ describe('calcGoalProgress', () => {
 
   it('is zero with nothing to measure', () => {
     expect(calcGoalProgress({ type: 'boulder_grade', startValue: 'V3', target: 'V6' }, null)).toBe(0)
+  })
+})
+
+describe('last climbed — per discipline, in whole days', () => {
+  const log = [
+    { date: '2026-09-01', type: 'climb', climbs: [{ grade: 'V4', discipline: 'boulder', outcome: 'sent' }] },
+    { date: '2026-09-08', type: 'climb', climbs: [{ grade: '6b', discipline: 'toprope', outcome: 'sent' }] },
+    { date: '2026-09-10', type: 'gym' },
+  ]
+
+  it('reads each discipline on its own; rope is lead and top rope', () => {
+    expect(lastClimbedOn('boulder_grade', log)).toBe('2026-09-01')
+    expect(lastClimbedOn('rope_grade', log)).toBe('2026-09-08')
+    expect(lastClimbedOn('boulder_grade', [])).toBe(null)
+  })
+
+  it('counts calendar days, never negative', () => {
+    expect(daysSinceDate('2026-09-01', '2026-09-11')).toBe(10)
+    expect(daysSinceDate('2026-09-11', '2026-09-11')).toBe(0)
+    expect(daysSinceDate('2026-09-12', '2026-09-11')).toBe(0)
+    expect(daysSinceDate('2026-03-28', '2026-03-30')).toBe(2) // across the clocks going forward
+    expect(daysSinceDate(null)).toBe(null)
+  })
+
+  it('says it short', () => {
+    expect(describeDaysAgo(0)).toBe('today')
+    expect(describeDaysAgo(1)).toBe('yesterday')
+    expect(describeDaysAgo(12)).toBe('12d ago')
+    expect(describeDaysAgo(null)).toBe(null)
   })
 })

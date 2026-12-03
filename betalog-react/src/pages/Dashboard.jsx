@@ -20,7 +20,7 @@ import useWeekScores from '../hooks/useWeekScores'
 import { useData } from '../App'
 import { calcDisciplineStats, filterSessionsByDays, isGradeAtLeast } from '../lib/stats'
 import { pyramidForGoal, pyramidShapeFor, describePyramidBasis } from '../lib/pyramid'
-import { currentReading, impliedGradeTarget, GRADE_WINDOW_DAYS } from '../lib/goals'
+import { currentReading, impliedGradeTarget, lastClimbedOn, daysSinceDate, GRADE_WINDOW_DAYS } from '../lib/goals'
 import { readGradeGoal } from '../lib/pyramidForecast'
 import { barlow } from '../lib/utils'
 import QuickStats        from '../components/dashboard/QuickStats'
@@ -256,6 +256,10 @@ export default function Dashboard() {
   // the card shows a reading whether or not a goal exists.
   const boulderReading = useMemo(() => currentReading('boulder_grade', sessions), [sessions])
   const ropeReading    = useMemo(() => currentReading('rope_grade', sessions), [sessions])
+  // Days since the last session in each discipline — the right-hand end of the
+  // level card's Base · Best · Flash line, so a quiet discipline reads as quiet.
+  const boulderDaysAgo = useMemo(() => daysSinceDate(lastClimbedOn('boulder_grade', sessions)), [sessions])
+  const ropeDaysAgo    = useMemo(() => daysSinceDate(lastClimbedOn('rope_grade', sessions)), [sessions])
 
   function handleDragEnd({ active, over }) {
     if (!over || active.id === over.id) return
@@ -276,7 +280,7 @@ export default function Dashboard() {
         <LevelCard label="Boulder" peakStats={boulderPeak} currentStats={boulderCurrent} gradeSystem="v"
           icon={Mountain} accent="#c0622a"
           goal={boulderGoal} goalSends={boulderGoalSends} achievability={boulderAchievability}
-          reading={boulderReading}
+          reading={boulderReading} daysAgo={boulderDaysAgo}
           widgetKey="boulderLevel" editMode={editMode}
         />
       )
@@ -284,7 +288,7 @@ export default function Dashboard() {
         <LevelCard label="Rope" peakStats={ropePeak} currentStats={ropeCurrent} gradeSystem="french"
           icon={MountainSnow} accent="#4f7ef8"
           goal={ropeGoal} goalSends={ropeGoalSends} achievability={ropeAchievability}
-          reading={ropeReading}
+          reading={ropeReading} daysAgo={ropeDaysAgo}
           widgetKey="ropeLevel" editMode={editMode}
         />
       )

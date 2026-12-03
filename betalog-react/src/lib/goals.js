@@ -189,6 +189,55 @@ export function nextGoalAfter(goal) {
 }
 
 /**
+ * The date of the last climb session holding a climb in this discipline, or
+ * null. `type` is a grade goal type — `boulder_grade` or `rope_grade` (lead and
+ * top rope together, as the pyramid reads them). One reader for the friend
+ * board's `lastClimbedAt` and the Dashboard's "last climbed" on each level card,
+ * so the two cannot disagree.
+ *
+ * @param {string} type
+ * @param {object[]} sessions
+ * @returns {string|null} ISO date
+ */
+export function lastClimbedOn(type, sessions) {
+  var shape = pyramidShapeFor(type)
+  if (!shape) return null
+  var last = null
+  ;(sessions || []).forEach(function (s) {
+    if (!s || s.type !== 'climb' || !s.date) return
+    var here = (s.climbs || []).some(function (c) { return c && shape.disciplines.indexOf(c.discipline) !== -1 })
+    if (here && (last === null || s.date > last)) last = s.date
+  })
+  return last
+}
+
+/**
+ * Whole days from an ISO date to today, by calendar date — never negative.
+ *
+ * @param {string|null} iso
+ * @param {string} [todayIso] defaults to today's local date
+ * @returns {number|null}
+ */
+export function daysSinceDate(iso, todayIso) {
+  if (!iso) return null
+  var today = todayIso
+  if (!today) {
+    var n = new Date()
+    today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0')
+  }
+  var d = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(iso.slice(0, 10) + 'T00:00:00Z')) / 86400000)
+  return d < 0 ? 0 : d
+}
+
+/** "today", "yesterday", "5d ago" — the short form a card's sub-line has room for. */
+export function describeDaysAgo(days) {
+  if (days === null || days === undefined) return null
+  if (days === 0) return 'today'
+  if (days === 1) return 'yesterday'
+  return days + 'd ago'
+}
+
+/**
  * The public profile friends read, with the pyramid's readings on it.
  *
  * `buildPublicProfile` in `stats.js` cannot read the pyramid — `stats` is
@@ -241,12 +290,7 @@ export function buildPublicProfileWithBase(sessions, profile) {
     })
     var recentFlashes = 0
     ;(recent.tiers || []).forEach(function (t) { recentFlashes += t.flashes })
-    var lastClimbedAt = null
-    ;(sessions || []).forEach(function (s) {
-      if (!s || s.type !== 'climb' || !s.date) return
-      var here = (s.climbs || []).some(function (c) { return c && shape.disciplines.indexOf(c.discipline) !== -1 })
-      if (here && (lastClimbedAt === null || s.date > lastClimbedAt)) lastClimbedAt = s.date
-    })
+    var lastClimbedAt = lastClimbedOn(type, sessions)
     var flash = null
     ;(r.pyramid.tiers || []).forEach(function (t) {
       if (flash === null && t.flashes > 0) flash = t.grade

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { X, ArrowLeft, Settings2, RefreshCw, Copy, Check, UserMinus, Flame, Mountain, Dumbbell } from 'lucide-react'
 import useFriends from '../../hooks/useFriends'
 import { LEVEL_COLOR, V_GRADES, FRENCH_GRADES, gradeColor } from '../../lib/stats'
-import { buildPublicProfileWithBase } from '../../lib/goals'
+import { buildPublicProfileWithBase, daysSinceDate } from '../../lib/goals'
 import PyramidChart from '../ui/PyramidChart'
 import { GradeChart, Legend } from '../dashboard/GradeChart'
 import Layer from '../ui/Layer'
@@ -43,8 +43,7 @@ function ownedGrade(stats) {
 var ACTIVE_DAYS = 7
 function daysSinceClimb(stats) {
   if (!stats || !stats.lastClimbedAt) return null
-  var d = Math.floor((Date.now() - new Date(stats.lastClimbedAt + 'T00:00:00').getTime()) / 86400000)
-  return d < 0 ? 0 : d
+  return daysSinceDate(stats.lastClimbedAt)
 }
 
 /**

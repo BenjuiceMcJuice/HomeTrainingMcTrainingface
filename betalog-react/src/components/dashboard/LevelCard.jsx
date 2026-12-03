@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { LEVEL_COLOR, gradeColor, gradeLevel } from '../../lib/stats'
-import { GRADE_WINDOW_DAYS } from '../../lib/goals'
+import { GRADE_WINDOW_DAYS, describeDaysAgo } from '../../lib/goals'
 import { barlow } from '../../lib/utils'
 import WidgetShell from './WidgetShell'
 import WidgetMark, { WidgetEdge } from './WidgetMark'
@@ -22,7 +22,7 @@ function GradeChip({ grade, gradeSystem }) {
   return <span className="font-bold" style={{ ...barlow, color: gradeColor(grade, gradeSystem) }}>{grade}</span>
 }
 
-export default function LevelCard({ label, icon, accent, peakStats, currentStats, gradeSystem, goal, goalSends, achievability, reading, widgetKey, editMode }) {
+export default function LevelCard({ label, icon, accent, peakStats, currentStats, gradeSystem, goal, goalSends, achievability, reading, daysAgo, widgetKey, editMode }) {
   const Icon = icon
   // The bars carry their own window, defaulting to 90 days, and it persists
   // per card in the profile like every other widget window — flipping to all
@@ -124,6 +124,15 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
             {flashGrade && <span>Flash <GradeChip grade={flashGrade} gradeSystem={gradeSystem} /></span>}
             {!baseGrade && !bestGrade && (
               <span className="text-[#bbbcc8]">{s.total} climbs logged, none in the last {GRADE_WINDOW_DAYS} days</span>
+            )}
+            {/* Last climbed, in the space the line leaves on the right (Ben,
+                2026-12-03). Its own discipline only — a recent boulder session
+                must not hide a month off the rope. Skipped when the line above
+                already says nothing is recent. */}
+            {daysAgo != null && (baseGrade || bestGrade) && (
+              <span className="ml-auto shrink-0 text-[#bbbcc8]" style={barlow}>
+                Last climbed <span className="font-bold text-[#7a8299]">{describeDaysAgo(daysAgo)}</span>
+              </span>
             )}
           </div>
           {goal && (
