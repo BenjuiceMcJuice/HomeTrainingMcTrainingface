@@ -98,11 +98,11 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
               so a card is never blank while there is climbing in the window. */}
           <div className="flex items-center gap-1.5">
             <WidgetMark icon={Icon} accent={accent} />
-            <span className="text-[11px] font-bold text-[#7a8299] uppercase" style={barlow}>{label}</span>
+            <span className="text-[13px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>{label}</span>
             {level ? (
               <>
                 <span
-                  className="text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide"
+                  className="text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide"
                   style={{ ...barlow, background: lc.bg, color: lc.color }}
                 >
                   {level}
@@ -111,51 +111,51 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
               </>
             ) : (
               <span
-                className="text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide"
-                style={{ ...barlow, background: '#f4f5f9', color: '#bbbcc8' }}
+                className="text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide"
+                style={{ ...barlow, background: '#f4f5f9', color: '#7a8299' }}
               >
                 No base yet
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-[#7a8299]">
+          <div className="flex items-center flex-wrap gap-x-2 mt-0.5 text-[12px] text-[#6b7189] whitespace-nowrap" style={barlow}>
             {baseGrade  && <span>Base <GradeChip grade={baseGrade} gradeSystem={gradeSystem} /></span>}
             {bestGrade  && <span>Best <GradeChip grade={bestGrade} gradeSystem={gradeSystem} /></span>}
             {flashGrade && <span>Flash <GradeChip grade={flashGrade} gradeSystem={gradeSystem} /></span>}
             {!baseGrade && !bestGrade && (
-              <span className="text-[#bbbcc8]">{s.total} climbs logged, none in the last {GRADE_WINDOW_DAYS} days</span>
+              <span className="text-[#7a8299] whitespace-normal">{s.total} climbs logged, none in the last {GRADE_WINDOW_DAYS} days</span>
             )}
             {/* Last climbed, in the space the line leaves on the right (Ben,
                 2026-12-03). Its own discipline only — a recent boulder session
                 must not hide a month off the rope. Skipped when the line above
                 already says nothing is recent. */}
             {daysAgo != null && (baseGrade || bestGrade) && (
-              <span className="ml-auto shrink-0 text-[#bbbcc8]" style={barlow}>
-                Last climbed <span className="font-bold text-[#7a8299]">{describeDaysAgo(daysAgo)}</span>
+              <span className="ml-auto shrink-0 text-[#7a8299]" style={barlow}>
+                Last climbed <span className="font-bold text-[#6b7189]">{describeDaysAgo(daysAgo)}</span>
               </span>
             )}
           </div>
           {goal && (
             <div className="mt-2 pt-2 border-t border-[#f0f1f5]">
               <div className="flex items-baseline gap-1.5 flex-wrap" style={barlow}>
-                <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: '#bbbcc8' }}>Goal</span>
+                <span className="text-[12px] font-bold tracking-widest uppercase" style={{ color: '#7a8299' }}>Goal</span>
                 {currentGrade ? (
-                  <span className="text-[11px] font-bold" style={{ color: gradeColor(currentGrade, gradeSystem) }}>
+                  <span className="text-[12px] font-bold" style={{ color: gradeColor(currentGrade, gradeSystem) }}>
                     {currentGrade}
                   </span>
                 ) : (
-                  <span className="text-[11px]" style={{ color: '#bbbcc8' }}>
+                  <span className="text-[12px]" style={{ color: '#7a8299' }}>
                     no base yet{projectGrade ? ' · best ' + projectGrade : ''}
                   </span>
                 )}
-                <span style={{ color: '#bbbcc8' }}>→</span>
+                <span style={{ color: '#7a8299' }}>→</span>
                 {/* Which kind of goal (spec Q2): send it once, or own it. */}
-                <span className="text-[10px]" style={{ color: '#7a8299' }}>
+                <span className="text-[12px]" style={{ color: '#6b7189' }}>
                   {goal.kind === 'become' ? 'own' : 'send'}
                 </span>
                 <span className="text-xs font-black" style={{ color: '#d97706' }}>{goal.target}</span>
                 {goalDays !== null && (
-                  <span className="text-[10px] font-bold ml-auto" style={{ color: goalDays < 0 ? '#ef4444' : goalDays <= 7 ? '#ef4444' : goalDays <= 30 ? '#d97706' : '#7a8299' }}>
+                  <span className="text-[12px] font-bold ml-auto" style={{ color: goalDays < 0 ? '#ef4444' : goalDays <= 7 ? '#ef4444' : goalDays <= 30 ? '#d97706' : '#6b7189' }}>
                     {goalDays < 0 ? 'overdue' : goalDays === 0 ? 'due today!' : goalDays + 'd left'}
                   </span>
                 )}
@@ -179,7 +179,7 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
                   The words live on the goal, in Plan › Goals (goals spec,
                   "putting the achievability score on screen"). */}
               <div className="flex items-center gap-2 mt-1">
-                <p className="text-[10px] min-w-0" style={{ ...barlow, color: reached ? '#2a9d5c' : '#7a8299' }}>
+                <p className="text-[12px] min-w-0" style={{ ...barlow, color: reached ? '#2a9d5c' : '#6b7189' }}>
                   {sendCount > 0
                     ? sendCount + (sendCount === 1 ? ' send' : ' sends') + ' at ' + goal.target + ' or harder in the last ' + GRADE_WINDOW_DAYS + ' days'
                     : 'No sends at ' + goal.target + ' or harder in the last ' + GRADE_WINDOW_DAYS + ' days'}
@@ -217,20 +217,20 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
                 line is what a folded card says. */}
             {readiness && readiness.target && (
               <div className="mb-3 pb-3 border-b border-[#f0f1f5]">
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <span className="text-[10px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#bbbcc8' }}>
+                <div className="flex items-center flex-wrap gap-x-1.5 mb-1.5 whitespace-nowrap">
+                  <span className="text-[12px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#7a8299' }}>
                     Pyramid for {readiness.target}
                   </span>
-                  <span className="text-[11px] font-bold" style={{ ...barlow, color: accent }}>
+                  <span className="text-[12px] font-bold" style={{ ...barlow, color: accent }}>
                     {readiness.label}
                   </span>
                   {/* No goal: the target is the next rung up, and the card says so
                       rather than letting an implied grade read as a chosen one. */}
                   {achievability.implied && (
-                    <span className="text-[10px]" style={{ ...barlow, color: '#bbbcc8' }}>next up · no goal set</span>
+                    <span className="text-[12px]" style={{ ...barlow, color: '#7a8299' }}>next up · no goal set</span>
                   )}
                   {achievability.basis && (
-                    <span className="text-[10px] text-[#bbbcc8] ml-auto" style={barlow}>{achievability.basis}</span>
+                    <span className="text-[12px] text-[#7a8299] ml-auto" style={barlow}>{achievability.basis}</span>
                   )}
                 </div>
                 <PyramidChart tiers={readiness.tiers} gradeSystem={gradeSystem} />
@@ -238,12 +238,14 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
                     forecast is the answer the dots are read from, so it stays;
                     the evidence, the gap, the steps and the what-if live on
                     the goal itself, one tap away. */}
-                <div className="flex items-center gap-2 mt-1.5">
+                {/* The forecast has the full width and the links sit under it —
+                    beside them, at 12px, it wrapped to three lines. */}
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                   {achievability.forecastLine && (
-                    <p className="text-[10px] font-bold min-w-0" style={{
+                    <p className="text-[12px] font-bold min-w-0 w-full" style={{
                       ...barlow,
                       color: achievability.forecast && achievability.forecast.onTrack === false
-                        ? '#d97706' : '#7a8299',
+                        ? '#d97706' : '#6b7189',
                     }}>
                       {achievability.forecastLine}
                     </p>
@@ -252,14 +254,14 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
                     href="/pyramid.html"
                     target="_blank"
                     rel="noopener"
-                    className="ml-auto shrink-0 text-[10px] font-bold"
-                    style={{ ...barlow, color: '#7a8299' }}
+                    className="ml-auto shrink-0 text-[12px] font-bold"
+                    style={{ ...barlow, color: '#6b7189' }}
                   >
                     How this works ↗
                   </a>
                   <Link
                     to="/plan"
-                    className="shrink-0 text-[10px] font-bold"
+                    className="shrink-0 text-[12px] font-bold"
                     style={{ ...barlow, color: '#4f7ef8' }}
                   >
                     {goal ? 'View goal →' : 'Set a goal →'}
@@ -277,7 +279,7 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
                   <button
                     key={key}
                     onClick={function () { setView(key) }}
-                    className="rounded px-1.5 py-0.5 text-[10px] font-bold leading-none transition-colors"
+                    className="rounded px-1.5 py-0.5 text-[11px] font-bold leading-none transition-colors"
                     style={{
                       ...barlow,
                       background: active ? ACCENT : '#fdf3ec',
@@ -300,7 +302,7 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
                 <Legend accentColor={ACCENT} />
               </>
             ) : (
-              <p className="text-[12px] text-[#bbbcc8]" style={barlow}>
+              <p className="text-[13px] text-[#7a8299]" style={barlow}>
                 {view === '90d' ? 'No climbs in the last 90 days' : 'No climbs logged'}
               </p>
             )}

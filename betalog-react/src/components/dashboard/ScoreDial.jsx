@@ -103,7 +103,7 @@ export default function ScoreDial({ score, band, ghostScore, ghostLabel, compact
         {hasGhost && (
           <line
             x1={gIn.x} y1={gIn.y} x2={gOut.x} y2={gOut.y}
-            stroke="#7a8299" strokeWidth="2" strokeLinecap="round" opacity="0.75"
+            stroke="#6b7189" strokeWidth="2" strokeLinecap="round" opacity="0.75"
           >
             <title>{ghostLabel || 'Last week'}: {ghostScore}</title>
           </line>
@@ -128,11 +128,11 @@ export default function ScoreDial({ score, band, ghostScore, ghostLabel, compact
           return (
             <span
               key={b.label}
-              className="rounded px-1.5 py-0.5 text-[9px] font-bold leading-none"
+              className="rounded px-1.5 py-0.5 text-[11px] font-bold leading-none"
               style={{
                 ...barlow,
                 background: active ? b.color : b.bg,
-                color:      active ? '#fff'  : '#bbbcc8',
+                color:      active ? '#fff'  : '#7a8299',
                 letterSpacing: '0.02em',
               }}
             >

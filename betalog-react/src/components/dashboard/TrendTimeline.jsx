@@ -74,7 +74,7 @@ export default function TrendTimeline({
   var tickStyle = {
     ...barlow,
     position: 'absolute', right: 4,
-    fontSize: 8, lineHeight: 1, color: 'rgba(26,29,46,0.38)',
+    fontSize: 9, lineHeight: 1, color: 'rgba(26,29,46,0.6)',
   }
 
   return (
@@ -115,7 +115,7 @@ export default function TrendTimeline({
                   style={{
                     ...barlow,
                     position: 'absolute', right: 0, top: 0, transform: 'translateY(-50%)',
-                    fontSize: 8, lineHeight: 1, color: '#d4742a',
+                    fontSize: 9, lineHeight: 1, color: '#d4742a',
                     background: cardBg || '#ffffff', paddingLeft: 3, paddingRight: 1,
                   }}
                 >
@@ -199,9 +199,9 @@ export default function TrendTimeline({
       <div style={{ paddingLeft: AXIS_W }}>
         {labelMode === 'edges' ? (
           <div className="flex justify-between" style={{ marginTop: 4 }}>
-            <span className="text-[10px] text-[#bbbcc8] tabular-nums" style={barlow}>{bars.length ? bars[0].label : ''}</span>
-            <span className="text-[10px] text-[#bbbcc8] tabular-nums" style={barlow}>{bars.length ? bars[Math.floor(bars.length / 2)].label : ''}</span>
-            <span className="text-[10px] text-[#bbbcc8]" style={barlow}>{endLabel || (bars.length ? bars[bars.length - 1].label : '')}</span>
+            <span className="text-[12px] text-[#7a8299] tabular-nums" style={barlow}>{bars.length ? bars[0].label : ''}</span>
+            <span className="text-[12px] text-[#7a8299] tabular-nums" style={barlow}>{bars.length ? bars[Math.floor(bars.length / 2)].label : ''}</span>
+            <span className="text-[12px] text-[#7a8299]" style={barlow}>{endLabel || (bars.length ? bars[bars.length - 1].label : '')}</span>
           </div>
         ) : (
           <div style={{ display: 'flex', gap: barGap, marginTop: 4 }}>
@@ -209,7 +209,7 @@ export default function TrendTimeline({
               return (
                 <span
                   key={b.key}
-                  className="text-[10px] text-[#bbbcc8] tabular-nums"
+                  className="text-[12px] text-[#7a8299] tabular-nums"
                   style={{ ...barlow, flex: 1, textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap' }}
                 >
                   {labelled[i] ? b.label : ''}
