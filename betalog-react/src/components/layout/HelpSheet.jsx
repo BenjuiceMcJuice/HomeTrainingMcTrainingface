@@ -28,11 +28,11 @@ function HelpRow({ icon, accent, title, body, external, onClick }) {
         <span className="block font-bold text-[#1a1d2e]" style={{ ...barlow, fontSize: '18px', letterSpacing: '-0.2px' }}>
           {title}
         </span>
-        <span className="block text-xs text-[#7a8299] mt-0.5 leading-snug" style={barlowText}>
+        <span className="block text-xs text-[#6b7189] mt-0.5 leading-snug" style={barlowText}>
           {body}
         </span>
       </span>
-      {external && <ExternalLink size={16} className="text-[#bbbcc8] shrink-0" />}
+      {external && <ExternalLink size={16} className="text-[#7a8299] shrink-0" />}
     </button>
   )
 }
@@ -68,7 +68,7 @@ export default function HelpSheet({ open, onClose }) {
       <div className="relative bg-white rounded-t-2xl px-4 pt-4 pb-6 max-h-[85vh] overflow-y-auto overscroll-contain">
         <div className="flex items-center justify-between mb-4">
           <p className="font-black text-[#1a1d2e]" style={{ ...barlow, fontSize: '20px' }}>Help</p>
-          <button onClick={onClose} aria-label="Close" className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -91,12 +91,12 @@ export default function HelpSheet({ open, onClose }) {
           />
         </div>
 
-        <p className="text-[10px] text-[#bbbcc8] text-center mt-5" style={barlowText}>
+        <p className="text-[12px] text-[#7a8299] text-center mt-5" style={barlowText}>
           {lines.map(function (l, i) {
             return (
               <span key={l.label}>
                 {i > 0 && ' · '}
-                {l.label} <span className="font-bold text-[#7a8299]">{l.value}</span>
+                {l.label} <span className="font-bold text-[#6b7189]">{l.value}</span>
               </span>
             )
           })}

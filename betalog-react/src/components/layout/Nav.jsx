@@ -75,20 +75,20 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
           <Link
             to="/comp"
             aria-label="Competitions"
-            className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors"
+            className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors"
           >
             <Trophy size={18} />
           </Link>
           <button
             onClick={onFriendsClick}
             aria-label="Friends"
-            className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors"
+            className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors"
           >
             <Users size={18} />
           </button>
           <button
             onClick={onSettingsClick}
-            className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors"
+            className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors"
           >
             <Settings size={18} />
           </button>
@@ -110,7 +110,7 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
                 style={function (props) {
                   return props.isActive
                     ? { color: l.accent, background: l.accent + '15' }
-                    : { color: '#7a8299' }
+                    : { color: '#6b7189' }
                 }}
               >
                 <l.icon size={16} />
@@ -123,20 +123,20 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
         <Link
           to="/comp"
           aria-label="Competitions"
-          className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors shrink-0"
+          className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors shrink-0"
         >
           <Trophy size={18} />
         </Link>
         <button
           onClick={onFriendsClick}
           aria-label="Friends"
-          className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors shrink-0"
+          className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors shrink-0"
         >
           <Users size={18} />
         </button>
         <button
           onClick={onSettingsClick}
-          className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors shrink-0"
+          className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors shrink-0"
         >
           <Settings size={18} />
         </button>
@@ -180,7 +180,7 @@ export function BottomTabs() {
                 return (
                   <div
                     className="flex flex-col items-center gap-0.5 w-full px-1 py-1 rounded-xl transition-colors"
-                    style={props.isActive ? { background: l.accent, color: '#fff' } : { color: '#bbbcc8' }}
+                    style={props.isActive ? { background: l.accent, color: '#fff' } : { color: '#7a8299' }}
                   >
                     <l.icon size={20} />
                     <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase' }}>

@@ -69,7 +69,7 @@ export default function GradeTargetPicker({ grades, value, onChange, rungs, syst
           } else if (score >= 3) {
             style = { background: '#fffbeb', borderColor: '#fcd34d', color: '#b45309' }
           } else {
-            style = { background: '#f4f5f9', borderColor: '#e5e7ef', color: lc ? lc.color : '#7a8299' }
+            style = { background: '#f4f5f9', borderColor: '#e5e7ef', color: lc ? lc.color : '#6b7189' }
           }
 
           return (
@@ -88,7 +88,7 @@ export default function GradeTargetPicker({ grades, value, onChange, rungs, syst
 
       {/* The picked grade, with its level in words: "V4 · Advanced". */}
       {value && pickedLevel && (
-        <p className="text-[11px] font-bold mt-1.5" style={{ ...barlow, color: pickedLc ? pickedLc.color : '#7a8299' }}>
+        <p className="text-[12px] font-bold mt-1.5" style={{ ...barlow, color: pickedLc ? pickedLc.color : '#6b7189' }}>
           {value} · {pickedLevel}
         </p>
       )}
@@ -113,7 +113,7 @@ function Key({ color, bg, label }) {
   return (
     <span className="flex items-center gap-1">
       <i className="rounded-sm" style={{ width: '8px', height: '8px', background: bg, border: '1px solid ' + color }} />
-      <span className="text-[9px] text-[#7a8299]" style={barlow}>{label}</span>
+      <span className="text-[11px] text-[#6b7189]" style={barlow}>{label}</span>
     </span>
   )
 }

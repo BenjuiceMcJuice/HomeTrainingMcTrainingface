@@ -70,7 +70,7 @@ function FilterChip({ active, onClick, children }) {
       style={
         active
           ? { background: '#4f7ef8', color: '#fff', fontFamily: "'Barlow Condensed', sans-serif" }
-          : { background: '#f4f5f9', color: '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }
+          : { background: '#ffffff', boxShadow: 'inset 0 0 0 1px #e5e7ef', color: '#6b7189', fontFamily: "'Barlow Condensed', sans-serif" }
       }
     >
       {children}
@@ -101,14 +101,14 @@ function RoutinesTab({ onLog }) {
   if (routines.length === 0) {
     return (
       <div className="px-4 pt-6 text-center">
-        <p className="text-sm text-[#7a8299]">No routines yet.</p>
-        <p className="text-xs text-[#bbbcc8] mt-1">Build one in the Plan tab first.</p>
+        <p className="text-sm text-[#6b7189]">No routines yet.</p>
+        <p className="text-xs text-[#7a8299] mt-1">Build one in the Plan tab first.</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef]">
+    <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
       {routines.map(function (r) {
         var categories = routineCategorySummary(r, exerciseMap)
         return (
@@ -118,26 +118,26 @@ function RoutinesTab({ onLog }) {
             className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-[#f0f1f5] last:border-0 hover:bg-[#f8f9fc] active:bg-[#f0f2ff] transition-colors text-left"
           >
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-[#1a1d2e] truncate">{r.name}</p>
+              <p className="font-semibold text-[#1a1d2e] truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '15px' }}>{r.name}</p>
               {categories.length > 0 ? (
                 <p className="text-xs mt-0.5 truncate">
                   {categories.map(function (cat, i) {
                     return (
                       <span key={cat}>
                         {i > 0 && <span className="text-[#d8dae4]"> · </span>}
-                        <span style={{ color: CATEGORY_COLOR[cat] ?? '#7a8299' }} className="font-semibold capitalize">{cat}</span>
+                        <span style={{ color: CATEGORY_COLOR[cat] ?? '#6b7189' }} className="font-semibold capitalize">{cat}</span>
                       </span>
                     )
                   })}
-                  <span className="text-[#bbbcc8]"> · {r.exercises.length} ex</span>
+                  <span className="text-[#7a8299]"> · {r.exercises.length} ex</span>
                 </p>
               ) : (
-                <p className="text-xs text-[#7a8299] mt-0.5">
+                <p className="text-xs text-[#6b7189] mt-0.5">
                   {r.exercises.length} exercise{r.exercises.length !== 1 ? 's' : ''}
                 </p>
               )}
               {r.description ? (
-                <p className="text-xs text-[#7a8299] mt-0.5 truncate">{r.description}</p>
+                <p className="text-xs text-[#6b7189] mt-0.5 truncate">{r.description}</p>
               ) : null}
             </div>
             <span
@@ -180,11 +180,11 @@ function ExercisesTab({ onLog }) {
   return (
     <div className="flex flex-col gap-0">
       {/* Search */}
-      <div className="px-4 pt-3 pb-2 sticky top-[57px] md:top-[41px] bg-white z-20" style={{ borderBottom: '1px solid #f0f1f5' }}>
+      <div className="px-4 pt-3 pb-2 sticky top-[57px] md:top-[41px] bg-[#eceef3] z-20">
         <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#bbbcc8]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7a8299]" />
           <input
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#e5e7ef] bg-[#f8f9fc] text-sm text-[#1a1d2e] placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#e5e7ef] bg-white text-sm text-[#1a1d2e] placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors"
             placeholder="Search exercises…"
             value={search}
             onChange={function (e) { setSearch(e.target.value) }}
@@ -204,9 +204,9 @@ function ExercisesTab({ onLog }) {
       </div>
 
       {/* List */}
-      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef]">
+      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         {sorted.length === 0 ? (
-          <p className="text-sm text-[#7a8299] text-center py-8">
+          <p className="text-sm text-[#6b7189] text-center py-8">
             {search ? 'No exercises match your search.' : 'No exercises in this category.'}
           </p>
         ) : (
@@ -224,12 +224,12 @@ function ExercisesTab({ onLog }) {
                   onClick={function () { onLog({ type: 'exercise', id: e.id }) }}
                   className="flex-1 min-w-0 text-left"
                 >
-                  <p className="text-sm font-semibold text-[#1a1d2e] truncate">
+                  <p className="font-semibold text-[#1a1d2e] truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '15px' }}>
                     {e.isFavourite && <span className="text-yellow-400 mr-1">★</span>}
                     {e.name}
                   </p>
                   {e.muscles && (
-                    <p className="text-xs text-[#7a8299] truncate mt-0.5">{e.muscles}</p>
+                    <p className="text-xs text-[#6b7189] truncate mt-0.5">{e.muscles}</p>
                   )}
                 </button>
 
@@ -243,7 +243,7 @@ function ExercisesTab({ onLog }) {
                       {pattern.label}
                     </span>
                   )}
-                  <span className="text-[#bbbcc8]">
+                  <span className="text-[#7a8299]">
                     {e.trackingType === 'time'
                       ? e.defaultSets + '×' + e.defaultDuration + 's'
                       : e.defaultSets + '×' + e.defaultReps}
@@ -300,7 +300,7 @@ function FreeHangSetup({ onStart }) {
   const [weight,     setWeight]     = useState(0)
 
   var selectCls = 'w-full px-2 py-2.5 rounded-xl border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white focus:outline-none focus:border-[#8b5cf6] appearance-none transition-colors'
-  var labelCls = 'text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1.5'
+  var labelCls = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1.5'
 
   function handleGo() {
     var grip = defaultGrip()
@@ -327,7 +327,7 @@ function FreeHangSetup({ onStart }) {
   }
 
   return (
-    <div className="mx-4 bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-4 pb-5 flex flex-col gap-4">
+    <div className="mx-4 bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-4 pb-5 flex flex-col gap-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
 
       {/* Fingers + Grip + Edge */}
       <div className="flex gap-3">
@@ -444,7 +444,7 @@ function HangMode({ hangRoutines, hangTimer, setHangTimer, onSaved }) {
               className={'px-4 py-2 text-sm font-semibold border-b-2 transition-colors -mb-px ' + (
                 active
                   ? 'border-[#8b5cf6] text-[#8b5cf6]'
-                  : 'border-transparent text-[#7a8299] hover:text-[#1a1d2e]'
+                  : 'border-transparent text-[#6b7189] hover:text-[#1a1d2e]'
               )}
               style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: '0.3px' }}
             >
@@ -460,11 +460,11 @@ function HangMode({ hangRoutines, hangTimer, setHangTimer, onSaved }) {
           <>
             {hangRoutines.length === 0 ? (
               <div className="px-4 pt-2 text-center">
-                <p className="text-sm text-[#7a8299]">No hang routines yet.</p>
-                <p className="text-xs text-[#bbbcc8] mt-1">Build one in Plan → Hang.</p>
+                <p className="text-sm text-[#6b7189]">No hang routines yet.</p>
+                <p className="text-xs text-[#7a8299] mt-1">Build one in Plan → Hang.</p>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef]">
+              <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
                 {hangRoutines.map(function (r) {
                   var grips     = r.grips || []
                   var totalSecs = grips.reduce(function (acc, g) {
@@ -478,13 +478,13 @@ function HangMode({ hangRoutines, hangTimer, setHangTimer, onSaved }) {
                       className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-[#f0f1f5] last:border-0 hover:bg-[#f8f9fc] active:bg-[#f5eeff] transition-colors text-left"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-[#1a1d2e] truncate">{r.name}</p>
-                        <p className="text-xs text-[#7a8299] mt-0.5">
+                        <p className="font-semibold text-[#1a1d2e] truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '15px' }}>{r.name}</p>
+                        <p className="text-xs text-[#6b7189] mt-0.5">
                           {grips.length} grip{grips.length !== 1 ? 's' : ''}
                           {totalMins > 0 && (' · ~' + totalMins + ' min')}
                         </p>
                         {r.description ? (
-                          <p className="text-xs text-[#7a8299] mt-0.5 truncate">{r.description}</p>
+                          <p className="text-xs text-[#6b7189] mt-0.5 truncate">{r.description}</p>
                         ) : null}
                       </div>
                       <span
@@ -529,7 +529,7 @@ function HealthMode({ onDrinkSheetOpen }) {
   var { entries: drinkEntries, deleteEntry: deleteDrink } = useDrinkLog()
 
   var barlow      = { fontFamily: "'Barlow Condensed', sans-serif" }
-  var labelCls    = 'text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest mb-2'
+  var labelCls    = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2'
   var inputCls    = 'px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white focus:outline-none focus:border-[' + HEALTH_ACCENT + '] transition-colors'
 
   var today      = new Date().toISOString().slice(0, 10)
@@ -578,7 +578,7 @@ function HealthMode({ onDrinkSheetOpen }) {
     <div className="flex flex-col gap-4 px-4 pt-4">
 
       {/* Weight section */}
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         <p className={labelCls} style={barlow}>Weight</p>
         <div className="flex items-center gap-2">
           <input
@@ -589,14 +589,14 @@ function HealthMode({ onDrinkSheetOpen }) {
             onChange={function (e) { setWeightKg(e.target.value) }}
             placeholder="70"
           />
-          <span className="text-sm text-[#bbbcc8]" style={barlow}>kg</span>
+          <span className="text-sm text-[#7a8299]" style={barlow}>kg</span>
           {weightHint && (
-            <span className="text-[10px] text-[#bbbcc8]" style={barlow}>{weightHint}</span>
+            <span className="text-[12px] text-[#7a8299]" style={barlow}>{weightHint}</span>
           )}
           <button
             onClick={handleLogWeight}
             disabled={!canLog && !logged}
-            className="ml-auto px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-colors"
+            className="ml-auto px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-colors disabled:bg-[#f1f2f6]! disabled:text-[#9aa0b4]!"
             style={{
               background: logged ? '#2a9d5c' : canLog ? HEALTH_ACCENT : '#d4d6e0',
               fontFamily: "'Barlow Condensed', sans-serif",
@@ -609,11 +609,11 @@ function HealthMode({ onDrinkSheetOpen }) {
       </div>
 
       {/* Alcohol section */}
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         <div className="flex items-center justify-between mb-3">
           <p className={labelCls} style={barlow}>Alcohol</p>
           {todayDrinks.length > 0 && (
-            <span className="text-[10px] font-bold" style={{ color: todayUnits > 6 ? '#ef4444' : todayUnits > 2 ? '#d97706' : HEALTH_ACCENT, ...barlow }}>
+            <span className="text-[12px] font-bold" style={{ color: todayUnits > 6 ? '#ef4444' : todayUnits > 2 ? '#d97706' : HEALTH_ACCENT, ...barlow }}>
               {Math.round(todayUnits * 10) / 10} units today
             </span>
           )}
@@ -629,14 +629,14 @@ function HealthMode({ onDrinkSheetOpen }) {
                     {e.quantity !== 1 ? e.quantity + '× ' : ''}{DRINK_TYPE_LABELS[e.type] || e.type}
                     {e.label ? ' · ' + e.label : ''}
                   </span>
-                  <span className="text-xs text-[#7a8299]" style={barlow}>{e.units} units</span>
+                  <span className="text-xs text-[#6b7189]" style={barlow}>{e.units} units</span>
                   <button
                     onClick={function () {
                       if (confirmDel === e.id) { deleteDrink(e.id); setConfirmDel(null) }
                       else { setConfirmDel(e.id) }
                     }}
                     className="p-1 rounded-lg transition-colors shrink-0"
-                    style={confirmDel === e.id ? { color: '#fff', background: '#e11d48' } : { color: '#bbbcc8' }}
+                    style={confirmDel === e.id ? { color: '#fff', background: '#e11d48' } : { color: '#7a8299' }}
                   >
                     <Trash2 size={12} />
                   </button>
@@ -647,7 +647,7 @@ function HealthMode({ onDrinkSheetOpen }) {
         )}
 
         {todayDrinks.length === 0 && (
-          <p className="text-xs text-[#bbbcc8] mb-3">None logged today</p>
+          <p className="text-xs text-[#7a8299] mb-3">None logged today</p>
         )}
 
         <button
@@ -841,7 +841,7 @@ export default function Log() {
 
       {/* Mode switcher */}
       <div className="px-4 pt-4 pb-4">
-        <div className="flex gap-2 p-1 bg-[#f4f5f9] rounded-xl">
+        <div className="flex gap-2 p-1 bg-white border border-[#e5e7ef] rounded-xl">
           {MODES.map(function (m) {
             var active = mode === m.key
             return (
@@ -852,7 +852,7 @@ export default function Log() {
                 style={
                   active
                     ? { background: m.accent, color: '#fff',    fontFamily: "'Barlow Condensed', sans-serif", boxShadow: '0 1px 4px rgba(0,0,0,0.12)' }
-                    : { background: 'transparent', color: '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }
+                    : { background: 'transparent', color: '#6b7189', fontFamily: "'Barlow Condensed', sans-serif" }
                 }
               >
                 {m.label}
@@ -876,7 +876,7 @@ export default function Log() {
                   className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors -mb-px ${
                     active
                       ? 'border-[#4f7ef8] text-[#4f7ef8]'
-                      : 'border-transparent text-[#7a8299] hover:text-[#1a1d2e]'
+                      : 'border-transparent text-[#6b7189] hover:text-[#1a1d2e]'
                   }`}
                   style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: '0.3px' }}
                 >
@@ -915,12 +915,12 @@ export default function Log() {
       {mode === 'climb' && continuingSession && (
         <>
           <div className="mx-4 mb-3 flex items-center justify-between gap-3">
-            <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-widest truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+            <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
               Continuing · {sessionDayLabel(continuingSession.date, today)}{sessionVenue(continuingSession) ? ' · ' + sessionVenue(continuingSession) : ''}
             </p>
             <button
               onClick={function () { setContinuing(null); setAskFeel(false) }}
-              className="text-xs font-bold text-[#7a8299] hover:text-[#1a1d2e] shrink-0"
+              className="text-xs font-bold text-[#6b7189] hover:text-[#1a1d2e] shrink-0"
               style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
             >
               Back

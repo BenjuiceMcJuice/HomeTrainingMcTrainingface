@@ -314,7 +314,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
           <button
             data-guard="skip"
             onClick={guard.requestClose}
-            className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors"
+            className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors"
           >
             <X size={20} />
           </button>
@@ -363,7 +363,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
                         className="text-sm font-semibold text-[#1a1d2e]"
                         style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
                       >{k}</span>
-                      <span className="text-xs text-[#bbbcc8]">MET {SPORT_MET_VALUES[k]}</span>
+                      <span className="text-xs text-[#7a8299]">MET {SPORT_MET_VALUES[k]}</span>
                     </button>
                   )
                 })
@@ -371,7 +371,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
               {Object.keys(SPORT_MET_VALUES).filter(function (k) {
                 return !sportSearch || k.toLowerCase().indexOf(sportSearch.toLowerCase()) !== -1
               }).length === 0 && (
-                <p className="text-sm text-[#7a8299] text-center py-8">No sports found.</p>
+                <p className="text-sm text-[#6b7189] text-center py-8">No sports found.</p>
               )}
             </div>
           </div>
@@ -391,7 +391,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
               <button
                 type="button"
                 onClick={function () { setSportKey(null); setSportSearch('') }}
-                className="text-xs font-bold text-[#7a8299] hover:text-[#1a1d2e] transition-colors"
+                className="text-xs font-bold text-[#6b7189] hover:text-[#1a1d2e] transition-colors"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
               >Change</button>
             </div>
@@ -403,14 +403,14 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
               it" is now a real answer, and the calorie model follows it. */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest"
                  style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
                 Duration (min)
               </p>
               <button
                 type="button"
                 onClick={function () { setTimed(!timed) }}
-                className="text-[10px] font-bold text-[#4f7ef8]"
+                className="text-[12px] font-bold text-[#4f7ef8]"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
               >
                 {timed ? "Didn't time it" : 'Add a time'}
@@ -418,12 +418,12 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
             </div>
             {timed
               ? <NumericStepper value={durationMins} min={5} max={300} step={5} onChange={setDurationMins} />
-              : <p className="text-xs text-[#7a8299]">Not timed</p>}
+              : <p className="text-xs text-[#6b7189]">Not timed</p>}
             {paceWarning && (
-              <p className="text-[10px] text-[#d97706] mt-1.5 leading-snug">{paceWarning}</p>
+              <p className="text-[12px] text-[#d97706] mt-1.5 leading-snug">{paceWarning}</p>
             )}
             {BASIS_LABEL[kcalBasis()] && (
-              <p className="text-[10px] text-[#7a8299] mt-1.5 leading-snug">{BASIS_LABEL[kcalBasis()]}</p>
+              <p className="text-[12px] text-[#6b7189] mt-1.5 leading-snug">{BASIS_LABEL[kcalBasis()]}</p>
             )}
           </div>
 
@@ -431,7 +431,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
           {activity !== 'sport' && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest"
+                <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest"
                    style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
                   {activity === 'swim' ? 'Lengths' : 'Distance'} <span className="normal-case font-normal">(optional)</span>
                 </p>
@@ -439,8 +439,8 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
                   <button
                     type="button"
                     onClick={function () { setShowQuantity(!showQuantity) }}
-                    className="text-[10px] font-bold transition-colors"
-                    style={{ color: showQuantity ? accent : '#bbbcc8', fontFamily: "'Barlow Condensed', sans-serif" }}
+                    className="text-[12px] font-bold transition-colors"
+                    style={{ color: showQuantity ? accent : '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }}
                   >
                     {showQuantity ? 'Hide' : '+ Add'}
                   </button>
@@ -486,7 +486,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
           {/* Stroke type — swim only */}
           {activity === 'swim' && (
             <div>
-              <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest mb-2"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2"
                  style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
                 Stroke
               </p>
@@ -501,7 +501,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
                       className="px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
                       style={active
                         ? { background: accent, color: '#fff', fontFamily: "'Barlow Condensed', sans-serif" }
-                        : { background: '#f4f5f9', color: '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }
+                        : { background: '#f4f5f9', color: '#6b7189', fontFamily: "'Barlow Condensed', sans-serif" }
                       }
                     >
                       {s.label}
@@ -515,7 +515,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
           {/* Pool length — swim only */}
           {activity === 'swim' && (
             <div>
-              <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest mb-2"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2"
                  style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
                 Pool length
               </p>
@@ -530,7 +530,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
                       className="flex-1 py-2 rounded-xl border-2 text-xs font-bold transition-colors"
                       style={active
                         ? { background: accent, borderColor: accent, color: '#fff', fontFamily: "'Barlow Condensed', sans-serif" }
-                        : { background: '#f8f9fc', borderColor: '#e5e7ef', color: '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }
+                        : { background: '#f8f9fc', borderColor: '#e5e7ef', color: '#6b7189', fontFamily: "'Barlow Condensed', sans-serif" }
                       }
                     >
                       {pl.label}
@@ -560,7 +560,7 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
           style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
         >
           <SessionFeel value={difficulty} onChange={function (n) { setDifficulty(n); setError(null) }} />
-          {error && <p className="text-[10px] text-red-500 mt-1">{error}</p>}
+          {error && <p className="text-[12px] text-red-500 mt-1">{error}</p>}
 
           <input
             value={notes}
@@ -581,7 +581,8 @@ export default function CardioLogSheet({ open, onClose, onSaved, initialSession,
               background: accent,
               fontFamily: "'Barlow Condensed', sans-serif",
               fontSize:   '15px',
-              opacity:    activity && difficulty ? 1 : 0.45,
+              // Not ready yet: quiet grey rather than a faded block of the colour.
+              ...((activity && difficulty) ? {} : { background: '#f1f2f6', color: '#9aa0b4' }),
             }}
           >
             {saveLabel(isEdit)}

@@ -314,7 +314,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
                 style={
                   active
                     ? { background: d.accent, borderColor: d.accent, color: '#fff',    fontFamily: "'Barlow Condensed', sans-serif" }
-                    : { background: '#f8f9fc', borderColor: '#e5e7ef', color: '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }
+                    : { background: '#f8f9fc', borderColor: '#e5e7ef', color: '#6b7189', fontFamily: "'Barlow Condensed', sans-serif" }
                 }
               >
                 {d.label}
@@ -357,9 +357,9 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
                 row of its own; a chip's height either way, so it is the same
                 size empty or full. */}
             <span
-              className="flex-1 min-w-[6.5rem] h-[34px] flex items-center text-[11px] font-bold whitespace-nowrap"
+              className="flex-1 min-w-[6.5rem] h-[34px] flex items-center text-[12px] font-bold whitespace-nowrap"
               aria-live="polite"
-              style={{ fontFamily: "'Barlow Condensed', sans-serif", color: pickedLc ? pickedLc.color : '#7a8299' }}
+              style={{ fontFamily: "'Barlow Condensed', sans-serif", color: pickedLc ? pickedLc.color : '#6b7189' }}
             >
               {pickedLevel ? grade + ' · ' + pickedLevel : ''}
             </span>
@@ -367,7 +367,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
         </div>
       ) : (
         <div className="px-4 pb-3">
-          <p className="text-sm text-[#bbbcc8] text-center py-2">Pick a discipline to see grades</p>
+          <p className="text-sm text-[#7a8299] text-center py-2">Pick a discipline to see grades</p>
         </div>
       )}
 
@@ -384,7 +384,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
                 style={
                   canLog
                     ? { background: o.fill, color: '#fff',     fontFamily: "'Barlow Condensed', sans-serif" }
-                    : { background: '#f4f5f9', color: '#bbbcc8', fontFamily: "'Barlow Condensed', sans-serif", cursor: 'not-allowed' }
+                    : { background: '#ffffff', boxShadow: 'inset 0 0 0 1px #e5e7ef', color: '#9aa0b4', fontFamily: "'Barlow Condensed', sans-serif", cursor: 'not-allowed' }
                 }
               >
                 {o.label}
@@ -393,12 +393,12 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
           })}
         </div>
         {!discMeta && (
-          <p className="text-xs text-[#bbbcc8] text-center mt-2">
+          <p className="text-xs text-[#7a8299] text-center mt-2">
             Select discipline + grade first
           </p>
         )}
         {discMeta && !grade && (
-          <p className="text-xs text-[#bbbcc8] text-center mt-2">
+          <p className="text-xs text-[#7a8299] text-center mt-2">
             Pick a grade, then how it went today
           </p>
         )}
@@ -406,10 +406,10 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
 
       {/* Logged climbs */}
       {climbs.length > 0 && (
-        <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] mb-4">
+        <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] mb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
           <div className="px-4 py-2 bg-[#f8f9fc] border-b border-[#e5e7ef]">
             <p
-              className="text-[10px] font-bold text-[#7a8299] uppercase tracking-widest"
+              className="text-[12px] font-bold text-[#3d4258] uppercase tracking-widest"
               style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
             >
               This session · {climbs.length} climb{climbs.length !== 1 ? 's' : ''}
@@ -426,18 +426,18 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
                 >
                   {c.grade}
                 </span>
-                <span className="text-xs text-[#7a8299] flex-1">
+                <span className="text-xs text-[#6b7189] flex-1">
                   {discLabel ? discLabel.label : ''}
                 </span>
                 <span
                   className="text-xs font-semibold shrink-0"
-                  style={{ color: outMeta ? outMeta.fill : '#7a8299' }}
+                  style={{ color: outMeta ? outMeta.fill : '#6b7189' }}
                 >
                   {outMeta ? outMeta.label : c.outcome}
                 </span>
                 <button
                   onClick={function () { removeClimb(c.id) }}
-                  className="p-1 rounded-lg text-[#bbbcc8] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors ml-1 shrink-0"
+                  className="p-1 rounded-lg text-[#7a8299] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors ml-1 shrink-0"
                 >
                   <X size={14} />
                 </button>
@@ -448,7 +448,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
       )}
 
       {/* Session footer */}
-      <div className="mx-4 bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-4 pb-4 flex flex-col gap-3 mb-4">
+      <div className="mx-4 bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-4 pb-4 flex flex-col gap-3 mb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         <SessionFeel value={difficulty} onChange={function (n) { setDifficulty(n); setError(null) }} />
 
         {/* Venue — typed, or a tap on one of the athlete's, one near the phone,
@@ -474,7 +474,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
         {error && <p className="text-xs text-red-500">{error}</p>}
 
         {live && climbs.length > 0 && !error && (
-          <p className="text-[11px] text-[#7a8299] text-center -mb-1">
+          <p className="text-[12px] text-[#6b7189] text-center -mb-1">
             Saved · {climbs.length} climb{climbs.length !== 1 ? 's' : ''}{difficulty ? '' : ' · no feel yet'}
           </p>
         )}
@@ -483,10 +483,13 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
           onClick={live ? handleDone : handleSave}
           className="w-full py-3 rounded-xl text-white font-bold transition-opacity"
           style={{
-            background: accent,
+            // Not ready: a quiet grey, not a faded block of the accent — the
+            // faded block was the heaviest thing on the page at the moment it
+            // could not be used.
+            background: canSave ? accent : '#f1f2f6',
+            color:      canSave ? '#fff' : '#9aa0b4',
             fontFamily: "'Barlow Condensed', sans-serif",
             fontSize:   '16px',
-            opacity:    canSave ? 1 : 0.45,
           }}
         >
           {live ? 'Done' : saveLabel(editing)}

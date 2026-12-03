@@ -9,7 +9,7 @@ import {
 } from '../lib/coach'
 
 var barlow = { fontFamily: "'Barlow Condensed', sans-serif" }
-var labelCls = 'text-[10px] font-bold text-[#7a8299] uppercase tracking-wide'
+var labelCls = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-wide'
 
 // ---------------------------------------------------------------------------
 // Analysis prompt
@@ -55,7 +55,7 @@ function FlagCard({ type, text }) {
     <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl border" style={{ borderColor: color + '30', background: color + '08' }}>
       <Icon size={14} style={{ color: color, marginTop: '2px' }} className="shrink-0" />
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wide mr-1.5" style={{ ...barlow, color: color }}>{meta.label}</span>
+        <span className="text-[12px] font-bold uppercase tracking-wide mr-1.5" style={{ ...barlow, color: color }}>{meta.label}</span>
         <span className="text-xs text-[#1a1d2e] leading-relaxed">{text}</span>
       </div>
     </div>
@@ -71,12 +71,12 @@ function ActionCard({ action }) {
   return (
     <div className="rounded-xl border-l-[3px] bg-[#f8f9fc] px-3 py-2.5" style={{ borderLeftColor: color }}>
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded" style={{ ...barlow, background: color + '15', color: color }}>
+        <span className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded" style={{ ...barlow, background: color + '15', color: color }}>
           {action.type || 'exercise'}
         </span>
         <span className="text-sm font-bold text-[#1a1d2e] leading-tight" style={barlow}>{action.what}</span>
       </div>
-      <p className="text-xs text-[#7a8299] leading-relaxed">{action.why}</p>
+      <p className="text-xs text-[#6b7189] leading-relaxed">{action.why}</p>
     </div>
   )
 }
@@ -97,7 +97,7 @@ function AnalysisResult({ analysis }) {
       )}
       {analysis.actions && analysis.actions.length > 0 && (
         <div>
-          <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-widest mb-2" style={barlow}>Focus areas</p>
+          <p className="text-[12px] font-bold text-[#3d4258] uppercase tracking-widest mb-2" style={barlow}>Focus areas</p>
           <div className="flex flex-col gap-2">
             {analysis.actions.map(function (a, i) { return <ActionCard key={i} action={a} /> })}
           </div>
@@ -201,7 +201,7 @@ export default function Coach() {
     return (
       <div className="flex flex-col items-center justify-center px-8 text-center gap-3 pt-20">
         <p className="text-base font-bold text-[#1a1d2e]" style={barlow}>AI Coach</p>
-        <p className="text-sm text-[#7a8299] max-w-xs">
+        <p className="text-sm text-[#6b7189] max-w-xs">
           Enable AI features in Settings (cog icon, top right) to get personalised training analysis.
         </p>
       </div>
@@ -226,7 +226,7 @@ export default function Coach() {
                 : { borderColor: '#e5e7ef', background: '#fff' }
               }
             >
-              <span className="text-[11px] font-bold text-[#1a1d2e]" style={barlow}>{p.name}</span>
+              <span className="text-[12px] font-bold text-[#1a1d2e]" style={barlow}>{p.name}</span>
             </button>
           )
         })}
@@ -234,7 +234,7 @@ export default function Coach() {
 
       {/* Persona description */}
       <div className="px-4 py-1.5 border-b border-[#e5e7ef] shrink-0">
-        <p className="text-[10px] text-[#7a8299] leading-relaxed">
+        <p className="text-[12px] text-[#6b7189] leading-relaxed">
           <span className="font-bold" style={{ ...barlow, color: persona.color }}>{persona.name}</span>
           {' — '}{persona.desc}
         </p>
@@ -250,7 +250,7 @@ export default function Coach() {
           onBlur={function () { if (goals !== (profile && profile.goals || '')) saveGoals() }}
           placeholder="e.g. Send V6 by summer, improve lead endurance, train 3x per week…"
         />
-        <p className="text-[9px] text-[#bbbcc8] mt-0.5">Your coach uses this to tailor advice to your specific goals</p>
+        <p className="text-[11px] text-[#7a8299] mt-0.5">Your coach uses this to tailor advice to your specific goals</p>
       </div>
 
       {/* Analyse button — always at top */}
@@ -258,7 +258,7 @@ export default function Coach() {
         <button
           onClick={runAnalysis}
           disabled={loading || waitSec > 0 || sessions.length === 0}
-          className="w-full py-2.5 rounded-xl text-white font-bold text-sm transition-transform active:scale-95 flex items-center justify-center gap-2"
+          className="w-full py-2.5 rounded-xl text-white font-bold text-sm transition-transform active:scale-95 flex items-center justify-center gap-2 disabled:bg-[#f1f2f6]! disabled:text-[#9aa0b4]!"
           style={{ background: loading || waitSec > 0 ? '#7a8299' : sessions.length > 0 ? persona.color : '#bbbcc8', ...barlow }}
         >
           {loading ? (
@@ -281,7 +281,7 @@ export default function Coach() {
           )}
         </button>
         {sessions.length === 0 && !loading && (
-          <p className="text-[10px] text-[#bbbcc8] text-center mt-1">Log some sessions first</p>
+          <p className="text-[12px] text-[#7a8299] text-center mt-1">Log some sessions first</p>
         )}
       </div>
 
@@ -289,7 +289,7 @@ export default function Coach() {
       <div className="flex-1 overflow-y-auto">
         {!analysis && !loading && !error && (
           <div className="flex flex-col items-center justify-center px-8 text-center gap-3 pt-12">
-            <p className="text-xs text-[#7a8299] max-w-xs">
+            <p className="text-xs text-[#6b7189] max-w-xs">
               {persona.name} analyses your last 30 days of training and gives structured, personalised feedback.
             </p>
           </div>

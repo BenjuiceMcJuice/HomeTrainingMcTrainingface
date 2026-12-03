@@ -54,7 +54,7 @@
 // v94 -> v95: new built-ins survive the cloud copy on sign-in (BTL-B159).
 // v95 -> v96: Lock-off Hold's note says where the bar is at 90 degrees (BTL-B160).
 // v96 -> v97: two built-in training routines — Pull Strength, Climber's Prehab (BTL-B161).
-var CACHE_NAME = 'betalog-v100'
+var CACHE_NAME = 'betalog-v101'
 
 // Cache app shell on install
 self.addEventListener('install', function (e) {

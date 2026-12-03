@@ -14,11 +14,11 @@ const CATEGORIES = [
   { value: 'core',      label: 'Core',      color: '#0891b2' },
   { value: 'mobility',  label: 'Mobility',  color: '#d97706' },
   { value: 'cardio',    label: 'Cardio',    color: '#dc2626' },
-  { value: 'other',     label: 'Other',     color: '#7a8299' },
+  { value: 'other',     label: 'Other',     color: '#6b7189' },
 ]
 
 const MOVEMENT_PATTERNS = [
-  { value: '',           label: 'None',     bg: '#f4f5f9', color: '#7a8299' },
+  { value: '',           label: 'None',     bg: '#f4f5f9', color: '#6b7189' },
   { value: 'push',       label: 'Push',     bg: '#eef1ff', color: '#4f7ef8' },
   { value: 'pull',       label: 'Pull',     bg: '#fff4ec', color: '#d4742a' },
   { value: 'hinge',      label: 'Hinge',    bg: '#edfaf2', color: '#2a9d5c' },
@@ -60,15 +60,15 @@ const EMPTY = {
 function Field({ label, children }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-semibold uppercase tracking-wide text-[#7a8299]">{label}</label>
+      <label className="text-xs font-semibold uppercase tracking-wide text-[#6b7189]">{label}</label>
       {children}
     </div>
   )
 }
 
 const inputCls = 'w-full rounded-lg border border-[#e5e7ef] bg-white px-3 py-2 text-sm text-[#1a1d2e] focus:outline-none focus:border-[#4f7ef8] transition-colors'
-const selectCls = 'w-full rounded-md border px-2 py-1 text-[11px] font-bold appearance-none focus:outline-none transition-colors'
-const plainSelectCls = 'w-full rounded-md border px-2 py-1 text-[11px] font-bold appearance-none focus:outline-none transition-colors'
+const selectCls = 'w-full rounded-md border px-2 py-1 text-[12px] font-bold appearance-none focus:outline-none transition-colors'
+const plainSelectCls = 'w-full rounded-md border px-2 py-1 text-[12px] font-bold appearance-none focus:outline-none transition-colors'
 
 function toFormValues(ex) {
   return {
@@ -92,7 +92,7 @@ function toFormValues(ex) {
 function Badge({ children, style }) {
   return (
     <span
-      className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
+      className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
       style={style}
     >
       {children}
@@ -178,7 +178,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
                 Edit
               </button>
             )}
-            <button onClick={onClose} className="p-1 rounded-lg hover:bg-[#f4f5f9] text-[#7a8299]">
+            <button onClick={onClose} className="p-1 rounded-lg hover:bg-[#f4f5f9] text-[#6b7189]">
               <X size={18} />
             </button>
           </div>
@@ -194,13 +194,13 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <Badge style={{ background: cat.color + '18', color: cat.color }}>{cat.label}</Badge>
                 {equip && (
-                  <Badge style={{ background: '#f0f1f5', color: '#7a8299' }}>{equip.label}</Badge>
+                  <Badge style={{ background: '#f0f1f5', color: '#6b7189' }}>{equip.label}</Badge>
                 )}
                 {pat && (
                   <Badge style={{ background: pat.bg, color: pat.color }}>{pat.label}</Badge>
                 )}
                 {form.muscles && (
-                  <span className="text-[10px] text-[#aab0c0]">{form.muscles}</span>
+                  <span className="text-[12px] text-[#aab0c0]">{form.muscles}</span>
                 )}
               </div>
 
@@ -250,7 +250,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
                         key={t}
                         type="button"
                         onClick={function () { set('trackingType', t) }}
-                        className={'flex-1 py-2 text-sm font-semibold transition-colors capitalize ' + (active ? 'text-white' : 'text-[#7a8299] hover:bg-[#f4f5f9]')}
+                        className={'flex-1 py-2 text-sm font-semibold transition-colors capitalize ' + (active ? 'text-white' : 'text-[#6b7189] hover:bg-[#f4f5f9]')}
                         style={active ? { background: '#4f7ef8' } : {}}
                       >
                         {t === 'reps' ? 'Reps' : 'Time'}
@@ -302,7 +302,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
                     })}
                   </optgroup>
                 </select>
-                <p className="text-xs text-[#bbbcc8] mt-1">0 = bodyweight · positive = added · negative = assisted</p>
+                <p className="text-xs text-[#7a8299] mt-1">0 = bodyweight · positive = added · negative = assisted</p>
               </Field>
 
               <Field label="Coaching Notes">
@@ -317,10 +317,10 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
 
               {/* ── Metadata — compact, bottom of form ── */}
               <div className="pt-1 border-t border-[#f0f1f5]">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#bbbcc8] mb-2">Classification</p>
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-[#6b7189] mb-2">Classification</p>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[9px] font-semibold uppercase tracking-wide text-[#bbbcc8]">Category</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7189]">Category</span>
                     {(function () {
                       var c = CATEGORIES.find(function (x) { return x.value === form.category }) || CATEGORIES[0]
                       return (
@@ -333,7 +333,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
                     })()}
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[9px] font-semibold uppercase tracking-wide text-[#bbbcc8]">Movement</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7189]">Movement</span>
                     {(function () {
                       var p = MOVEMENT_PATTERNS.find(function (x) { return x.value === form.movementPattern }) || MOVEMENT_PATTERNS[0]
                       return (
@@ -346,7 +346,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
                     })()}
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[9px] font-semibold uppercase tracking-wide text-[#bbbcc8]">Equipment</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7189]">Equipment</span>
                     <select className={plainSelectCls} value={form.equipment}
                       onChange={function (e) { set('equipment', e.target.value) }}
                       style={{ background: '#f1f5f9', color: '#475569', borderColor: '#cbd5e1' }}>
@@ -354,7 +354,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
                     </select>
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[9px] font-semibold uppercase tracking-wide text-[#bbbcc8]">Muscles</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7189]">Muscles</span>
                     <input
                       className="w-full rounded-md border px-2 py-1 text-xs focus:outline-none transition-colors"
                       style={{ background: '#fff', color: '#4a5068', borderColor: '#d0d3df' }}
@@ -380,7 +380,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
           )}
           {editing && defaultVersion && (
             <button onClick={handleReset}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
               <RotateCcw size={13} />
               Reset
             </button>
@@ -388,7 +388,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
           {editing ? (
             <>
               <button onClick={function () { isNew ? onClose() : setEditing(false) }}
-                className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold text-[#7a8299] border border-[#e5e7ef] hover:bg-[#f4f5f9] transition-colors">
+                className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold text-[#6b7189] border border-[#e5e7ef] hover:bg-[#f4f5f9] transition-colors">
                 Cancel
               </button>
               <button onClick={handleSave} disabled={!form.name.trim()}
@@ -399,7 +399,7 @@ export default function ExerciseModal({ exercise, onSave, onDelete, onClose }) {
             </>
           ) : (
             <button onClick={onClose}
-              className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold text-[#7a8299] border border-[#e5e7ef] hover:bg-[#f4f5f9] transition-colors">
+              className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold text-[#6b7189] border border-[#e5e7ef] hover:bg-[#f4f5f9] transition-colors">
               Close
             </button>
           )}

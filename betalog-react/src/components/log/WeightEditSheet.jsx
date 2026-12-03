@@ -37,7 +37,7 @@ export default function WeightEditSheet({ open, onClose, onSaved, onDelete, init
 
   if (!open || !initialEntry) return null
 
-  var labelCls = 'text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest mb-2'
+  var labelCls = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2'
 
   return (
     <Layer>
@@ -55,7 +55,7 @@ export default function WeightEditSheet({ open, onClose, onSaved, onDelete, init
           >
             Edit Weigh-in
           </p>
-          <button onClick={onClose} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+          <button onClick={onClose} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -71,7 +71,7 @@ export default function WeightEditSheet({ open, onClose, onSaved, onDelete, init
                 <NumericStepper value={editVal} min={30} max={200} step={0.5} onChange={setEditVal} />
               </div>
               <span
-                className="text-sm font-semibold text-[#7a8299] shrink-0"
+                className="text-sm font-semibold text-[#6b7189] shrink-0"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
               >
                 kg

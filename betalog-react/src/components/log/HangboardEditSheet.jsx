@@ -18,7 +18,7 @@ import ConfirmDialog from '../ui/ConfirmDialog'
 // ---------------------------------------------------------------------------
 
 
-var labelCls  = 'text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1.5'
+var labelCls  = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1.5'
 var selectCls = 'w-full px-2 py-2 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white focus:outline-none focus:border-[#8b5cf6] appearance-none transition-colors'
 
 // ---------------------------------------------------------------------------
@@ -33,7 +33,7 @@ function GripRow({ grip, onUpdate, onRemove }) {
         <p className="text-sm font-semibold text-[#1a1d2e]">{grip.gripName || grip.grip}</p>
         <button
           onClick={onRemove}
-          className="p-1 rounded-lg text-[#bbbcc8] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors shrink-0"
+          className="p-1 rounded-lg text-[#7a8299] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors shrink-0"
         >
           <X size={14} />
         </button>
@@ -228,7 +228,7 @@ export default function HangboardEditSheet({ session, open, onClose, onSaved }) 
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '20px' }}>
             Edit Session
           </p>
-          <button data-guard="skip" onClick={guard.requestClose} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+          <button data-guard="skip" onClick={guard.requestClose} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -287,7 +287,8 @@ export default function HangboardEditSheet({ session, open, onClose, onSaved }) 
               background: '#8b5cf6',
               fontFamily: "'Barlow Condensed', sans-serif",
               fontSize:   '16px',
-              opacity:    canSave ? 1 : 0.45,
+              // Not ready yet: quiet grey rather than a faded block of the colour.
+              ...((canSave) ? {} : { background: '#f1f2f6', color: '#9aa0b4' }),
             }}
           >
             Save changes

@@ -49,7 +49,7 @@ function FilterChips({ items, active, onSelect, colored }) {
             className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold transition-colors"
             style={isActive
               ? { background: '#4f7ef8', color: '#fff', fontFamily: "'Barlow Condensed', sans-serif" }
-              : { background: bg ?? '#f4f5f9', color: color ?? '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }
+              : { background: bg ?? '#f4f5f9', color: color ?? '#6b7189', fontFamily: "'Barlow Condensed', sans-serif" }
             }
           >
             {label}
@@ -111,19 +111,19 @@ function ExercisePicker({ exercises, onAdd, onClose }) {
             >
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-[#1a1d2e] truncate">{e.name}</p>
-                {e.muscles && <p className="text-xs text-[#7a8299] truncate mt-0.5">{e.muscles}</p>}
+                {e.muscles && <p className="text-xs text-[#6b7189] truncate mt-0.5">{e.muscles}</p>}
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {pm && pm.value !== 'all' && (
                   <span className="text-xs font-semibold px-1.5 py-0.5 rounded" style={{ background: pm.bg, color: pm.color }}>{pm.label}</span>
                 )}
-                <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-[#f4f5f9] text-[#7a8299] capitalize">{e.category}</span>
+                <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-[#f4f5f9] text-[#6b7189] capitalize">{e.category}</span>
               </div>
             </button>
           )
         })}
         {filtered.length === 0 && (
-          <p className="text-sm text-[#7a8299] text-center py-8">No exercises found.</p>
+          <p className="text-sm text-[#6b7189] text-center py-8">No exercises found.</p>
         )}
       </div>
     </div>
@@ -149,7 +149,7 @@ function ExerciseRowContent({ item, index, onChange, onRemove, isDragOverlay }) 
           data-drag-handle
         >
           <GripVertical size={16} className="text-[#c5c9d8]" />
-          <span className="text-[10px] font-bold leading-none text-[#c5c9d8]">{index + 1}</span>
+          <span className="text-[12px] font-bold leading-none text-[#c5c9d8]">{index + 1}</span>
         </div>
 
         {/* Name + summary */}
@@ -158,7 +158,7 @@ function ExerciseRowContent({ item, index, onChange, onRemove, isDragOverlay }) 
           onClick={function () { setExpanded(function (p) { return !p }) }}
         >
           <p className="text-sm font-semibold text-[#1a1d2e] truncate">{item.name}</p>
-          <p className="text-xs text-[#7a8299] mt-0.5">
+          <p className="text-xs text-[#6b7189] mt-0.5">
             {item.targetSets} sets
             {' × '}
             {item.trackingType === 'time'
@@ -174,7 +174,7 @@ function ExerciseRowContent({ item, index, onChange, onRemove, isDragOverlay }) 
         {/* Expand chevron */}
         <button
           onClick={function () { setExpanded(function (p) { return !p }) }}
-          className="p-1.5 rounded-lg text-[#7a8299] hover:bg-[#f4f5f9] transition-colors shrink-0"
+          className="p-1.5 rounded-lg text-[#6b7189] hover:bg-[#f4f5f9] transition-colors shrink-0"
         >
           {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </button>
@@ -193,13 +193,13 @@ function ExerciseRowContent({ item, index, onChange, onRemove, isDragOverlay }) 
         <div className="px-4 pb-3 flex flex-col gap-3">
           <div className="grid grid-cols-3 gap-2">
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold uppercase tracking-wide text-[#7a8299]">Sets</label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-[#6b7189]">Sets</label>
               <input type="number" min="1" max="20" className={inputCls}
                 value={item.targetSets}
                 onChange={function (e) { onChange({ targetSets: Number(e.target.value) }) }} />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold uppercase tracking-wide text-[#7a8299]">
+              <label className="text-xs font-semibold uppercase tracking-wide text-[#6b7189]">
                 {item.trackingType === 'time' ? 'Duration (s)' : 'Reps'}
               </label>
               {item.trackingType === 'time' ? (
@@ -213,14 +213,14 @@ function ExerciseRowContent({ item, index, onChange, onRemove, isDragOverlay }) 
               )}
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold uppercase tracking-wide text-[#7a8299]">Rest (s)</label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-[#6b7189]">Rest (s)</label>
               <input type="number" min="0" max="600" step="5" className={inputCls}
                 value={item.targetRest ?? 60}
                 onChange={function (e) { onChange({ targetRest: Number(e.target.value) }) }} />
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase tracking-wide text-[#7a8299]">Weight (kg)</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-[#6b7189]">Weight (kg)</label>
             <input type="number" min="-500" max="500" step="2.5" className={inputCls}
               key={item._uid + '-weight'}
               defaultValue={item.targetWeight ?? 0}
@@ -236,7 +236,7 @@ function ExerciseRowContent({ item, index, onChange, onRemove, isDragOverlay }) 
                   onChange({ targetWeight: item.targetWeight ?? 0 })
                 }
               }} />
-            <p className="text-xs text-[#bbbcc8]">0 = bodyweight · positive = added · negative = assisted</p>
+            <p className="text-xs text-[#7a8299]">0 = bodyweight · positive = added · negative = assisted</p>
           </div>
         </div>
       )}
@@ -399,7 +399,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
             <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '18px', fontWeight: 700, color: '#1a1d2e' }}>
               Add Exercise
             </h2>
-            <button onClick={function () { setPicking(false) }} className="p-1 rounded-lg hover:bg-[#f4f5f9] text-[#7a8299]">
+            <button onClick={function () { setPicking(false) }} className="p-1 rounded-lg hover:bg-[#f4f5f9] text-[#6b7189]">
               <X size={18} />
             </button>
           </div>
@@ -431,7 +431,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
           <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '18px', fontWeight: 700, color: '#1a1d2e' }}>
             {isNew ? 'New Routine' : 'Edit Routine'}
           </h2>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-[#f4f5f9] text-[#7a8299]">
+          <button onClick={onClose} className="p-1 rounded-lg hover:bg-[#f4f5f9] text-[#6b7189]">
             <X size={18} />
           </button>
         </div>
@@ -440,7 +440,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
         <div className="overflow-y-auto flex-1">
           {/* Routine name */}
           <div className="px-4 py-4">
-            <label className="text-xs font-semibold uppercase tracking-wide text-[#7a8299] block mb-1">
+            <label className="text-xs font-semibold uppercase tracking-wide text-[#6b7189] block mb-1">
               Routine Name *
             </label>
             <input
@@ -455,7 +455,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
           {/* Description */}
           {isNew ? (
             <div className="px-4 pb-4">
-              <label className="text-xs font-semibold uppercase tracking-wide text-[#7a8299] block mb-1">
+              <label className="text-xs font-semibold uppercase tracking-wide text-[#6b7189] block mb-1">
                 Description <span className="normal-case font-normal">(optional)</span>
               </label>
               <textarea
@@ -473,7 +473,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
                   <p className="flex-1 text-sm text-[#4a5068] leading-relaxed whitespace-pre-wrap">{description}</p>
                   <button
                     onClick={function () { setEditingDesc(true) }}
-                    className="shrink-0 p-1 rounded text-[#7a8299] hover:text-[#4f7ef8] hover:bg-white transition-colors self-start"
+                    className="shrink-0 p-1 rounded text-[#6b7189] hover:text-[#4f7ef8] hover:bg-white transition-colors self-start"
                   >
                     <Pencil size={14} />
                   </button>
@@ -508,7 +508,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
           {/* Exercise list */}
           <div className="border-t border-[#e5e7ef]">
             {items.length === 0 ? (
-              <p className="text-sm text-[#7a8299] text-center py-6">No exercises yet — tap Add to build your routine.</p>
+              <p className="text-sm text-[#6b7189] text-center py-6">No exercises yet — tap Add to build your routine.</p>
             ) : (
               <DndContext
                 sensors={sensors}
@@ -552,7 +552,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
           <div className="px-4 py-3 border-t border-[#e5e7ef]">
             <button
               onClick={function () { setPicking(true) }}
-              className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-[#e5e7ef] text-sm font-semibold text-[#7a8299] hover:border-[#4f7ef8] hover:text-[#4f7ef8] transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-[#e5e7ef] text-sm font-semibold text-[#6b7189] hover:border-[#4f7ef8] hover:text-[#4f7ef8] transition-colors"
             >
               <Plus size={16} />
               Add Exercise
@@ -567,7 +567,7 @@ export default function RoutineModal({ routine, allExercises, onSave, onDelete, 
               Delete
             </button>
           )}
-          <button onClick={onClose} className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold text-[#7a8299] border border-[#e5e7ef] hover:bg-[#f4f5f9] transition-colors">
+          <button onClick={onClose} className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold text-[#6b7189] border border-[#e5e7ef] hover:bg-[#f4f5f9] transition-colors">
             Cancel
           </button>
           <button

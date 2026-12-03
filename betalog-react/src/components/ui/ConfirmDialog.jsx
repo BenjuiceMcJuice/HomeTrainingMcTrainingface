@@ -49,7 +49,7 @@ export default function ConfirmDialog({
             {title}
           </p>
           {message && (
-            <p className="text-sm text-[#7a8299] mt-1.5 leading-snug">{message}</p>
+            <p className="text-sm text-[#6b7189] mt-1.5 leading-snug">{message}</p>
           )}
         </div>
 
@@ -58,7 +58,7 @@ export default function ConfirmDialog({
           {!notice && (
             <button
               onClick={onCancel}
-              className="flex-1 py-3.5 text-sm font-semibold text-[#7a8299] border-r border-[#e5e7ef] hover:bg-[#f8f9fc] transition-colors"
+              className="flex-1 py-3.5 text-sm font-semibold text-[#6b7189] border-r border-[#e5e7ef] hover:bg-[#f8f9fc] transition-colors"
             >
               Cancel
             </button>

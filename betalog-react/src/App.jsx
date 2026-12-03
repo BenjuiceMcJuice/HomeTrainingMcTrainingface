@@ -186,7 +186,7 @@ export default function App() {
   if (user === undefined) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
-        <p className="text-sm text-[#7a8299]" style={barlow}>Loading…</p>
+        <p className="text-sm text-[#6b7189]" style={barlow}>Loading…</p>
       </div>
     )
   }
@@ -204,7 +204,7 @@ export default function App() {
           — the cure for the tabs floating mid-screen on iOS (BTL-B127, after
           B44 and B101 each patched one trigger). Sheets and overlays are
           `fixed inset-0` on top of all of it and are unaffected. */}
-      <div className="app-shell flex flex-col bg-white font-sans text-[#1a1d2e]">
+      <div className="app-shell flex flex-col bg-[#eceef3] font-sans text-[#1a1d2e]">
         <ScrollToTop />
         <NotificationRouter />
         <PushSync />
@@ -216,13 +216,13 @@ export default function App() {
           />
         )}
         {syncing && (
-          <div className="fixed top-12 left-1/2 -translate-x-1/2 z-[90] px-3 py-1 rounded-full bg-[#1a1d2e] text-white text-[10px] font-semibold shadow-lg" style={barlow}>
+          <div className="fixed top-12 left-1/2 -translate-x-1/2 z-[90] px-3 py-1 rounded-full bg-[#1a1d2e] text-white text-[12px] font-semibold shadow-lg" style={barlow}>
             Syncing…
           </div>
         )}
         {syncFailed && !syncing && (
           <div
-            className="fixed top-12 left-1/2 -translate-x-1/2 z-[90] px-3 py-1 rounded-full bg-[#e11d48] text-white text-[10px] font-semibold shadow-lg cursor-pointer"
+            className="fixed top-12 left-1/2 -translate-x-1/2 z-[90] px-3 py-1 rounded-full bg-[#e11d48] text-white text-[12px] font-semibold shadow-lg cursor-pointer"
             style={barlow}
             onClick={() => setSyncFailed(false)}
           >

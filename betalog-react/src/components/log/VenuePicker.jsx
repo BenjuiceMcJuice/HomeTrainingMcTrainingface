@@ -118,7 +118,7 @@ export default function VenuePicker({ value, venue, onChange, accent, autoLocate
             style={
               located
                 ? { background: accent, borderColor: accent, color: '#fff' }
-                : { background: '#f8f9fc', borderColor: '#e5e7ef', color: locating ? '#bbbcc8' : '#7a8299' }
+                : { background: '#f8f9fc', borderColor: '#e5e7ef', color: locating ? '#7a8299' : '#6b7189' }
             }
           >
             {locating
@@ -146,7 +146,7 @@ export default function VenuePicker({ value, venue, onChange, accent, autoLocate
               >
                 <span>{v.name}</span>
                 {typeof v.distance === 'number' && (
-                  <span className="text-[10px] font-semibold" style={{ color: active ? 'rgba(255,255,255,0.8)' : '#bbbcc8' }}>
+                  <span className="text-[12px] font-semibold" style={{ color: active ? 'rgba(255,255,255,0.8)' : '#bbbcc8' }}>
                     {formatDistance(v.distance)}
                   </span>
                 )}
@@ -156,7 +156,7 @@ export default function VenuePicker({ value, venue, onChange, accent, autoLocate
         </div>
       )}
 
-      {note && <p className="text-[11px] text-[#bbbcc8] px-1">{note}</p>}
+      {note && <p className="text-[12px] text-[#7a8299] px-1">{note}</p>}
     </div>
   )
 }

@@ -75,7 +75,7 @@ function CategoryChip({ active, onClick, children }) {
       className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
         active
           ? 'text-white'
-          : 'text-[#7a8299] bg-[#f4f5f9] hover:bg-[#e8eaf2]'
+          : 'text-[#6b7189] bg-white border border-[#e5e7ef] hover:bg-[#f8f9fc]'
       }`}
       style={active ? { background: '#4f7ef8', fontFamily: "'Barlow Condensed', sans-serif" } : { fontFamily: "'Barlow Condensed', sans-serif" }}
     >
@@ -99,7 +99,7 @@ function ExerciseRow({ exercise, onEdit, onToggleFav }) {
     >
       {/* Main info — tappable to edit */}
       <button onClick={onEdit} className="flex-1 min-w-0 text-left">
-        <p className="text-sm font-semibold text-[#1a1d2e] truncate">
+        <p className="font-semibold text-[#1a1d2e] truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '15px' }}>
           {exercise.isFavourite && <span className="text-yellow-400 mr-1">★</span>}
           {exercise.name}
         </p>
@@ -107,33 +107,33 @@ function ExerciseRow({ exercise, onEdit, onToggleFav }) {
         <div className="flex items-center gap-1 mt-1 flex-wrap">
           {catLabel && (
             <span
-              className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
+              className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
               style={{ background: catColor + '18', color: catColor }}
             >
               {catLabel}
             </span>
           )}
           {equip && (
-            <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#f0f1f5] text-[#7a8299]">
+            <span className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#f0f1f5] text-[#6b7189]">
               {equip === 'BW' ? 'Bodyweight' : equip}
             </span>
           )}
           {pattern && (
             <span
-              className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
+              className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
               style={{ background: pattern.bg, color: pattern.color }}
             >
               {pattern.label}
             </span>
           )}
           {exercise.muscles && (
-            <span className="text-[10px] text-[#aab0c0] truncate">{exercise.muscles}</span>
+            <span className="text-[12px] text-[#aab0c0] truncate">{exercise.muscles}</span>
           )}
         </div>
       </button>
 
       {/* Sets × reps */}
-      <span className="text-xs text-[#bbbcc8] shrink-0">
+      <span className="text-xs text-[#7a8299] shrink-0">
         {exercise.trackingType === 'time'
           ? `${exercise.defaultSets}×${exercise.defaultDuration}s`
           : `${exercise.defaultSets}×${exercise.defaultReps}`}
@@ -208,16 +208,16 @@ function ExercisesTab() {
     <div className="flex flex-col gap-0">
 
       {/* Tab hint */}
-      <p className="px-4 pb-3 text-xs text-[#7a8299]">
+      <p className="px-4 pb-3 text-xs text-[#6b7189]">
         Your exercise library. Tap an exercise to view or edit it — set default sets, reps, and weight so the log sheet fills itself in.
       </p>
 
       {/* Search */}
-      <div className="px-4 pt-3 pb-2 sticky top-[57px] md:top-[41px] bg-white z-20" style={{ borderBottom: '1px solid #f0f1f5' }}>
+      <div className="px-4 pt-3 pb-2 sticky top-[57px] md:top-[41px] bg-[#eceef3] z-20">
         <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#bbbcc8]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7a8299]" />
           <input
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#e5e7ef] bg-[#f8f9fc] text-sm text-[#1a1d2e] placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#e5e7ef] bg-white text-sm text-[#1a1d2e] placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors"
             placeholder="Search exercises…"
             value={search}
             onChange={function (e) { setSearch(e.target.value) }}
@@ -237,9 +237,9 @@ function ExercisesTab() {
       </div>
 
       {/* List */}
-      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef]">
+      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         {sorted.length === 0 ? (
-          <p className="text-sm text-[#7a8299] text-center py-8">
+          <p className="text-sm text-[#6b7189] text-center py-8">
             {search ? 'No exercises match your search.' : 'No exercises in this category.'}
           </p>
         ) : (
@@ -256,7 +256,7 @@ function ExercisesTab() {
         )}
       </div>
 
-      <p className="text-xs text-center text-[#bbbcc8] pt-3 pb-1">{sorted.length} exercise{sorted.length !== 1 ? 's' : ''}</p>
+      <p className="text-xs text-center text-[#7a8299] pt-3 pb-1">{sorted.length} exercise{sorted.length !== 1 ? 's' : ''}</p>
 
       {/* FAB — add exercise */}
       <button
@@ -304,7 +304,7 @@ function SectionHeader({ label, color, onNew, newLabel }) {
   return (
     <div className="flex items-center justify-between px-4 pt-5 pb-2">
       <p
-        className="text-[11px] font-black uppercase tracking-widest"
+        className="text-[12px] font-black uppercase tracking-widest"
         style={{ color: color, fontFamily: "'Barlow Condensed', sans-serif" }}
       >
         {label}
@@ -366,9 +366,9 @@ function RoutinesTab() {
         onNew={function () { setGymModal('new') }}
         newLabel="New"
       />
-      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef]">
+      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         {gymRoutines.length === 0 ? (
-          <p className="text-sm text-[#7a8299] text-center py-6">
+          <p className="text-sm text-[#6b7189] text-center py-6">
             No training routines yet.
           </p>
         ) : (
@@ -381,21 +381,21 @@ function RoutinesTab() {
                   className="flex-1 min-w-0 flex items-center gap-3 px-4 py-3 hover:bg-[#f8f9fc] transition-colors text-left"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a1d2e] truncate">{r.name}</p>
+                    <p className="font-semibold text-[#1a1d2e] truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '15px' }}>{r.name}</p>
                     {categories.length > 0 ? (
                       <p className="text-xs mt-0.5 truncate">
                         {categories.map(function (cat, i) {
                           return (
                             <span key={cat}>
                               {i > 0 && <span className="text-[#d8dae4]"> · </span>}
-                              <span style={{ color: CATEGORY_COLOR[cat] ?? '#7a8299' }} className="font-semibold capitalize">{cat}</span>
+                              <span style={{ color: CATEGORY_COLOR[cat] ?? '#6b7189' }} className="font-semibold capitalize">{cat}</span>
                             </span>
                           )
                         })}
-                        <span className="text-[#bbbcc8]"> · {r.exercises.length} ex</span>
+                        <span className="text-[#7a8299]"> · {r.exercises.length} ex</span>
                       </p>
                     ) : (
-                      <p className="text-xs text-[#7a8299] mt-0.5">
+                      <p className="text-xs text-[#6b7189] mt-0.5">
                         {r.exercises.length} exercise{r.exercises.length !== 1 ? 's' : ''}
                       </p>
                     )}
@@ -421,9 +421,9 @@ function RoutinesTab() {
         onNew={function () { setHangModal('new') }}
         newLabel="New"
       />
-      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef]">
+      <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         {hangRoutines.length === 0 ? (
-          <p className="text-sm text-[#7a8299] text-center py-6">
+          <p className="text-sm text-[#6b7189] text-center py-6">
             No hang routines yet.
           </p>
         ) : (
@@ -440,13 +440,13 @@ function RoutinesTab() {
                   className="flex-1 min-w-0 flex items-center gap-3 px-4 py-3 hover:bg-[#f8f9fc] transition-colors text-left"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a1d2e] truncate">{r.name}</p>
-                    <p className="text-xs text-[#7a8299] mt-0.5">
+                    <p className="font-semibold text-[#1a1d2e] truncate" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '15px' }}>{r.name}</p>
+                    <p className="text-xs text-[#6b7189] mt-0.5">
                       {grips.length} grip{grips.length !== 1 ? 's' : ''}
                       {totalMins > 0 && (' · ~' + totalMins + ' min')}
                     </p>
                     {r.description && (
-                      <p className="text-xs text-[#bbbcc8] mt-0.5 truncate">{r.description}</p>
+                      <p className="text-xs text-[#7a8299] mt-0.5 truncate">{r.description}</p>
                     )}
                   </div>
                 </button>
@@ -506,10 +506,10 @@ function ScheduleTab() {
   var offerPush = shouldOfferPush(detectEnv(), !!VAPID_PUBLIC_KEY)
   return (
     <div className="flex flex-col pb-24">
-      <SectionHeader label="Weekly schedule" color="#7a8299" />
+      <SectionHeader label="Weekly schedule" color="#3d4258" />
       <ScheduleCard />
 
-      {offerPush && <SectionHeader label="Notifications" color="#7a8299" />}
+      {offerPush && <SectionHeader label="Notifications" color="#3d4258" />}
       <PushReminders />
 
     </div>
@@ -549,10 +549,10 @@ export default function Plan() {
             <button
               key={t.key}
               onClick={function () { setTab(t.key) }}
-              className={'px-4 py-2 text-sm font-semibold border-b-2 transition-colors -mb-px ' + (
+              className={'px-3 min-[360px]:px-4 py-2 text-sm font-semibold border-b-2 transition-colors -mb-px ' + (
                 active
                   ? 'border-[#4f7ef8] text-[#4f7ef8]'
-                  : 'border-transparent text-[#7a8299] hover:text-[#1a1d2e]'
+                  : 'border-transparent text-[#6b7189] hover:text-[#1a1d2e]'
               )}
               style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: '0.3px' }}
             >

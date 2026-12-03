@@ -37,7 +37,7 @@ export default function ClimbEditSheet({ session, open, onClose, onSaved }) {
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '20px' }}>
             Edit Session
           </p>
-          <button onClick={onClose} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+          <button onClick={onClose} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
             <X size={20} />
           </button>
         </div>

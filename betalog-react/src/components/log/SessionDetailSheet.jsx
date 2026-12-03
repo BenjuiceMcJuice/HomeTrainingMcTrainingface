@@ -63,7 +63,7 @@ function hangLoadLabel(g) {
 function SectionHeading({ children }) {
   return (
     <p
-      className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest mb-2"
+      className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2"
       style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
     >
       {children}
@@ -117,7 +117,7 @@ function GymDetail({ session }) {
                     </p>
                     {skipped && (
                       <span
-                        className="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded"
+                        className="shrink-0 text-[11px] font-bold px-1.5 py-0.5 rounded"
                         style={{ background: '#fff7ed', color: '#c2410c', fontFamily: "'Barlow Condensed', sans-serif" }}
                       >
                         SKIPPED
@@ -126,7 +126,7 @@ function GymDetail({ session }) {
                   </div>
                   <div className="px-3 pt-2 pb-1">
                     {/* Column headers */}
-                    <div className="flex items-center gap-2 pb-1 text-[10px] font-bold text-[#bbbcc8] uppercase tracking-wide">
+                    <div className="flex items-center gap-2 pb-1 text-[12px] font-bold text-[#6b7189] uppercase tracking-wide">
                       <span className="w-8 text-center">Set</span>
                       <span className="flex-1 text-center">{se.trackingType === 'time' ? 'Secs' : 'Reps'}</span>
                       <span className="w-20 text-center">Weight</span>
@@ -134,9 +134,9 @@ function GymDetail({ session }) {
                     {se.sets.map(function (s, si) {
                       return (
                         <div key={si} className="flex items-center gap-2 py-1.5 border-t border-[#f0f1f5]">
-                          <span className="w-8 text-xs font-bold text-[#7a8299] text-center shrink-0">{si + 1}</span>
+                          <span className="w-8 text-xs font-bold text-[#6b7189] text-center shrink-0">{si + 1}</span>
                           <span className="flex-1 text-sm text-[#1a1d2e] text-center">{s.reps}</span>
-                          <span className="w-20 text-sm text-center text-[#7a8299]">
+                          <span className="w-20 text-sm text-center text-[#6b7189]">
                             {s.weight === 0 ? 'BW' : s.weight > 0 ? '+' + s.weight + ' kg' : s.weight + ' kg'}
                           </span>
                         </div>
@@ -169,7 +169,7 @@ function ClimbDetail({ session }) {
   return (
     <div className="flex flex-col gap-5">
       {session.location && (
-        <p className="text-xs text-[#7a8299]">
+        <p className="text-xs text-[#6b7189]">
           <span className="font-semibold">📍</span> {session.location}
         </p>
       )}
@@ -187,7 +187,7 @@ function ClimbDetail({ session }) {
                 <div key={c.id || i} className="flex items-center gap-3 px-3 py-2.5 border-b border-[#f0f1f5] last:border-0">
                   <span className="text-sm font-bold w-12 shrink-0" style={{ color: color }}>{c.grade}</span>
                   {level && (
-                    <span className="text-[10px] font-bold uppercase tracking-wide w-24 shrink-0" style={{ color: color, fontFamily: "'Barlow Condensed', sans-serif" }}>
+                    <span className="text-[12px] font-bold uppercase tracking-wide w-24 shrink-0" style={{ color: color, fontFamily: "'Barlow Condensed', sans-serif" }}>
                       {level}
                     </span>
                   )}
@@ -195,7 +195,7 @@ function ClimbDetail({ session }) {
                     {OUTCOME_LABEL[c.outcome] || c.outcome}
                   </span>
                   {c.attempts > 1 && (
-                    <span className="text-xs text-[#bbbcc8]">{c.attempts} att</span>
+                    <span className="text-xs text-[#7a8299]">{c.attempts} att</span>
                   )}
                 </div>
               )
@@ -203,7 +203,7 @@ function ClimbDetail({ session }) {
           </div>
         </div>
       ) : (
-        <p className="text-sm text-[#7a8299]">No climbs logged.</p>
+        <p className="text-sm text-[#6b7189]">No climbs logged.</p>
       )}
 
       {session.notes ? (
@@ -231,7 +231,7 @@ function HangboardDetail({ session }) {
               return (
                 <div key={g.id || i} className="bg-[#f8f9fc] rounded-xl border border-[#e5e7ef] px-3 py-2.5">
                   <p className="text-sm font-semibold text-[#1a1d2e] mb-1">{g.gripName || g.grip}</p>
-                  <p className="text-xs text-[#7a8299]">
+                  <p className="text-xs text-[#6b7189]">
                     {g.sets} sets × {g.reps} reps · {g.activeSecs}s on / {g.restSecs}s off
                     {hangLoadLabel(g)}
                   </p>
@@ -241,7 +241,7 @@ function HangboardDetail({ session }) {
           </div>
         </div>
       ) : (
-        <p className="text-sm text-[#7a8299]">No grips logged.</p>
+        <p className="text-sm text-[#6b7189]">No grips logged.</p>
       )}
 
       {session.notes ? (
@@ -324,7 +324,7 @@ function CardioDetail({ session }) {
       {/* Activity + stats row */}
       <div className="flex flex-wrap gap-3">
         <div className="flex flex-col gap-1">
-          <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest"
+          <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest"
              style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Activity</p>
           <span
             className="inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold"
@@ -341,7 +341,7 @@ function CardioDetail({ session }) {
 
         {session.cardioDurationMins && (
           <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest"
+            <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest"
                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Duration</p>
             <span
               className="inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold"
@@ -354,7 +354,7 @@ function CardioDetail({ session }) {
 
         {session.cardioQuantity && session.cardioUnit && (
           <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest"
+            <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest"
                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
               {session.cardioActivity === 'swim' ? 'Lengths' : 'Distance'}
             </p>
@@ -364,7 +364,7 @@ function CardioDetail({ session }) {
             >
               {session.cardioQuantity} {session.cardioUnit}
               {derivedMetres !== null && (
-                <span className="ml-1.5 font-normal text-[#7a8299]">
+                <span className="ml-1.5 font-normal text-[#6b7189]">
                   ({derivedMetres >= 1000
                     ? (derivedMetres / 1000).toFixed(1) + ' km'
                     : derivedMetres + ' m'})
@@ -376,7 +376,7 @@ function CardioDetail({ session }) {
 
         {diff && (
           <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest"
+            <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest"
                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Effort</p>
             <span
               className="inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold"
@@ -389,7 +389,7 @@ function CardioDetail({ session }) {
 
         {kcalDisplay && (
           <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest"
+            <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-widest"
                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Est. Burn</p>
             <span
               className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm font-bold"
@@ -405,7 +405,7 @@ function CardioDetail({ session }) {
       </div>
 
       {!kcalDisplay && session.cardioDurationMins && diff && getMETRange(session.cardioActivity, null, diff, session.cardioSportKey || null) && (
-        <p className="text-[11px] text-[#bbbcc8]">
+        <p className="text-[12px] text-[#7a8299]">
           Log your weight in the Health tab to see a calorie estimate.
         </p>
       )}
@@ -499,11 +499,11 @@ export default function SessionDetailSheet({ session, open, onClose }) {
               >
                 {heading}
               </p>
-              <p className="text-xs text-[#7a8299] mt-0.5">{formatDate(session.date)}</p>
+              <p className="text-xs text-[#6b7189] mt-0.5">{formatDate(session.date)}</p>
             </div>
             <button
               onClick={function () { setConfirmDelete(false); onClose() }}
-              className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors shrink-0"
+              className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors shrink-0"
             >
               <X size={20} />
             </button>
@@ -554,7 +554,7 @@ export default function SessionDetailSheet({ session, open, onClose }) {
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors"
               style={canEdit
                 ? { borderColor: '#e5e7ef', color: '#1a1d2e', background: '#f8f9fc' }
-                : { borderColor: '#f0f1f5', color: '#bbbcc8', background: '#fafafa', cursor: 'not-allowed' }
+                : { borderColor: '#f0f1f5', color: '#7a8299', background: '#fafafa', cursor: 'not-allowed' }
               }
             >
               <Pencil size={14} />
@@ -567,7 +567,7 @@ export default function SessionDetailSheet({ session, open, onClose }) {
 
             {/* Delete — not while a comp is live */}
             {compLive ? (
-              <span className="text-[10px] text-[#bbbcc8] self-center" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Can be deleted after the comp closes</span>
+              <span className="text-[12px] text-[#7a8299] self-center" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Can be deleted after the comp closes</span>
             ) : (
             <button
               onClick={handleDelete}

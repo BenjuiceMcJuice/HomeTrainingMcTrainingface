@@ -13,12 +13,12 @@ import { STATUS_LABEL, STATUS_COLOUR, COMP_GUIDE_URL, STAGES, compPhase } from '
  */
 export default function CompLayout() {
   return (
-    <div className="min-h-full bg-[#f8f9fc] text-[#1a1d2e]">
+    <div className="min-h-full bg-[#eceef3] text-[#1a1d2e]">
       <header
         className="sticky top-0 z-40 flex items-center justify-between px-4 py-3"
         style={{ background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(0,0,0,0.08)' }}
       >
-        <Link to="/" className="flex items-center gap-1 text-[#7a8299] text-xs font-bold uppercase tracking-wide" style={barlow}>
+        <Link to="/" className="flex items-center gap-1 text-[#6b7189] text-xs font-bold uppercase tracking-wide" style={barlow}>
           <ArrowLeft size={14} /> BetaLog
         </Link>
         <Link to="/comp" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: '22px', letterSpacing: '-0.5px', color: '#1a1a2e' }}>
@@ -66,7 +66,7 @@ export function CompTabs({ code, isOrganiser, entered, board }) {
                 return (
                   <span
                     className="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wide"
-                    style={Object.assign({}, barlow, props.isActive ? { background: '#4f7ef8', color: '#fff' } : { color: '#7a8299' })}
+                    style={Object.assign({}, barlow, props.isActive ? { background: '#4f7ef8', color: '#fff' } : { color: '#6b7189' })}
                   >
                     {t.label}
                   </span>
@@ -95,12 +95,12 @@ export function CompStepper({ phase }) {
           <li key={s} className="flex flex-col items-center gap-1 min-w-0 relative" aria-current={current ? 'step' : undefined}>
             {i > 0 && <span className="absolute z-0 top-[11px] right-1/2 w-full h-0.5" style={{ background: i <= at ? '#1a1d2e' : '#e5e7ef' }} />}
             <span
-              className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black"
+              className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-black"
               style={{ background: current || done ? colour : '#fff', border: '2px solid ' + colour, color: '#fff', ...barlow }}
             >
-              {done ? <Check size={12} strokeWidth={3} /> : current ? i + 1 : <span style={{ color: '#bbbcc8' }}>{i + 1}</span>}
+              {done ? <Check size={12} strokeWidth={3} /> : current ? i + 1 : <span style={{ color: '#7a8299' }}>{i + 1}</span>}
             </span>
-            <span className="text-[9px] leading-tight text-center font-bold uppercase tracking-wide" style={{ ...barlow, color: current ? STATUS_COLOUR[s] : done ? '#1a1d2e' : '#bbbcc8' }}>
+            <span className="text-[11px] leading-tight text-center font-bold uppercase tracking-wide" style={{ ...barlow, color: current ? STATUS_COLOUR[s] : done ? '#1a1d2e' : '#7a8299' }}>
               {STATUS_LABEL[s]}
             </span>
           </li>
@@ -124,9 +124,9 @@ export function EntrantStages({ comp, phase }) {
     closed: 'Final — the results stand, and your climbs are in your log.',
   }[phase]
   return (
-    <div className="px-4 py-3 rounded-2xl bg-white border border-[#e5e7ef]">
+    <div className="px-4 py-3 rounded-2xl bg-white border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
       <CompStepper phase={phase} />
-      {line && <p className="text-xs text-[#7a8299] mt-3 text-center">{line}</p>}
+      {line && <p className="text-xs text-[#6b7189] mt-3 text-center">{line}</p>}
     </div>
   )
 }
@@ -136,7 +136,7 @@ export function HowCompsWork({ className }) {
   return (
     <a
       href={COMP_GUIDE_URL} target="_blank" rel="noopener"
-      className={'inline-flex items-center gap-1 text-[11px] font-bold text-[#4f7ef8] ' + (className || '')}
+      className={'inline-flex items-center gap-1 text-[12px] font-bold text-[#4f7ef8] ' + (className || '')}
       style={barlow}
     >
       <Info size={12} /> How comps work
@@ -149,7 +149,7 @@ export function StatusPill({ status, comp }) {
   if (comp) status = compPhase(comp, nowMs)
   return (
     <span
-      className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide text-white"
+      className="inline-block px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wide text-white"
       style={Object.assign({}, barlow, { background: STATUS_COLOUR[status] || '#7a8299' })}
     >
       {STATUS_LABEL[status] || status}
@@ -162,5 +162,5 @@ export function Card({ children, className }) {
 }
 
 export function Eyebrow({ children }) {
-  return <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-2" style={barlow}>{children}</p>
+  return <p className="text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-2" style={barlow}>{children}</p>
 }

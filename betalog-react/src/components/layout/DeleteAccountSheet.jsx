@@ -18,7 +18,7 @@ var RED = '#dc2626'
 function Bullet({ children }) {
   return (
     <li className="flex gap-2 text-xs text-[#1a1d2e] leading-snug" style={barlowText}>
-      <span className="text-[#bbbcc8] shrink-0">•</span>
+      <span className="text-[#7a8299] shrink-0">•</span>
       <span>{children}</span>
     </li>
   )
@@ -90,7 +90,7 @@ export default function DeleteAccountSheet({ open, onClose, user, data, onExport
             <AlertTriangle size={20} /> Delete account
           </p>
           {!working && (
-            <button onClick={close} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors" aria-label="Close">
+            <button onClick={close} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors" aria-label="Close">
               <X size={20} />
             </button>
           )}
@@ -109,7 +109,7 @@ export default function DeleteAccountSheet({ open, onClose, user, data, onExport
               <Bullet>Your sign-in ({user.email || 'this account'})</Bullet>
               <Bullet>The copy on this device</Bullet>
             </ul>
-            <p className="text-xs text-[#7a8299] leading-snug" style={barlowText}>
+            <p className="text-xs text-[#6b7189] leading-snug" style={barlowText}>
               Not covered: feedback you have sent (ask through Send feedback and it will be removed),
               and reminders turned on from another phone or computer — switch those off there first,
               in Plan › Schedule.
@@ -159,7 +159,7 @@ export default function DeleteAccountSheet({ open, onClose, user, data, onExport
                 onClick={function () { if (understood) setStep(3) }}
                 disabled={!understood}
                 className="flex-1 py-2.5 rounded-xl text-sm font-bold border"
-                style={{ ...barlow, borderColor: understood ? RED : '#e5e7ef', color: understood ? RED : '#bbbcc8', cursor: understood ? 'pointer' : 'default' }}
+                style={{ ...barlow, borderColor: understood ? RED : '#e5e7ef', color: understood ? RED : '#7a8299', cursor: understood ? 'pointer' : 'default' }}
               >
                 Continue
               </button>
@@ -171,7 +171,7 @@ export default function DeleteAccountSheet({ open, onClose, user, data, onExport
           <div className="flex flex-col gap-3">
             <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>Last check</p>
             <div>
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1" style={barlow}>
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1" style={barlow}>
                 Type {DELETE_PHRASE} to confirm
               </p>
               <input
@@ -189,7 +189,7 @@ export default function DeleteAccountSheet({ open, onClose, user, data, onExport
 
             {method === 'password' && (
               <div>
-                <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1" style={barlow}>
+                <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1" style={barlow}>
                   Your password
                 </p>
                 <input
@@ -203,12 +203,12 @@ export default function DeleteAccountSheet({ open, onClose, user, data, onExport
               </div>
             )}
             {method === 'google' && !noPopup && (
-              <p className="text-xs text-[#7a8299] leading-snug" style={barlowText}>
+              <p className="text-xs text-[#6b7189] leading-snug" style={barlowText}>
                 Google will ask you to sign in once more, to prove it is you.
               </p>
             )}
             {noPopup && !googleBlocked && (
-              <p className="text-xs text-[#7a8299] leading-snug" style={barlowText}>
+              <p className="text-xs text-[#6b7189] leading-snug" style={barlowText}>
                 You signed in with Google a moment ago, which proves it is you.
               </p>
             )}
