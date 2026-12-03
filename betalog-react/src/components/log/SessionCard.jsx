@@ -208,7 +208,7 @@ export default function SessionCard({ session, onClick }) {
         </span>
         {level && (
           <span
-            className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide"
+            className="shrink-0 text-[11px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide"
             style={{ background: level.colors.bg, color: level.colors.color, fontFamily: "'Barlow Condensed', sans-serif" }}
             title={'Hardest send ' + level.grade + ' — ' + level.level}
           >
@@ -217,7 +217,7 @@ export default function SessionCard({ session, onClick }) {
         )}
         {completion && (
           <span
-            className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border"
+            className="shrink-0 text-[11px] font-bold px-1.5 py-0.5 rounded border"
             style={{ background: '#fff7ed', color: '#c2410c', borderColor: '#fed7aa', fontFamily: "'Barlow Condensed', sans-serif" }}
             title="Routine partially completed"
           >
@@ -226,7 +226,7 @@ export default function SessionCard({ session, onClick }) {
         )}
         {diffFill && (
           <span
-            className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded"
+            className="shrink-0 text-[11px] font-bold px-1.5 py-0.5 rounded"
             style={{ background: diffFill, color: '#fff', fontFamily: "'Barlow Condensed', sans-serif" }}
           >
             {diffLabel}
@@ -234,7 +234,7 @@ export default function SessionCard({ session, onClick }) {
         )}
         {isOpen && (
           <span
-            className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide"
+            className="shrink-0 text-[11px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide"
             style={{ background: '#fff', color: '#c0622a', borderColor: '#c0622a', fontFamily: "'Barlow Condensed', sans-serif" }}
             title="Still being logged — finish it with a session feel"
           >
@@ -244,11 +244,11 @@ export default function SessionCard({ session, onClick }) {
       </div>
 
       {/* Line 2: detail summary */}
-      <p className="text-xs text-[#7a8299] truncate">{detail}</p>
+      <p className="text-xs text-[#6b7189] truncate">{detail}</p>
 
       {/* Notes excerpt */}
       {session.notes ? (
-        <p className="text-xs text-[#bbbcc8] truncate italic mt-0.5">{session.notes}</p>
+        <p className="text-xs text-[#7a8299] truncate italic mt-0.5">{session.notes}</p>
       ) : null}
     </button>
   )

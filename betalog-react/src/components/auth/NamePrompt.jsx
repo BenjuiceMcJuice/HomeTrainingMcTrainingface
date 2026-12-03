@@ -36,7 +36,7 @@ export default function NamePrompt({ open, onDone }) {
         <p className="font-black text-[#1a1d2e]" style={{ ...barlow, fontSize: '22px', letterSpacing: '-0.2px' }}>
           Welcome to BetaLog
         </p>
-        <p className="text-sm text-[#7a8299] mt-1 mb-4" style={{ fontFamily: "'Barlow', sans-serif" }}>
+        <p className="text-sm text-[#6b7189] mt-1 mb-4" style={{ fontFamily: "'Barlow', sans-serif" }}>
           What should we call you? It is the name your friends will see. Everything else can wait.
         </p>
         <input

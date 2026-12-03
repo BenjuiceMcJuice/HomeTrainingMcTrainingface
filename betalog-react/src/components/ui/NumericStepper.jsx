@@ -51,7 +51,7 @@ export default function NumericStepper({ value, onChange, min = 1, max = 999, st
       <button
         type="button"
         onClick={dec}
-        className="shrink-0 w-9 py-2 bg-[#f8f9fc] text-[#7a8299] hover:bg-[#eef1ff] hover:text-[#4f7ef8] font-bold text-base leading-none transition-colors border-r border-[#e5e7ef] select-none"
+        className="shrink-0 w-9 py-2 bg-[#f8f9fc] text-[#6b7189] hover:bg-[#eef1ff] hover:text-[#4f7ef8] font-bold text-base leading-none transition-colors border-r border-[#e5e7ef] select-none"
       >
         −
       </button>
@@ -68,7 +68,7 @@ export default function NumericStepper({ value, onChange, min = 1, max = 999, st
       <button
         type="button"
         onClick={inc}
-        className="shrink-0 w-9 py-2 bg-[#f8f9fc] text-[#7a8299] hover:bg-[#eef1ff] hover:text-[#4f7ef8] font-bold text-base leading-none transition-colors border-l border-[#e5e7ef] select-none"
+        className="shrink-0 w-9 py-2 bg-[#f8f9fc] text-[#6b7189] hover:bg-[#eef1ff] hover:text-[#4f7ef8] font-bold text-base leading-none transition-colors border-l border-[#e5e7ef] select-none"
       >
         +
       </button>

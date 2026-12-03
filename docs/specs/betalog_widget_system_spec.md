@@ -343,14 +343,21 @@ than squeezing them into columns.
 
 ## Page and card surface
 
-The Dashboard page is `#eceef3`; each widget is a white card with a `#e5e7ef` border and a soft shadow
-(`0 1px 3px rgba(26,29,46,0.06)`), and card names are `#3d4258` (Ben, 2026-12-03: *"very very greyer
-white on white seems almost bleached"*). White cards on a white page left a 1px pale border as the
-only edge on the screen.
+The page is `#eceef3` across the app (the shell in `App.jsx`, and `CompLayout` for competitions);
+cards are white with a `#e5e7ef` border and a soft shadow (`0 1px 3px rgba(26,29,46,0.06)`); card
+names and section headings are `#3d4258` (Ben, 2026-12-03: *"very very greyer white on white seems
+almost bleached"*). White cards on a white page left a 1px pale border as the only edge on the
+screen. Slide-up sheets stay white — they sit over the page, not on it.
 
-Only the Dashboard so far. Elsewhere `#f4f5f9` is the fill of tab strips and idle buttons (Log's
-Climb / Hang / Train tabs, the disabled Flash / Send), and on a grey page they vanish — each screen
-needs those fills changed before it can move onto grey (BTL-B166).
+On the grey page, `#f4f5f9` no longer works as a fill for anything that sits directly on it — it
+is a shade off the page and disappears. Tab strips, filter chips and idle buttons on the page are
+white with a `#e5e7ef` border (or an inset 1px ring where the button has no border of its own).
+Inside a white card or sheet, `#f4f5f9` is still the quiet fill. A primary button that cannot be
+pressed yet is `#f1f2f6` with `#9aa0b4` text — never a faded block of its colour, which was the
+heaviest thing on screen at the moment it was useless.
+
+The type rules in *Type scale* hold app-wide: nothing under 11px, `#bbbcc8` never for text, list
+titles in Barlow at 15px semibold (History's session titles set the size).
 
 ## Decisions needed before building
 

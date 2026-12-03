@@ -30,7 +30,7 @@ export default function CompManage({ user }) {
   var [askReplaceDraft, setAskReplaceDraft] = useState(false)
   var nowMs = useNow(15000)
 
-  if (loading) return <p className="text-sm text-[#7a8299] text-center py-10" style={barlow}>Loading…</p>
+  if (loading) return <p className="text-sm text-[#6b7189] text-center py-10" style={barlow}>Loading…</p>
   if (notFound) return <Navigate to={'/comp/' + code} replace />
   if (error) return <Card><p className="text-sm text-[#ef4444]">{error}</p></Card>
   if (!comp) return null
@@ -113,7 +113,7 @@ export default function CompManage({ user }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-black text-[#1a1d2e] leading-tight" style={{ ...barlow, fontSize: '24px' }}>{comp.name}</p>
-          <p className="text-xs text-[#7a8299]">Manage</p>
+          <p className="text-xs text-[#6b7189]">Manage</p>
         </div>
         <StatusPill comp={comp} />
       </div>
@@ -126,7 +126,7 @@ export default function CompManage({ user }) {
         <div className="flex flex-col items-center gap-3">
           <span className="font-black tracking-widest text-[#1a1d2e]" style={{ fontFamily: "'Courier New', monospace", fontSize: '28px' }}>{code}</span>
           <QrCode value={joinUrl} size={200} label={'QR code for ' + code} />
-          <p className="text-[10px] text-[#bbbcc8] text-center break-all">{joinUrl}</p>
+          <p className="text-[12px] text-[#7a8299] text-center break-all">{joinUrl}</p>
           <div className="flex flex-wrap justify-center gap-2">
             <CopyButton text={joinUrl} />
             <button onClick={downloadPoster} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold" style={{ background: '#eef1ff', color: '#4f7ef8', ...barlow }}>
@@ -134,14 +134,14 @@ export default function CompManage({ user }) {
             </button>
           </div>
         </div>
-        <p className="text-[10px] text-[#7a8299] mt-3 text-center">Print the poster, or put the code or the QR on your own. Scanning it opens this comp in BetaLog.</p>
+        <p className="text-[12px] text-[#6b7189] mt-3 text-center">Print the poster, or put the code or the QR on your own. Scanning it opens this comp in BetaLog.</p>
       </Card>
 
       <Card>
         <Eyebrow>Entrants</Eyebrow>
-        <p className="flex items-center gap-2 text-sm text-[#1a1d2e]"><Users size={14} className="text-[#7a8299]" />{entries.length} {entries.length === 1 ? 'entrant' : 'entrants'}</p>
+        <p className="flex items-center gap-2 text-sm text-[#1a1d2e]"><Users size={14} className="text-[#6b7189]" />{entries.length} {entries.length === 1 ? 'entrant' : 'entrants'}</p>
         {entries.length > 0 && (
-          <p className="text-[11px] text-[#7a8299] mt-1 truncate">{entries.map(function (e) { return e.displayName }).join(', ')}</p>
+          <p className="text-[12px] text-[#6b7189] mt-1 truncate">{entries.map(function (e) { return e.displayName }).join(', ')}</p>
         )}
       </Card>
 
@@ -149,13 +149,13 @@ export default function CompManage({ user }) {
         <Eyebrow>Actions</Eyebrow>
         <div className="flex flex-col gap-2">
           <Link to={'/comp/' + code + '/edit'} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#f8f9fc] border border-[#e5e7ef] text-sm font-bold text-[#1a1d2e]" style={barlow}>
-            <Pencil size={15} className="text-[#7a8299]" /> Edit details and scoresheet
+            <Pencil size={15} className="text-[#6b7189]" /> Edit details and scoresheet
           </Link>
           <button onClick={copyToNew} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#f8f9fc] border border-[#e5e7ef] text-sm font-bold text-[#1a1d2e] text-left disabled:opacity-50" style={barlow}>
-            <CopyPlus size={15} className="text-[#7a8299]" /> Copy to a new comp
+            <CopyPlus size={15} className="text-[#6b7189]" /> Copy to a new comp
           </button>
           <button onClick={exportCsv} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#f8f9fc] border border-[#e5e7ef] text-sm font-bold text-[#1a1d2e] text-left" style={barlow}>
-            <Download size={15} className="text-[#7a8299]" /> Export results (CSV)
+            <Download size={15} className="text-[#6b7189]" /> Export results (CSV)
           </button>
           <ConfirmButton
             label="Delete this competition"
@@ -228,7 +228,7 @@ function WorkflowPanel({ comp, phase, nowMs, entries, busy, onMove, onSetEnd }) 
       <div className="mt-4 pt-3 border-t border-[#f0f1f6]">
         <Eyebrow>{phase === 'closed' ? 'Done' : 'Next step'}</Eyebrow>
         <p className="text-sm text-[#1a1d2e]">{text}</p>
-        {facts && <p className="text-[11px] text-[#7a8299] mt-1">{facts}</p>}
+        {facts && <p className="text-[12px] text-[#6b7189] mt-1">{facts}</p>}
         {phase !== 'draft' && phase !== 'open' && (
           <Link to={'/comp/' + comp.code + '/board'} className="inline-block mt-2 text-sm font-bold text-[#4f7ef8]" style={barlow}>Open the board →</Link>
         )}
@@ -275,7 +275,7 @@ function EndPicker({ comp, nowMs, reopen, busy, onCancel, onSave }) {
   return (
     <div className="flex flex-col gap-2 p-3 rounded-xl bg-[#f8f9fc] border border-[#e5e7ef]">
       <label className="flex flex-col gap-1 min-w-0">
-        <span className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide" style={barlow}>{reopen ? 'Scoring reopens now and ends at' : 'New end'}</span>
+        <span className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>{reopen ? 'Scoring reopens now and ends at' : 'New end'}</span>
         <input
           type="datetime-local" value={value} min={toLocalInput(nowMs)}
           onChange={function (e) { setValue(e.target.value); setError(null) }}
@@ -284,7 +284,7 @@ function EndPicker({ comp, nowMs, reopen, busy, onCancel, onSave }) {
       </label>
       {error && <p className="text-xs text-[#ef4444]">{error}</p>}
       <div className="flex gap-2">
-        <button onClick={onCancel} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#7a8299] bg-white border border-[#e5e7ef]" style={barlow}>Cancel</button>
+        <button onClick={onCancel} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#6b7189] bg-white border border-[#e5e7ef]" style={barlow}>Cancel</button>
         <button onClick={save} disabled={busy || !fields} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white" style={{ ...barlow, background: busy || !fields ? '#7a8299' : '#2a9d5c' }}>
           {reopen ? 'Reopen scoring' : 'Save end'}
         </button>

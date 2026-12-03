@@ -153,7 +153,7 @@ export default function LoginScreen() {
       <p style={{ ...barlow, fontWeight: 900, fontSize: '36px', letterSpacing: '-0.5px', color: '#1a1a2e' }}>
         Beta<span style={{ color: '#4f7ef8' }}>Log</span>
       </p>
-      <p className="text-sm text-[#7a8299] max-w-xs">
+      <p className="text-sm text-[#6b7189] max-w-xs">
         Climbing training tracker. Sign in to sync your data across devices.
       </p>
 
@@ -170,7 +170,7 @@ export default function LoginScreen() {
 
       <div className="flex items-center gap-3 w-full max-w-xs">
         <div className="flex-1 h-px bg-[#e5e7ef]" />
-        <span className="text-[10px] text-[#bbbcc8]">or</span>
+        <span className="text-[12px] text-[#7a8299]">or</span>
         <div className="flex-1 h-px bg-[#e5e7ef]" />
       </div>
 
@@ -203,11 +203,11 @@ export default function LoginScreen() {
             {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
           </button>
           {!isSignUp && (
-            <button onClick={handleReset} disabled={loading} className="text-[11px] text-[#4f7ef8] font-semibold">
+            <button onClick={handleReset} disabled={loading} className="text-[12px] text-[#4f7ef8] font-semibold">
               Forgot password?
             </button>
           )}
-          <button onClick={() => { setIsSignUp(!isSignUp); setError(null); setNotice(null) }} className="text-[11px] text-[#7a8299]">
+          <button onClick={() => { setIsSignUp(!isSignUp); setError(null); setNotice(null) }} className="text-[12px] text-[#6b7189]">
             {isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
           </button>
         </div>
@@ -215,7 +215,7 @@ export default function LoginScreen() {
 
       {error && <p className="text-xs text-[#ef4444] max-w-xs">{error}</p>}
       {notice && <p className="text-xs text-[#2a9d5c] max-w-xs">{notice}</p>}
-      <p className="text-[10px] text-[#bbbcc8] max-w-xs mt-2">
+      <p className="text-[12px] text-[#7a8299] max-w-xs mt-2">
         Your data syncs securely via Firebase across all your devices. By signing in you agree to the{' '}
         <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="underline">privacy policy</a>.
       </p>

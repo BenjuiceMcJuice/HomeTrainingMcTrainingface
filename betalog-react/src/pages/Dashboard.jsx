@@ -304,10 +304,8 @@ export default function Dashboard() {
   }
 
   return (
-    // The Dashboard sits on a light grey so its white cards stand apart (Ben,
-    // 2026-12-03: "white on white seems almost bleached"). This page only for
-    // now — elsewhere `#f4f5f9`, a shade off this, is the fill of tabs and idle buttons, which
-    // would vanish on it (BTL-B166).
+    // The whole app sits on this grey since BTL-B166 (the shell in App.jsx);
+    // the Dashboard was first, and keeps its own copy of the colour.
     <div className="flex flex-col min-h-full pb-8 gap-4 pt-4 bg-[#eceef3]">
       <ContinueNotice sessions={sessions} />
       <QuickStats sessions={sessions} />

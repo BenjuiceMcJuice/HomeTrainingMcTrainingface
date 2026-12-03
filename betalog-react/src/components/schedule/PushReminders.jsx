@@ -29,16 +29,16 @@ export default function PushReminders() {
   if (!shouldOfferPush(detectEnv(), configured)) return null
 
   return (
-    <div className="bg-white rounded-2xl mx-4 border border-[#e5e7ef] p-4">
+    <div className="bg-white rounded-2xl mx-4 border border-[#e5e7ef] p-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
 
       {support === 'needs-install' && (
         <div className="flex gap-2">
-          <Smartphone size={13} className="text-[#7a8299] shrink-0 mt-0.5" />
+          <Smartphone size={13} className="text-[#6b7189] shrink-0 mt-0.5" />
           <div>
-            <p className="text-[10px] font-bold text-[#4a5168] mb-0.5" style={barlow}>
+            <p className="text-[12px] font-bold text-[#4a5168] mb-0.5" style={barlow}>
               Reminders in the app
             </p>
-            <p className="text-[10px] text-[#7a8299] leading-relaxed">
+            <p className="text-[12px] text-[#6b7189] leading-relaxed">
               Add BetaLog to your Home Screen and notifications become available — iPhone only
               allows them for installed apps. Share → Add to Home Screen, then open it from there.
             </p>
@@ -48,7 +48,7 @@ export default function PushReminders() {
 
       {support === 'supported' && !enabled && (
         <>
-          <p className="text-[10px] text-[#7a8299] mb-2 leading-relaxed">
+          <p className="text-[12px] text-[#6b7189] mb-2 leading-relaxed">
             Get a BetaLog notification at each reminder time — tapping it opens the session ready
             to log.
             Off until you turn it on.
@@ -62,7 +62,7 @@ export default function PushReminders() {
             <Bell size={13} />
             {busy ? 'Turning on…' : 'Turn on notifications'}
           </button>
-          <p className="text-[9px] text-[#bbbcc8] mt-1.5 leading-relaxed">
+          <p className="text-[11px] text-[#7a8299] mt-1.5 leading-relaxed">
             Your device will ask once. If you decline, it can only be undone in your device
             settings — BetaLog cannot ask again.
           </p>
@@ -71,7 +71,7 @@ export default function PushReminders() {
 
       {support === 'supported' && enabled && (
         <>
-          <p className="text-[10px] text-[#7a8299] mb-2 leading-relaxed">
+          <p className="text-[12px] text-[#6b7189] mb-2 leading-relaxed">
             {timed === 0
               ? 'On for this device. No routine has a reminder time yet — set one above and the notification will follow.'
               : 'On for this device. ' + timed + (timed === 1 ? ' routine has' : ' routines have') +
@@ -83,7 +83,7 @@ export default function PushReminders() {
             className="w-full py-2 rounded-lg text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
             style={confirm
               ? { background: '#fff5f5', borderColor: '#fecaca', color: '#e11d48', ...barlow }
-              : { background: '#fff', borderColor: '#e5e7ef', color: '#7a8299', ...barlow }}
+              : { background: '#fff', borderColor: '#e5e7ef', color: '#6b7189', ...barlow }}
           >
             <BellOff size={13} />
             {busy ? 'Working…' : confirm ? 'Tap again to turn off' : 'Turn off on this device'}
@@ -91,7 +91,7 @@ export default function PushReminders() {
         </>
       )}
 
-      {error && <p className="text-[9px] text-[#e11d48] mt-1.5 leading-relaxed" style={barlow}>{error}</p>}
+      {error && <p className="text-[11px] text-[#e11d48] mt-1.5 leading-relaxed" style={barlow}>{error}</p>}
     </div>
   )
 }

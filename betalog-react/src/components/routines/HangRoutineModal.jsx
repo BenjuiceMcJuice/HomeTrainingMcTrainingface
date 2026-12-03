@@ -118,11 +118,11 @@ function GripCard({ grip, expanded, onToggle, onChange, onRemove }) {
       <div className="flex items-center gap-2 px-3 py-3">
         <button onClick={onToggle} className="flex-1 text-left min-w-0">
           <p className="text-sm font-semibold text-[#1a1d2e] truncate">{displayName}</p>
-          <p className="text-xs text-[#7a8299] mt-0.5">{summary}</p>
+          <p className="text-xs text-[#6b7189] mt-0.5">{summary}</p>
         </button>
         <button
           onClick={onRemove}
-          className="p-1 rounded-lg text-[#bbbcc8] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors shrink-0"
+          className="p-1 rounded-lg text-[#7a8299] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors shrink-0"
         >
           <X size={14} />
         </button>
@@ -135,7 +135,7 @@ function GripCard({ grip, expanded, onToggle, onChange, onRemove }) {
           {/* Fingers + Grip type */}
           <div className="flex gap-2">
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Fingers</p>
               <select
                 value={grip.fingers || '4 Finger'}
@@ -148,7 +148,7 @@ function GripCard({ grip, expanded, onToggle, onChange, onRemove }) {
               </select>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Grip</p>
               <select
                 value={grip.gripType || 'half-crimp'}
@@ -161,7 +161,7 @@ function GripCard({ grip, expanded, onToggle, onChange, onRemove }) {
               </select>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Edge</p>
               <select
                 value={grip.edgeSize || ''}
@@ -178,19 +178,19 @@ function GripCard({ grip, expanded, onToggle, onChange, onRemove }) {
           {/* Hang / Rep rest / Grip rest */}
           <div className="flex gap-2">
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Hang (s)</p>
               <NumericStepper value={grip.activeSecs} min={1} max={60}  step={1}
                 onChange={function (n) { onChange('activeSecs', n) }} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Rep rest (s)</p>
               <NumericStepper value={grip.restSecs}   min={1} max={120} step={1}
                 onChange={function (n) { onChange('restSecs', n) }} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Grip rest (s)</p>
               <NumericStepper value={grip.gripRest != null ? grip.gripRest : 30} min={5} max={300} step={5}
                 onChange={function (n) { onChange('gripRest', n) }} />
@@ -200,19 +200,19 @@ function GripCard({ grip, expanded, onToggle, onChange, onRemove }) {
           {/* Sets / Reps / Set rest */}
           <div className="flex gap-2">
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Sets</p>
               <NumericStepper value={grip.sets}    min={1} max={20}  step={1}
                 onChange={function (n) { onChange('sets', n) }} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Reps</p>
               <NumericStepper value={grip.reps}    min={1} max={20}  step={1}
                 onChange={function (n) { onChange('reps', n) }} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Set rest</p>
               <NumericStepper value={grip.setRest} min={15} max={600} step={15}
                 onChange={function (n) { onChange('setRest', n) }} />
@@ -221,7 +221,7 @@ function GripCard({ grip, expanded, onToggle, onChange, onRemove }) {
 
           {/* Weight */}
           <div>
-            <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1"
+            <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
               style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Weight</p>
             <select
               value={grip.weightKg || 0}
@@ -321,7 +321,7 @@ export default function HangRoutineModal({ routine, onSave, onDelete, onClose })
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '20px' }}>
             {isNew ? 'New Hang Routine' : 'Edit Hang Routine'}
           </p>
-          <button onClick={onClose} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+          <button onClick={onClose} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -368,21 +368,21 @@ export default function HangRoutineModal({ routine, onSave, onDelete, onClose })
               <button
                 onClick={function () { setEditingDesc(true) }}
                 className="w-full text-left text-xs mb-4 transition-colors"
-                style={{ color: '#bbbcc8' }}
+                style={{ color: '#7a8299' }}
                 onMouseOver={function (e) { e.currentTarget.style.color = '#8b5cf6' }}
                 onMouseOut={function  (e) { e.currentTarget.style.color = '#bbbcc8' }}
               >+ Add description</button>
             )
           )}
 
-          <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-2"
+          <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-2"
             style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
             Grips
           </p>
 
-          <div className="bg-white rounded-2xl border border-[#e5e7ef] overflow-hidden mb-3">
+          <div className="bg-white rounded-2xl border border-[#e5e7ef] overflow-hidden mb-3 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
             {grips.length === 0 && (
-              <div className="px-4 py-3 text-sm text-[#bbbcc8] text-center">No grips yet</div>
+              <div className="px-4 py-3 text-sm text-[#7a8299] text-center">No grips yet</div>
             )}
             {grips.map(function (g) {
               return (
@@ -410,7 +410,7 @@ export default function HangRoutineModal({ routine, onSave, onDelete, onClose })
           {/* Description — shown at bottom for new routines */}
           {isNew && (
             <div>
-              <p className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-wide mb-1"
+              <p className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide mb-1"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Description (optional)</p>
               <textarea
                 value={description}

@@ -85,7 +85,7 @@ function ExerciseCard({ card, cardIdx, onUpdateSet, onToggleDone, onAddSet, onRe
       </div>
 
       {/* Column headers */}
-      <div className="flex items-center gap-2 px-3 pt-1 pb-0.5 text-[9px] font-bold text-[#bbbcc8] uppercase tracking-wide">
+      <div className="flex items-center gap-2 px-3 pt-1 pb-0.5 text-[11px] font-bold text-[#6b7189] uppercase tracking-wide">
         <span className="w-7 text-center shrink-0">Set</span>
         <span className="w-2/5 text-center shrink-0">{card.trackingType === 'time' ? 'Secs' : 'Reps'}</span>
         <span className="flex-1 text-center">Weight</span>
@@ -96,7 +96,7 @@ function ExerciseCard({ card, cardIdx, onUpdateSet, onToggleDone, onAddSet, onRe
         {card.sets.map(function (s, si) {
           return (
             <div key={si} className="flex items-center gap-2 py-1 border-t border-[#f0f1f5] first:border-0">
-              <span className="w-7 text-xs font-bold text-[#7a8299] text-center shrink-0">{si + 1}</span>
+              <span className="w-7 text-xs font-bold text-[#6b7189] text-center shrink-0">{si + 1}</span>
               <div className="w-2/5 shrink-0">
                 <NumericStepper
                   value={s.reps}
@@ -136,7 +136,7 @@ function ExerciseCard({ card, cardIdx, onUpdateSet, onToggleDone, onAddSet, onRe
           <button
             type="button"
             onClick={function () { onAddSet(cardIdx) }}
-            className="flex-1 py-1 rounded-lg text-[11px] font-bold transition-colors"
+            className="flex-1 py-1 rounded-lg text-[12px] font-bold transition-colors"
             style={{ background: '#eef2fe', color: '#4f7ef8', fontFamily: "'Barlow Condensed', sans-serif" }}
           >
             + Set
@@ -145,7 +145,7 @@ function ExerciseCard({ card, cardIdx, onUpdateSet, onToggleDone, onAddSet, onRe
             <button
               type="button"
               onClick={function () { onRemoveSet(cardIdx) }}
-              className="flex-1 py-1 rounded-lg text-[11px] font-bold transition-colors"
+              className="flex-1 py-1 rounded-lg text-[12px] font-bold transition-colors"
               style={{ background: '#fef2f2', color: '#ef4444', fontFamily: "'Barlow Condensed', sans-serif" }}
             >
               − Set
@@ -493,7 +493,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
             >
               {sourceName}
             </p>
-            <p className="text-xs text-[#7a8299] mt-0.5">
+            <p className="text-xs text-[#6b7189] mt-0.5">
               {dayLabel(date)}
               {isRoutine && totalCount > 0 && (
                 <span
@@ -511,7 +511,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
           <button
             data-guard="skip"
             onClick={requestClose}
-            className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors"
+            className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors"
           >
             <X size={20} />
           </button>
@@ -538,7 +538,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
             <button
               type="button"
               onClick={markAllDone}
-              className="mt-1 py-1.5 rounded-lg border border-dashed border-[#2a9d5c] text-[11px] font-bold text-[#2a9d5c] hover:bg-[#edfaf2] transition-colors"
+              className="mt-1 py-1.5 rounded-lg border border-dashed border-[#2a9d5c] text-[12px] font-bold text-[#2a9d5c] hover:bg-[#edfaf2] transition-colors"
               style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
             >
               ✓ Mark all done
@@ -550,7 +550,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
         <div className="shrink-0 border-t border-[#e5e7ef] bg-white px-4 pt-3 pb-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
 
           <SessionFeel value={difficulty} onChange={function (n) { touch(); setDifficulty(n); setError(null) }} />
-          {error && <p className="text-[10px] text-red-500 mt-1">{error}</p>}
+          {error && <p className="text-[12px] text-red-500 mt-1">{error}</p>}
 
           <input
             value={notes}
@@ -564,7 +564,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
 
           {live && (
             <div className="flex items-center justify-between gap-3 mb-2 min-h-[16px]">
-              <p className="text-[11px] text-[#7a8299]">
+              <p className="text-[12px] text-[#6b7189]">
                 {saved
                   ? 'Saved as you go' + (difficulty ? '' : ' · no feel yet') + ' — close any time'
                   : 'Saves as soon as you change anything'}
@@ -573,7 +573,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
                 <button
                   type="button"
                   onClick={function () { setConfirmDelete(true) }}
-                  className="text-[11px] font-bold text-[#e11d48] shrink-0"
+                  className="text-[12px] font-bold text-[#e11d48] shrink-0"
                   style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
                 >
                   Delete session
@@ -590,7 +590,8 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
               background:  '#4f7ef8',
               fontFamily:  "'Barlow Condensed', sans-serif",
               fontSize:    '15px',
-              opacity:     difficulty ? 1 : 0.45,
+              // Not ready yet: quiet grey rather than a faded block of the colour.
+              ...((difficulty) ? {} : { background: '#f1f2f6', color: '#9aa0b4' }),
             }}
           >
             {live ? 'Done' : saveLabel(!!initialSession)}

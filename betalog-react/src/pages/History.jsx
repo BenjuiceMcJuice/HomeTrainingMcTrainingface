@@ -132,9 +132,9 @@ function WeightRow({ entry, onEdit }) {
       className="flex items-center gap-2 px-3 py-1.5 cursor-pointer hover:bg-[#f8f9fc] transition-colors border-t border-[#f0f1f5]"
       onClick={function () { onEdit(entry) }}
     >
-      <Scale size={12} className="text-[#bbbcc8] shrink-0" />
-      <span className="text-[11px] text-[#7a8299] flex-1">Weigh-in</span>
-      <span className="text-[12px] font-bold text-[#1a1d2e]" style={barlow}>{entry.weight} kg</span>
+      <Scale size={12} className="text-[#7a8299] shrink-0" />
+      <span className="text-[12px] text-[#6b7189] flex-1">Weigh-in</span>
+      <span className="text-[13px] font-bold text-[#1a1d2e]" style={barlow}>{entry.weight} kg</span>
     </div>
   )
 }
@@ -155,16 +155,16 @@ function DrinkRow({ entry, onEdit }) {
     >
       <div className="flex items-center gap-2">
         <Droplets size={12} style={{ color: '#2a9d5c' }} className="shrink-0" />
-        <span className="text-[11px] text-[#7a8299] flex-1">
+        <span className="text-[12px] text-[#6b7189] flex-1">
           {entry.quantity !== 1 ? entry.quantity + '× ' : ''}{label}
         </span>
-        <span className="text-[12px] font-bold" style={{ ...barlow, color: uColor }}>{entry.units} units</span>
+        <span className="text-[13px] font-bold" style={{ ...barlow, color: uColor }}>{entry.units} units</span>
         {entry.kcal > 0 && (
-          <span className="text-[10px] text-[#bbbcc8]" style={barlow}>~{entry.kcal} kcal</span>
+          <span className="text-[12px] text-[#7a8299]" style={barlow}>~{entry.kcal} kcal</span>
         )}
       </div>
       {entry.note && (
-        <p className="text-[10px] text-[#bbbcc8] truncate italic mt-0.5 ml-5">{entry.note}</p>
+        <p className="text-[12px] text-[#7a8299] truncate italic mt-0.5 ml-5">{entry.note}</p>
       )}
     </div>
   )
@@ -188,15 +188,15 @@ function GoalRow({ goal, confirming, onRemove }) {
     <div className="flex items-center gap-2 pl-3 pr-1 py-1 border-t border-[#f0f1f5]" style={{ background: '#edfaf2' }}>
       <Check size={12} style={{ color: '#2a9d5c' }} className="shrink-0" />
       <Icon size={12} style={{ color: meta.color }} className="shrink-0" />
-      <span className="text-[11px] flex-1 min-w-0 truncate" style={{ color: '#1f7a46' }}>
+      <span className="text-[12px] flex-1 min-w-0 truncate" style={{ color: '#1f7a46' }}>
         Goal achieved · <span className="font-bold" style={barlow}>{title}</span>
       </span>
       {how && !confirming && (
-        <span className="text-[10px] shrink-0" style={{ ...barlow, color: '#2a9d5c' }}>{how}</span>
+        <span className="text-[12px] shrink-0" style={{ ...barlow, color: '#2a9d5c' }}>{how}</span>
       )}
       <button
         onClick={function (e) { e.stopPropagation(); onRemove(goal.id) }}
-        className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-bold shrink-0 transition-colors"
+        className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px] font-bold shrink-0 transition-colors"
         style={confirming
           ? { ...barlow, background: '#e11d48', color: '#fff' }
           : { ...barlow, color: '#8fa89a' }
@@ -254,7 +254,7 @@ export default function History({ user }) {
       {!hasItems && (
         <div className="flex-1 flex flex-col items-center justify-center px-8 text-center gap-2 pt-16">
           <p className="text-[#1a1d2e] font-semibold text-base">No sessions yet</p>
-          <p className="text-sm text-[#7a8299]">Log your first session from the Log tab.</p>
+          <p className="text-sm text-[#6b7189]">Log your first session from the Log tab.</p>
         </div>
       )}
 
@@ -270,7 +270,7 @@ export default function History({ user }) {
             {/* Date heading */}
             <div className="px-4 pb-1.5">
               <p
-                className="text-xs font-bold text-[#7a8299] uppercase tracking-widest"
+                className="text-xs font-bold text-[#3d4258] uppercase tracking-widest"
                 style={barlow}
               >
                 {group.label}
@@ -278,7 +278,7 @@ export default function History({ user }) {
             </div>
 
             {/* Session cards + weight rows in one card */}
-            <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef]">
+            <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
               {sessionItems.map(function (session) {
                 var enriched = enrichCardioKcal(session, weightEntries, profileWeight)
                 return (

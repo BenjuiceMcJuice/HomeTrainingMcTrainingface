@@ -36,11 +36,11 @@ export default function CompEditor({ mode, user }) {
   var live = useComp(mode === 'edit' ? code : null, uid)
 
   if (mode === 'edit') {
-    if (live.loading) return <p className="text-sm text-[#7a8299] text-center py-10" style={barlow}>Loading…</p>
+    if (live.loading) return <p className="text-sm text-[#6b7189] text-center py-10" style={barlow}>Loading…</p>
     if (live.notFound || live.error) return <Navigate to={'/comp/' + code} replace />
     if (!live.comp) return null
     if (!live.isOrganiser) return <Navigate to={'/comp/' + code} replace />
-    if (!live.editable) return <p className="text-sm text-[#7a8299] text-center py-10" style={barlow}>Loading…</p>
+    if (!live.editable) return <p className="text-sm text-[#6b7189] text-center py-10" style={barlow}>Loading…</p>
     return (
       <EditorForm
         key={live.editable.code + ':' + live.editable.updatedAt}
@@ -114,7 +114,7 @@ function EditorForm({ mode, initial, comps }) {
         <p className="font-black text-[#1a1d2e]" style={{ ...barlow, fontSize: '26px' }}>
           {mode === 'draft' ? 'Organise a competition' : 'Edit competition'}
         </p>
-        <p className="text-xs text-[#7a8299]">
+        <p className="text-xs text-[#6b7189]">
           {mode === 'draft'
             ? 'Saved as a draft on this phone as you go. Nobody sees it until you open entries.'
             : frozen ? 'Scoring has started, so the scoring and the points are fixed. You can add problems and show or hide grades.' : 'Entries are open. Changes reach everyone who has the code.'}
@@ -214,7 +214,7 @@ function DetailsSection({ comp, set, frozen, phase }) {
           <input value={comp.name} onChange={function (e) { set({ name: e.target.value }) }} placeholder="Autumn Boulder Comp" className={inputCls} />
         </Field>
         <div className="flex flex-col gap-1" role="group" aria-label="Type">
-          <span className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide" style={barlow}>Type</span>
+          <span className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>Type</span>
           <div className="flex gap-1.5">
             {COMP_TYPES.map(function (t) {
               var on = t.value === type.value
@@ -223,7 +223,7 @@ function DetailsSection({ comp, set, frozen, phase }) {
                   key={t.value} type="button" disabled={frozen && !on}
                   onClick={function () { setType(t.value) }}
                   className="flex-1 py-2 rounded-xl text-sm font-bold border"
-                  style={{ ...barlow, background: on ? ACCENT : '#fff', color: on ? '#fff' : (frozen ? '#bbbcc8' : '#1a1d2e'), borderColor: on ? ACCENT : '#e5e7ef' }}
+                  style={{ ...barlow, background: on ? ACCENT : '#fff', color: on ? '#fff' : (frozen ? '#7a8299' : '#1a1d2e'), borderColor: on ? ACCENT : '#e5e7ef' }}
                 >
                   {t.label}
                 </button>
@@ -245,7 +245,7 @@ function DetailsSection({ comp, set, frozen, phase }) {
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>End scoring automatically</p>
-            <p className="text-[10px] text-[#7a8299]">
+            <p className="text-[12px] text-[#6b7189]">
               {comp.autoClose === false
                 ? 'Off — scoring runs until you close the comp.'
                 : comp.endAt ? 'Cards stop taking goes at ' + comp.endAt + ' and the comp closes. Change the end time to extend it.' : 'Set an end time to use this.'}
@@ -254,7 +254,7 @@ function DetailsSection({ comp, set, frozen, phase }) {
           <Toggle on={comp.autoClose !== false} disabled={endLocked} onChange={function (on) { set({ autoClose: on }) }} label="End scoring automatically" />
         </div>
         {startLocked && (
-          <p className="text-[10px] text-[#7a8299] -mt-1">
+          <p className="text-[12px] text-[#6b7189] -mt-1">
             {endLocked ? 'Scoring has ended, so the times are fixed. To run longer, reopen scoring from Manage.' : 'Scoring has started, so the date and start are fixed. You can move the end, but not to before now.'}
           </p>
         )}
@@ -306,19 +306,19 @@ function ScoringSection({ comp, setScoring, frozen }) {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>Max goes per problem</p>
-            <p className="text-[10px] text-[#7a8299]">The card stops counting here.</p>
+            <p className="text-[12px] text-[#6b7189]">The card stops counting here.</p>
           </div>
           <NumericStepper value={s.maxAttempts} onChange={setMax} min={1} max={MAX_ATTEMPTS_LIMIT} />
         </div>
 
         <div>
           <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>A top is worth, by go</p>
-          <p className="text-[10px] text-[#7a8299] mb-2">Percent of the problem's points. Later goes cannot be worth more than earlier ones.</p>
+          <p className="text-[12px] text-[#6b7189] mb-2">Percent of the problem's points. Later goes cannot be worth more than earlier ones.</p>
           <div className="flex flex-wrap gap-1.5">
             {s.topPercentByAttempt.map(function (pct, i) {
               return (
                 <label key={i} className="flex flex-col items-center gap-0.5">
-                  <span className="text-[9px] font-bold text-[#7a8299] uppercase" style={barlow}>{ORDINALS[i] || (i + 1)}</span>
+                  <span className="text-[11px] font-bold text-[#6b7189] uppercase" style={barlow}>{ORDINALS[i] || (i + 1)}</span>
                   <PctInput value={pct} onChange={function (v) { setPct(i, v) }} />
                 </label>
               )
@@ -329,7 +329,7 @@ function ScoringSection({ comp, setScoring, frozen }) {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>A zone without a top</p>
-            <p className="text-[10px] text-[#7a8299]">Percent of the problem's points.</p>
+            <p className="text-[12px] text-[#6b7189]">Percent of the problem's points.</p>
           </div>
           <PctInput value={s.zonePercent} onChange={function (v) { setScoring({ zonePercent: v }) }} />
         </div>
@@ -337,7 +337,7 @@ function ScoringSection({ comp, setScoring, frozen }) {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>Only the best N problems count</p>
-            <p className="text-[10px] text-[#7a8299]">{s.bestN ? 'Best ' + s.bestN + ' of ' + (comp.problems || []).length : 'Every problem counts'}</p>
+            <p className="text-[12px] text-[#6b7189]">{s.bestN ? 'Best ' + s.bestN + ' of ' + (comp.problems || []).length : 'Every problem counts'}</p>
           </div>
           <div className="flex items-center gap-2">
             <Toggle on={!!s.bestN} onChange={function (on) { setScoring({ bestN: on ? Math.min(10, Math.max(1, (comp.problems || []).length || 10)) : null }) }} />
@@ -362,7 +362,7 @@ function PctInput({ value, onChange }) {
         className="w-12 py-1.5 text-center text-sm font-bold text-[#1a1d2e] outline-none"
         style={barlow}
       />
-      <span className="pr-2 text-[10px] text-[#7a8299]">%</span>
+      <span className="pr-2 text-[12px] text-[#6b7189]">%</span>
     </div>
   )
 }
@@ -386,14 +386,14 @@ function CategoriesSection({ comp, set, frozen }) {
   return (
     <Card>
       <Eyebrow>Categories</Eyebrow>
-      <p className="text-[10px] text-[#7a8299] mb-2">Labels, not rules — an entrant picks one. Leave it at Open for one board.</p>
+      <p className="text-[12px] text-[#6b7189] mb-2">Labels, not rules — an entrant picks one. Leave it at Open for one board.</p>
       <div className="flex flex-wrap gap-1.5 mb-2">
         {cats.map(function (c) {
           return (
             <span key={c} className="flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold bg-[#f4f5f9] text-[#1a1d2e]" style={barlow}>
               {c}
               {!frozen && cats.length > 1 && (
-                <button onClick={function () { removeCat(c) }} aria-label={'Remove ' + c} className="p-0.5 rounded-full text-[#7a8299] hover:bg-black/5"><X size={12} /></button>
+                <button onClick={function () { removeCat(c) }} aria-label={'Remove ' + c} className="p-0.5 rounded-full text-[#6b7189] hover:bg-black/5"><X size={12} /></button>
               )}
             </span>
           )
@@ -408,7 +408,7 @@ function CategoriesSection({ comp, set, frozen }) {
       <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-[#f0f1f6]">
         <div className="min-w-0">
           <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>Leaderboard visible to entrants</p>
-          <p className="text-[10px] text-[#7a8299]">
+          <p className="text-[12px] text-[#6b7189]">
             {comp.boardVisibleToEntrants !== false ? 'Entrants see the live board while they climb.' : 'Hidden until the close — only organisers see it before then.'}
           </p>
         </div>
@@ -454,12 +454,12 @@ function ScoresheetSection({ comp, set, frozen, showErrors }) {
       {problems.length > 0 && (
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 mb-3 rounded-xl bg-[#f8f9fc] border border-[#e5e7ef]">
           <div className="flex items-start gap-2 min-w-0">
-            <span className="mt-0.5 shrink-0" style={{ color: shownCount ? ACCENT : '#7a8299' }}>{shownCount ? <Eye size={15} /> : <EyeOff size={15} />}</span>
+            <span className="mt-0.5 shrink-0" style={{ color: shownCount ? ACCENT : '#6b7189' }}>{shownCount ? <Eye size={15} /> : <EyeOff size={15} />}</span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>
                 {allShown ? 'Grades visible to entrants' : shownCount === 0 ? 'Grades NOT visible to entrants' : shownCount + ' of ' + problems.length + ' grades visible to entrants'}
               </p>
-              <p className="text-[10px] text-[#7a8299]">
+              <p className="text-[12px] text-[#6b7189]">
                 {allShown ? 'Entrants see every grade on the scoresheet.' : 'Hidden grades are shown to everyone when the comp closes.'} Set one problem with its eye.
               </p>
             </div>
@@ -486,7 +486,7 @@ function ScoresheetSection({ comp, set, frozen, showErrors }) {
 
       {sorted.length > 0 && (
         <div className="grid gap-x-1.5 gap-y-1.5 items-center" style={{ gridTemplateColumns: '2.6rem minmax(0, 1fr) 2.9rem 3.2rem 2rem 1.6rem' }}>
-          <Hdr>#</Hdr><Hdr>Colour</Hdr><Hdr>Pts</Hdr><Hdr>Grade</Hdr><span className="flex justify-center text-[#7a8299]" title="Grade visible to entrants"><Eye size={12} /></span><span />
+          <Hdr>#</Hdr><Hdr>Colour</Hdr><Hdr>Pts</Hdr><Hdr>Grade</Hdr><span className="flex justify-center text-[#6b7189]" title="Grade visible to entrants"><Eye size={12} /></span><span />
           {sorted.map(function (p) {
             return <ProblemRow key={p.id} p={p} flagUngraded={showErrors} grades={type.grades} gradeSystem={type.gradeSystem} frozen={frozen} onChange={function (patch) { update(p.id, patch) }} onRemove={function () { remove(p.id) }} />
           })}
@@ -495,7 +495,7 @@ function ScoresheetSection({ comp, set, frozen, showErrors }) {
       <datalist id="comp-colours">{COLOUR_SUGGESTIONS.map(function (c) { return <option key={c} value={c} /> })}</datalist>
 
       {sorted.length > 0 && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#7a8299] mt-2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#6b7189] mt-2">
           <span className="flex items-center gap-1"><Eye size={11} style={{ color: ACCENT }} /> entrants see the grade</span>
           <span className="flex items-center gap-1"><EyeOff size={11} /> hidden until the close</span>
         </p>
@@ -504,12 +504,12 @@ function ScoresheetSection({ comp, set, frozen, showErrors }) {
       <button onClick={addProblem} className="mt-3 flex items-center gap-1.5 text-xs font-bold text-[#4f7ef8]" style={barlow}>
         <Plus size={13} /> Add a problem
       </button>
-      <p className="text-[10px] text-[#bbbcc8] mt-2">Every problem needs a grade — it is how each problem tried becomes a climb in the entrant's log.</p>
+      <p className="text-[12px] text-[#7a8299] mt-2">Every problem needs a grade — it is how each problem tried becomes a climb in the entrant's log.</p>
     </Card>
   )
 }
 
-function Hdr({ children }) { return <span className="text-[9px] font-bold text-[#7a8299] uppercase" style={barlow}>{children}</span> }
+function Hdr({ children }) { return <span className="text-[11px] font-bold text-[#6b7189] uppercase" style={barlow}>{children}</span> }
 
 function ProblemRow({ p, flagUngraded, grades, gradeSystem, frozen, onChange, onRemove }) {
   function setGrade(g) {
@@ -554,12 +554,12 @@ function ProblemRow({ p, flagUngraded, grades, gradeSystem, frozen, onChange, on
       key="s" onClick={function () { onChange({ showGrade: p.showGrade === false }) }}
       aria-label={p.showGrade === false ? 'Grade hidden from entrants — tap to show' : 'Grade visible to entrants — tap to hide'}
       title={p.showGrade === false ? 'Hidden from entrants' : 'Visible to entrants'}
-      className="p-1.5 rounded-lg" style={{ color: p.showGrade === false ? '#7a8299' : ACCENT, background: p.showGrade === false ? '#f4f5f9' : '#eef1ff' }}
+      className="p-1.5 rounded-lg" style={{ color: p.showGrade === false ? '#6b7189' : ACCENT, background: p.showGrade === false ? '#f4f5f9' : '#eef1ff' }}
       disabled={!p.grade}
     >
       {p.showGrade === false ? <EyeOff size={14} /> : <Eye size={14} />}
     </button>,
-    <button key="x" onClick={onRemove} disabled={frozen} aria-label="Remove problem" className="p-1.5 rounded-lg text-[#bbbcc8] hover:text-[#ef4444] disabled:opacity-30">
+    <button key="x" onClick={onRemove} disabled={frozen} aria-label="Remove problem" className="p-1.5 rounded-lg text-[#7a8299] hover:text-[#ef4444] disabled:opacity-30">
       <X size={14} />
     </button>,
   ]
@@ -587,10 +587,10 @@ function Generator({ onGenerate, hasProblems, onClose }) {
     <div className="rounded-xl border border-dashed border-[#c9cfe3] p-3 bg-[#f8f9fc]">
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs font-bold text-[#1a1d2e] flex items-center gap-1.5" style={barlow}><Wand2 size={13} className="text-[#4f7ef8]" /> Generate by circuit</p>
-        <button onClick={onClose} aria-label="Close generator" className="p-1 text-[#bbbcc8]"><X size={14} /></button>
+        <button onClick={onClose} aria-label="Close generator" className="p-1 text-[#7a8299]"><X size={14} /></button>
       </div>
       <div className="flex items-center justify-between gap-3 mb-3">
-        <p className="text-xs text-[#7a8299]">Problems, numbered from 1</p>
+        <p className="text-xs text-[#6b7189]">Problems, numbered from 1</p>
         <NumericStepper value={count} onChange={setCount} min={1} max={200} />
       </div>
       <div className="grid gap-x-1.5 gap-y-1 items-center" style={{ gridTemplateColumns: 'minmax(0, 1fr) 3.2rem 3rem 3rem 1.6rem' }}>
@@ -601,12 +601,12 @@ function Generator({ onGenerate, hasProblems, onClose }) {
             <input key={i + 'p'} type="number" inputMode="numeric" value={c.points} onChange={function (e) { update(i, { points: num(e.target.value) }) }} className={cellCls + ' text-right font-bold'} style={barlow} />,
             <input key={i + 'f'} type="number" inputMode="numeric" value={c.from} onChange={function (e) { update(i, { from: num(e.target.value) }) }} className={cellCls + ' text-center'} />,
             <input key={i + 't'} type="number" inputMode="numeric" value={c.to} onChange={function (e) { update(i, { to: num(e.target.value) }) }} className={cellCls + ' text-center'} />,
-            <button key={i + 'x'} onClick={function () { removeCircuit(i) }} aria-label="Remove circuit" className="p-1 text-[#bbbcc8] hover:text-[#ef4444]"><X size={13} /></button>,
+            <button key={i + 'x'} onClick={function () { removeCircuit(i) }} aria-label="Remove circuit" className="p-1 text-[#7a8299] hover:text-[#ef4444]"><X size={13} /></button>,
           ]
         })}
       </div>
       <div className="flex items-center justify-between mt-3">
-        <button onClick={addCircuit} className="flex items-center gap-1 text-[11px] font-bold text-[#4f7ef8]" style={barlow}><Plus size={12} /> Circuit</button>
+        <button onClick={addCircuit} className="flex items-center gap-1 text-[12px] font-bold text-[#4f7ef8]" style={barlow}><Plus size={12} /> Circuit</button>
         <button onClick={go} className="px-4 py-2 rounded-xl text-white text-xs font-bold" style={{ background: armed ? '#ef4444' : ACCENT, ...barlow }}>
           {armed ? 'Tap again — replaces the current sheet' : 'Generate ' + count + ' problems'}
         </button>
@@ -623,13 +623,13 @@ var inputCls = 'w-full px-3 py-2 rounded-xl border border-[#e5e7ef] bg-white tex
 // `appearance-none` and the moz class drop the number spinners, which ate half the width at 390 px.
 // iOS Safari gives date and time inputs an intrinsic width that ignores w-full and pushes out of the
 // card; appearance-none drops it, and min-h keeps an empty one from collapsing without its text.
-var dateCls = inputCls + ' block min-w-0 max-w-full appearance-none min-h-[2.5rem] text-left [&::-webkit-date-and-time-value]:text-left disabled:bg-[#f8f9fc] disabled:text-[#7a8299]'
-var cellCls = 'px-1.5 py-1.5 rounded-lg border border-[#e5e7ef] bg-white text-sm text-[#1a1d2e] outline-none focus:border-[#4f7ef8] disabled:bg-[#f8f9fc] disabled:text-[#7a8299] w-full min-w-0 appearance-none [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+var dateCls = inputCls + ' block min-w-0 max-w-full appearance-none min-h-[2.5rem] text-left [&::-webkit-date-and-time-value]:text-left disabled:bg-[#f8f9fc] disabled:text-[#6b7189]'
+var cellCls = 'px-1.5 py-1.5 rounded-lg border border-[#e5e7ef] bg-white text-sm text-[#1a1d2e] outline-none focus:border-[#4f7ef8] disabled:bg-[#f8f9fc] disabled:text-[#6b7189] w-full min-w-0 appearance-none [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
 
 function Field({ label, children }) {
   return (
     <label className="flex flex-col gap-1 min-w-0">
-      <span className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide" style={barlow}>{label}</span>
+      <span className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>{label}</span>
       {children}
     </label>
   )

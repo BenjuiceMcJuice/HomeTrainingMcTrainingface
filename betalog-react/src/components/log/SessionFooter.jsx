@@ -24,7 +24,7 @@ var condensed = { fontFamily: "'Barlow Condensed', sans-serif" }
 export function SessionFeel({ value, onChange }) {
   return (
     <div>
-      <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-2" style={condensed}>
+      <p className="text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-2" style={condensed}>
         Session feel
       </p>
       <div className="flex gap-1.5">
@@ -38,11 +38,11 @@ export function SessionFeel({ value, onChange }) {
               className="flex-1 flex flex-col items-center gap-0.5 py-2 rounded-xl border-2 transition-colors"
               style={active
                 ? { background: FEEL_FILL[n], borderColor: FEEL_FILL[n], color: '#fff' }
-                : { background: '#f8f9fc', borderColor: '#e5e7ef', color: '#7a8299' }
+                : { background: '#f8f9fc', borderColor: '#e5e7ef', color: '#6b7189' }
               }
             >
               <span className="text-sm font-bold leading-none" style={condensed}>{n}</span>
-              <span className="text-[9px] font-semibold leading-tight text-center">{FEEL_LABELS[n - 1]}</span>
+              <span className="text-[11px] font-semibold leading-tight text-center">{FEEL_LABELS[n - 1]}</span>
             </button>
           )
         })}
@@ -58,14 +58,14 @@ export function SessionFeel({ value, onChange }) {
 export function SessionDateRow({ value, onChange, label }) {
   return (
     <div className="flex items-center justify-between px-1">
-      <span className="text-[10px] font-bold text-[#bbbcc8] uppercase tracking-wide" style={condensed}>
+      <span className="text-[12px] font-bold text-[#6b7189] uppercase tracking-wide" style={condensed}>
         {label || 'Session date'}
       </span>
       <input
         type="date"
         value={value}
         onChange={function (e) { onChange(e.target.value) }}
-        className="text-xs text-[#7a8299] border-0 bg-transparent focus:outline-none focus:text-[#1a1d2e] transition-colors"
+        className="text-xs text-[#6b7189] border-0 bg-transparent focus:outline-none focus:text-[#1a1d2e] transition-colors"
       />
     </div>
   )

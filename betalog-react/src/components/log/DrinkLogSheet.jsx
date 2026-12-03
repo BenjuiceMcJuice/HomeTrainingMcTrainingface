@@ -142,7 +142,7 @@ export default function DrinkLogSheet({ open, onClose, onSaved, onDelete, initia
   var units  = calcUnits(vol, abv, quantity)
   var uColor = unitsColor(units)
 
-  var labelCls = 'text-[10px] font-bold text-[#bbbcc8] uppercase tracking-widest mb-2'
+  var labelCls = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2'
   var inputCls = 'w-full px-3 py-2 rounded-xl border border-[#e5e7ef] text-sm text-[#1a1d2e] placeholder:text-[#bbbcc8] focus:outline-none transition-colors bg-white'
   var canSave  = vol > 0 && abv > 0
 
@@ -160,7 +160,7 @@ export default function DrinkLogSheet({ open, onClose, onSaved, onDelete, initia
              style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '20px' }}>
             {isEdit ? 'Edit Drink' : 'Log Drink'}
           </p>
-          <button data-guard="skip" onClick={guard.requestClose} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+          <button data-guard="skip" onClick={guard.requestClose} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -182,7 +182,7 @@ export default function DrinkLogSheet({ open, onClose, onSaved, onDelete, initia
                     className="px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
                     style={active
                       ? { background: accent, color: '#fff', fontFamily: "'Barlow Condensed', sans-serif" }
-                      : { background: '#f4f5f9', color: '#7a8299', fontFamily: "'Barlow Condensed', sans-serif" }
+                      : { background: '#f4f5f9', color: '#6b7189', fontFamily: "'Barlow Condensed', sans-serif" }
                     }
                   >
                     {dt.label}
@@ -207,7 +207,7 @@ export default function DrinkLogSheet({ open, onClose, onSaved, onDelete, initia
               <button
                 type="button"
                 onClick={function () { nudgeQuantity(-1) }}
-                className="w-9 py-2 bg-[#f8f9fc] text-[#7a8299] hover:bg-[#edfaf2] hover:text-[#2a9d5c] font-bold text-base leading-none transition-colors border-r border-[#e5e7ef] select-none"
+                className="w-9 py-2 bg-[#f8f9fc] text-[#6b7189] hover:bg-[#edfaf2] hover:text-[#2a9d5c] font-bold text-base leading-none transition-colors border-r border-[#e5e7ef] select-none"
               >
                 −
               </button>
@@ -217,7 +217,7 @@ export default function DrinkLogSheet({ open, onClose, onSaved, onDelete, initia
               <button
                 type="button"
                 onClick={function () { nudgeQuantity(1) }}
-                className="w-9 py-2 bg-[#f8f9fc] text-[#7a8299] hover:bg-[#edfaf2] hover:text-[#2a9d5c] font-bold text-base leading-none transition-colors border-l border-[#e5e7ef] select-none"
+                className="w-9 py-2 bg-[#f8f9fc] text-[#6b7189] hover:bg-[#edfaf2] hover:text-[#2a9d5c] font-bold text-base leading-none transition-colors border-l border-[#e5e7ef] select-none"
               >
                 +
               </button>
@@ -258,7 +258,7 @@ export default function DrinkLogSheet({ open, onClose, onSaved, onDelete, initia
             className="rounded-xl px-4 py-2.5 flex items-center justify-between"
             style={{ background: uColor + '18', border: '1px solid ' + uColor + '40' }}
           >
-            <span className="text-xs text-[#7a8299]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+            <span className="text-xs text-[#6b7189]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
               UK units
             </span>
             <span className="text-lg font-black" style={{ color: uColor, fontFamily: "'Barlow Condensed', sans-serif" }}>
@@ -309,7 +309,8 @@ export default function DrinkLogSheet({ open, onClose, onSaved, onDelete, initia
               background: accent,
               fontFamily: "'Barlow Condensed', sans-serif",
               fontSize: '15px',
-              opacity: canSave ? 1 : 0.45,
+              // Not ready yet: quiet grey rather than a faded block of the colour.
+              ...((canSave) ? {} : { background: '#f1f2f6', color: '#9aa0b4' }),
             }}
           >
             {saveLabel(isEdit)}

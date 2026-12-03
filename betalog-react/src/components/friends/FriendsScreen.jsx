@@ -104,7 +104,7 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
           <button
             onClick={onRefresh}
             className="p-2 rounded-xl transition-colors"
-            style={{ color: '#7a8299', background: 'rgba(0,0,0,0.05)' }}
+            style={{ color: '#6b7189', background: 'rgba(0,0,0,0.05)' }}
             aria-label="Refresh"
           >
             <RefreshCw size={17} />
@@ -112,7 +112,7 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
           <button
             onClick={onManage}
             className="p-2 rounded-xl transition-colors"
-            style={{ color: '#7a8299', background: 'rgba(0,0,0,0.05)' }}
+            style={{ color: '#6b7189', background: 'rgba(0,0,0,0.05)' }}
             aria-label="Manage friends"
           >
             <Settings2 size={18} />
@@ -120,7 +120,7 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
           <button
             onClick={onClose}
             className="p-2 rounded-xl transition-colors"
-            style={{ color: '#7a8299', background: 'rgba(0,0,0,0.05)' }}
+            style={{ color: '#6b7189', background: 'rgba(0,0,0,0.05)' }}
             aria-label="Close"
           >
             <X size={20} />
@@ -143,7 +143,7 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
                 className="flex-1 py-2.5 rounded-lg font-bold transition-all"
                 style={active
                   ? { background: '#fff', color: '#3730a3', ...barlow, fontSize: '14px', boxShadow: '0 1px 4px rgba(0,0,0,0.10)' }
-                  : { color: '#7a8299', ...barlow, fontSize: '14px' }
+                  : { color: '#6b7189', ...barlow, fontSize: '14px' }
                 }
               >
                 {d.label}
@@ -166,10 +166,10 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
               <button
                 key={b.key}
                 onClick={function () { onBoardChange(b.key) }}
-                className="px-3 py-1 rounded-lg text-[11px] font-bold transition-colors"
+                className="px-3 py-1 rounded-lg text-[12px] font-bold transition-colors"
                 style={active
                   ? { background: '#1a1d2e', color: '#fff', ...barlow }
-                  : { background: '#f4f5f9', color: '#7a8299', ...barlow }
+                  : { background: '#f4f5f9', color: '#6b7189', ...barlow }
                 }
               >
                 {b.label}
@@ -180,13 +180,13 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
             href="/pyramid.html"
             target="_blank"
             rel="noopener"
-            className="ml-auto shrink-0 text-[9px] font-bold"
-            style={{ ...barlow, color: '#7a8299' }}
+            className="ml-auto shrink-0 text-[11px] font-bold"
+            style={{ ...barlow, color: '#6b7189' }}
           >
             How this works ↗
           </a>
         </div>
-        <p className="text-[10px] text-[#7a8299]" style={barlow}>
+        <p className="text-[12px] text-[#6b7189]" style={barlow}>
           {board === 'recent'
             ? 'Ranked on the hardest send in the last 30 days, then sends. Plain counts, no base needed.'
             : 'Ranked on the grade owned — Base, 8 sends at one grade in the last 180 days — then Best, the hardest send in that window.'}
@@ -197,8 +197,8 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
       <div className="flex-1 overflow-y-auto px-4 pb-6">
         {ranked.length <= 1 && !ranked[0] && (
           <div className="text-center py-16">
-            <p className="text-sm text-[#bbbcc8]">No friends yet</p>
-            <p className="text-[11px] text-[#bbbcc8] mt-1">Tap the settings icon to add friends</p>
+            <p className="text-sm text-[#7a8299]">No friends yet</p>
+            <p className="text-[12px] text-[#7a8299] mt-1">Tap the settings icon to add friends</p>
           </div>
         )}
 
@@ -227,7 +227,7 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
                 {/* Rank */}
                 <span
                   className="w-7 text-center shrink-0"
-                  style={{ ...barlow, fontSize: rank <= 3 ? '20px' : '15px', fontWeight: 900, color: '#bbbcc8' }}
+                  style={{ ...barlow, fontSize: rank <= 3 ? '20px' : '15px', fontWeight: 900, color: '#7a8299' }}
                 >
                   {rank <= 3 ? medals[rank - 1] : rank}
                 </span>
@@ -240,7 +240,7 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
                     </span>
                     {person.isMe && (
                       <span
-                        className="text-[9px] font-black px-1.5 py-0.5 rounded-full"
+                        className="text-[11px] font-black px-1.5 py-0.5 rounded-full"
                         style={{ background: '#c7d2fe', color: '#3730a3', ...barlow }}
                       >
                         YOU
@@ -251,13 +251,13 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
                     {person.streak > 0 && (
                       <span className="flex items-center gap-0.5">
                         <Flame size={9} color="#ef4444" />
-                        <span className="text-[10px] font-bold text-[#ef4444]" style={barlow}>{person.streak}w streak</span>
+                        <span className="text-[12px] font-bold text-[#ef4444]" style={barlow}>{person.streak}w streak</span>
                       </span>
                     )}
                     {sinceClimb !== null && (
                       <span
-                        className="text-[10px] font-bold"
-                        style={{ ...barlow, color: sinceClimb <= ACTIVE_DAYS ? '#2a9d5c' : '#bbbcc8' }}
+                        className="text-[12px] font-bold"
+                        style={{ ...barlow, color: sinceClimb <= ACTIVE_DAYS ? '#2a9d5c' : '#7a8299' }}
                       >
                         {sinceClimb === 0 ? 'climbed today' : sinceClimb === 1 ? 'climbed yesterday' : 'climbed ' + sinceClimb + 'd ago'}
                       </span>
@@ -273,17 +273,17 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
                         <span className="text-[18px] font-black" style={{ ...barlow, color: gradeColor(recent.hardestSend, system), lineHeight: 1 }}>
                           {recent.hardestSend}
                         </span>
-                        <span className="text-[9px] text-[#7a8299] mt-1" style={barlow}>
+                        <span className="text-[11px] text-[#6b7189] mt-1" style={barlow}>
                           {recent.sends} {recent.sends === 1 ? 'send' : 'sends'} · {recent.sessions} {recent.sessions === 1 ? 'session' : 'sessions'}
                           {recent.flashes > 0 ? ' · ' + recent.flashes + ' flash' : ''}
                         </span>
                       </>
                     ) : recent ? (
-                      <span className="text-[10px] text-[#bbbcc8]" style={barlow}>
+                      <span className="text-[12px] text-[#7a8299]" style={barlow}>
                         {recent.sessions > 0 ? recent.sessions + (recent.sessions === 1 ? ' session' : ' sessions') + ', no sends' : 'nothing in 30 days'}
                       </span>
                     ) : (
-                      <span className="text-[10px] text-[#bbbcc8]" style={barlow}>not shared yet</span>
+                      <span className="text-[12px] text-[#7a8299]" style={barlow}>not shared yet</span>
                     )}
                   </div>
                 ) : (
@@ -291,25 +291,25 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
                   {level && lc ? (
                     <>
                       <span
-                        className="text-[10px] font-black px-2 py-0.5 rounded-lg"
+                        className="text-[12px] font-black px-2 py-0.5 rounded-lg"
                         style={{ ...barlow, background: lc.bg, color: lc.color }}
                       >
                         {level}
                       </span>
                       {grade && (
-                        <span className="text-[12px] font-black mt-0.5" style={{ ...barlow, color: lc.color }}>
+                        <span className="text-[13px] font-black mt-0.5" style={{ ...barlow, color: lc.color }}>
                           {grade}
                         </span>
                       )}
                       {(stats.project || stats.flash) && (
                         <div className="flex items-center gap-1.5 mt-0.5">
                           {stats.project && (
-                            <span className="text-[9px] text-[#7a8299]" style={barlow}>
+                            <span className="text-[11px] text-[#6b7189]" style={barlow}>
                               Best <span style={{ color: gradeColor(stats.project, discipline === 'boulder' ? 'v' : 'french'), fontWeight: 900 }}>{stats.project}</span>
                             </span>
                           )}
                           {stats.flash && (
-                            <span className="text-[9px] text-[#7a8299]" style={barlow}>
+                            <span className="text-[11px] text-[#6b7189]" style={barlow}>
                               Flash <span style={{ color: gradeColor(stats.flash, discipline === 'boulder' ? 'v' : 'french'), fontWeight: 900 }}>{stats.flash}</span>
                             </span>
                           )}
@@ -317,7 +317,7 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
                       )}
                     </>
                   ) : (
-                    <span className="text-[10px] text-[#bbbcc8]" style={barlow}>no base yet</span>
+                    <span className="text-[12px] text-[#7a8299]" style={barlow}>no base yet</span>
                   )}
                 </div>
                 )}
@@ -349,21 +349,21 @@ function DisciplineCard({ label, stats, system, order }) {
   var hasBars = grades && Object.keys(grades).length > 0
 
   return (
-    <div className="bg-white rounded-2xl border border-[#e5e7ef] p-3">
+    <div className="bg-white rounded-2xl border border-[#e5e7ef] p-3 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
       <div className="flex items-center gap-1.5 mb-2">
-        <p className="text-[9px] font-bold text-[#7a8299] uppercase tracking-wide" style={barlow}>{label}</p>
+        <p className="text-[11px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>{label}</p>
         {pyr && pyr.basis && (
-          <span className="text-[9px] text-[#bbbcc8] ml-auto" style={barlow}>{pyr.basis}</span>
+          <span className="text-[11px] text-[#7a8299] ml-auto" style={barlow}>{pyr.basis}</span>
         )}
       </div>
 
       {!stats ? (
-        <p className="text-[11px] text-[#bbbcc8]" style={barlow}>No data</p>
+        <p className="text-[12px] text-[#7a8299]" style={barlow}>No data</p>
       ) : (
         <>
           {/* Last 30 days — the competitive board's numbers, plain counts */}
           <div className="flex items-center gap-1.5 mb-1">
-            <span className="text-[9px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#bbbcc8' }}>Last 30 days</span>
+            <span className="text-[11px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#6b7189' }}>Last 30 days</span>
           </div>
           {stats.recent ? (
             <div className="flex items-end gap-2 mb-3">
@@ -372,34 +372,34 @@ function DisciplineCard({ label, stats, system, order }) {
                   <p className="font-black" style={{ ...barlow, fontSize: '20px', color: gradeColor(stats.recent.hardestSend, system), lineHeight: 1 }}>
                     {stats.recent.hardestSend}
                   </p>
-                  <span className="text-[9px] text-[#7a8299]" style={barlow}>hardest send</span>
+                  <span className="text-[11px] text-[#6b7189]" style={barlow}>hardest send</span>
                 </>
               ) : (
-                <span className="text-[10px] font-bold" style={{ ...barlow, color: '#bbbcc8' }}>No sends</span>
+                <span className="text-[12px] font-bold" style={{ ...barlow, color: '#7a8299' }}>No sends</span>
               )}
-              <span className="text-[9px] text-[#7a8299] ml-auto" style={barlow}>
+              <span className="text-[11px] text-[#6b7189] ml-auto" style={barlow}>
                 {stats.recent.sends} {stats.recent.sends === 1 ? 'send' : 'sends'} · {stats.recent.flashes} {stats.recent.flashes === 1 ? 'flash' : 'flashes'} · {stats.recent.sessions} {stats.recent.sessions === 1 ? 'session' : 'sessions'}
               </span>
             </div>
           ) : (
-            <p className="text-[10px] text-[#bbbcc8] mb-3" style={barlow}>Not shared yet — their app needs to sync on the latest version</p>
+            <p className="text-[12px] text-[#7a8299] mb-3" style={barlow}>Not shared yet — their app needs to sync on the latest version</p>
           )}
 
           {/* Last 180 days — the pyramid window: level badge, the grade owned, best, flash */}
           <div className="flex items-center gap-1.5 mb-1">
-            <span className="text-[9px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#bbbcc8' }}>Last 180 days</span>
-            <span className="text-[9px]" style={{ ...barlow, color: '#bbbcc8' }}>Base is the grade owned, 8 sends</span>
+            <span className="text-[11px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#6b7189' }}>Last 180 days</span>
+            <span className="text-[11px]" style={{ ...barlow, color: '#7a8299' }}>Base is the grade owned, 8 sends</span>
           </div>
           <div className="flex items-end gap-2 flex-wrap">
             {lc ? (
               <span
-                className="inline-block text-[10px] font-black px-2 py-0.5 rounded-lg"
+                className="inline-block text-[12px] font-black px-2 py-0.5 rounded-lg"
                 style={{ ...barlow, background: lc.bg, color: lc.color }}
               >
                 {stats.level}
               </span>
             ) : (
-              <span className="text-[10px] font-bold" style={{ ...barlow, color: '#bbbcc8' }}>No base yet</span>
+              <span className="text-[12px] font-bold" style={{ ...barlow, color: '#7a8299' }}>No base yet</span>
             )}
             {owned && (
               <p className="font-black" style={{ ...barlow, fontSize: '20px', color: lc ? lc.color : '#1a1d2e', lineHeight: 1 }}>
@@ -408,12 +408,12 @@ function DisciplineCard({ label, stats, system, order }) {
             )}
             <div className="flex items-center gap-1.5 ml-auto">
               {stats.project && (
-                <span className="text-[9px] text-[#7a8299]" style={barlow}>
+                <span className="text-[11px] text-[#6b7189]" style={barlow}>
                   Best <span style={{ color: gradeColor(stats.project, system), fontWeight: 900 }}>{stats.project}</span>
                 </span>
               )}
               {stats.flash && (
-                <span className="text-[9px] text-[#7a8299]" style={barlow}>
+                <span className="text-[11px] text-[#6b7189]" style={barlow}>
                   Flash <span style={{ color: gradeColor(stats.flash, system), fontWeight: 900 }}>{stats.flash}</span>
                 </span>
               )}
@@ -422,19 +422,19 @@ function DisciplineCard({ label, stats, system, order }) {
 
           {/* The pyramid for the next rung up — what their Dashboard draws with no goal set */}
           {pyr === undefined ? (
-            <p className="text-[10px] text-[#bbbcc8] mt-2" style={barlow}>
+            <p className="text-[12px] text-[#7a8299] mt-2" style={barlow}>
               Pyramid not shared yet — their app needs to sync on the latest version
             </p>
           ) : pyr.target && pyr.tiers && pyr.tiers.length > 0 ? (
             <div className="mt-3 pt-3 border-t border-[#f0f1f5]">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="text-[9px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#bbbcc8' }}>
+                <span className="text-[11px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#6b7189' }}>
                   Pyramid for {pyr.target}
                 </span>
                 {pyr.label && (
-                  <span className="text-[10px] font-bold" style={{ ...barlow, color: BAR_ACCENT }}>{pyr.label}</span>
+                  <span className="text-[12px] font-bold" style={{ ...barlow, color: BAR_ACCENT }}>{pyr.label}</span>
                 )}
-                <span className="text-[9px]" style={{ ...barlow, color: '#bbbcc8' }}>next up</span>
+                <span className="text-[11px]" style={{ ...barlow, color: '#7a8299' }}>next up</span>
               </div>
               <PyramidChart tiers={pyr.tiers} gradeSystem={system} compact />
             </div>
@@ -443,7 +443,7 @@ function DisciplineCard({ label, stats, system, order }) {
           {/* Attempts / sends / flashes per grade over the same window */}
           {hasBars && (
             <div className="mt-3 pt-3 border-t border-[#f0f1f5]">
-              <span className="block text-[9px] font-bold tracking-widest uppercase mb-1.5" style={{ ...barlow, color: '#bbbcc8' }}>Per grade, last 180 days</span>
+              <span className="block text-[11px] font-bold tracking-widest uppercase mb-1.5" style={{ ...barlow, color: '#6b7189' }}>Per grade, last 180 days</span>
               <GradeChart gradeMap={grades} gradeOrder={order} accentColor={BAR_ACCENT} gradeSystem={system} />
               <Legend accentColor={BAR_ACCENT} />
             </div>
@@ -452,8 +452,8 @@ function DisciplineCard({ label, stats, system, order }) {
           {/* All time — the one figure that is, said as such */}
           {stats.allTimeBest && (
             <div className="mt-3 pt-3 border-t border-[#f0f1f5] flex items-center gap-1.5">
-              <span className="text-[9px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#bbbcc8' }}>All time</span>
-              <span className="text-[9px] text-[#7a8299]" style={barlow}>
+              <span className="text-[11px] font-bold tracking-widest uppercase" style={{ ...barlow, color: '#6b7189' }}>All time</span>
+              <span className="text-[11px] text-[#6b7189]" style={barlow}>
                 hardest send <span style={{ color: gradeColor(stats.allTimeBest, system), fontWeight: 900, fontSize: '12px' }}>{stats.allTimeBest}</span>
               </span>
             </div>
@@ -495,7 +495,7 @@ function DetailView({ person, onBack, onRemove }) {
         <button
           onClick={onBack}
           className="p-2 rounded-xl transition-colors shrink-0"
-          style={{ color: '#7a8299', background: 'rgba(0,0,0,0.05)' }}
+          style={{ color: '#6b7189', background: 'rgba(0,0,0,0.05)' }}
         >
           <ArrowLeft size={20} />
         </button>
@@ -506,12 +506,12 @@ function DetailView({ person, onBack, onRemove }) {
               {person.displayName || 'Climber'}
             </p>
             {person.isMe && (
-              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full shrink-0" style={{ background: '#c7d2fe', color: '#3730a3', ...barlow }}>
+              <span className="text-[11px] font-black px-1.5 py-0.5 rounded-full shrink-0" style={{ background: '#c7d2fe', color: '#3730a3', ...barlow }}>
                 YOU
               </span>
             )}
           </div>
-          {updatedText && <p className="text-[10px] text-[#bbbcc8]">{updatedText}</p>}
+          {updatedText && <p className="text-[12px] text-[#7a8299]">{updatedText}</p>}
         </div>
 
         {!person.isMe && (
@@ -520,7 +520,7 @@ function DetailView({ person, onBack, onRemove }) {
             className="p-2 rounded-xl transition-colors shrink-0"
             style={confirmRemove
               ? { background: '#fef2f2', color: '#ef4444' }
-              : { color: '#bbbcc8' }
+              : { color: '#7a8299' }
             }
             aria-label="Remove friend"
           >
@@ -545,7 +545,7 @@ function DetailView({ person, onBack, onRemove }) {
         {/* Recent sessions */}
         {person.recentSessions && person.recentSessions.length > 0 ? (
           <>
-            <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-2" style={barlow}>
+            <p className="text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-2" style={barlow}>
               Recent Sessions
             </p>
             <div className="flex flex-col gap-2">
@@ -563,17 +563,17 @@ function DetailView({ person, onBack, onRemove }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-[#1a1d2e] truncate" style={barlow}>{s.headline}</p>
                       {s.discipline && (
-                        <p className="text-[10px] text-[#7a8299] capitalize" style={barlow}>{s.discipline}</p>
+                        <p className="text-[12px] text-[#6b7189] capitalize" style={barlow}>{s.discipline}</p>
                       )}
                     </div>
-                    <span className="text-[10px] text-[#bbbcc8] shrink-0" style={barlow}>{fmtDate(s.date)}</span>
+                    <span className="text-[12px] text-[#7a8299] shrink-0" style={barlow}>{fmtDate(s.date)}</span>
                   </div>
                 )
               })}
             </div>
           </>
         ) : (
-          <p className="text-xs text-[#bbbcc8] text-center py-8">No recent sessions</p>
+          <p className="text-xs text-[#7a8299] text-center py-8">No recent sessions</p>
         )}
       </div>
     </>
@@ -598,7 +598,7 @@ function ManageView({ friendCode, codeExpired, codeExpiresAt, error, generating,
         <button
           onClick={onBack}
           className="p-2 rounded-xl transition-colors"
-          style={{ color: '#7a8299', background: 'rgba(0,0,0,0.05)' }}
+          style={{ color: '#6b7189', background: 'rgba(0,0,0,0.05)' }}
         >
           <ArrowLeft size={20} />
         </button>
@@ -609,16 +609,16 @@ function ManageView({ friendCode, codeExpired, codeExpiresAt, error, generating,
         <div className="flex flex-col gap-3">
 
           {/* Your code */}
-          <div className="bg-white rounded-2xl border border-[#e5e7ef] p-4">
-            <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-3" style={barlow}>Your Friend Code</p>
+          <div className="bg-white rounded-2xl border border-[#e5e7ef] p-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
+            <p className="text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-3" style={barlow}>Your Friend Code</p>
             {!friendCode || codeExpired ? (
               <div>
                 {friendCode && codeExpired && (
                   <div className="flex items-center gap-2 mb-2 px-3 py-2 rounded-lg bg-[#f8f9fc] border border-[#e5e7ef]">
-                    <span className="text-sm font-black text-[#bbbcc8] tracking-widest line-through" style={{ fontFamily: "'Courier New', monospace" }}>
+                    <span className="text-sm font-black text-[#7a8299] tracking-widest line-through" style={{ fontFamily: "'Courier New', monospace" }}>
                       {friendCode}
                     </span>
-                    <span className="text-[9px] font-bold text-[#ef4444]" style={barlow}>Expired</span>
+                    <span className="text-[11px] font-bold text-[#ef4444]" style={barlow}>Expired</span>
                   </div>
                 )}
                 <button
@@ -629,7 +629,7 @@ function ManageView({ friendCode, codeExpired, codeExpiresAt, error, generating,
                 >
                   {generating ? 'Generating…' : 'Generate New Code'}
                 </button>
-                <p className="text-[9px] text-[#bbbcc8] mt-1.5 text-center">Valid for 24 hours — share it with a friend</p>
+                <p className="text-[11px] text-[#7a8299] mt-1.5 text-center">Valid for 24 hours — share it with a friend</p>
               </div>
             ) : (
               <div>
@@ -644,7 +644,7 @@ function ManageView({ friendCode, codeExpired, codeExpiresAt, error, generating,
                     className="px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors flex items-center gap-1.5"
                     style={copied
                       ? { background: '#ecfdf5', borderColor: '#0d9488', color: '#0d9488', ...barlow }
-                      : { background: '#fff', borderColor: '#e5e7ef', color: '#7a8299', ...barlow }
+                      : { background: '#fff', borderColor: '#e5e7ef', color: '#6b7189', ...barlow }
                     }
                   >
                     {copied ? <Check size={13} /> : <Copy size={13} />}
@@ -652,8 +652,8 @@ function ManageView({ friendCode, codeExpired, codeExpiresAt, error, generating,
                   </button>
                 </div>
                 <div className="flex items-center justify-between mt-1.5">
-                  <p className="text-[9px] text-[#bbbcc8]">{expiryText}</p>
-                  <button onClick={onGenerateCode} disabled={generating} className="text-[9px] font-bold text-[#4f7ef8]" style={barlow}>
+                  <p className="text-[11px] text-[#7a8299]">{expiryText}</p>
+                  <button onClick={onGenerateCode} disabled={generating} className="text-[11px] font-bold text-[#4f7ef8]" style={barlow}>
                     New Code
                   </button>
                 </div>
@@ -662,8 +662,8 @@ function ManageView({ friendCode, codeExpired, codeExpiresAt, error, generating,
           </div>
 
           {/* Add friend */}
-          <div className="bg-white rounded-2xl border border-[#e5e7ef] p-4">
-            <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-3" style={barlow}>Add a Friend</p>
+          <div className="bg-white rounded-2xl border border-[#e5e7ef] p-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
+            <p className="text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-3" style={barlow}>Add a Friend</p>
             <div className="flex gap-2">
               <input
                 className="flex-1 px-3 py-2.5 rounded-xl border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors uppercase tracking-wider"
@@ -682,7 +682,7 @@ function ManageView({ friendCode, codeExpired, codeExpiresAt, error, generating,
                 {addSuccess ? 'Added!' : adding ? '…' : 'Add'}
               </button>
             </div>
-            {error && <p className="text-[10px] text-[#ef4444] mt-1.5" style={barlow}>{error}</p>}
+            {error && <p className="text-[12px] text-[#ef4444] mt-1.5" style={barlow}>{error}</p>}
           </div>
 
         </div>

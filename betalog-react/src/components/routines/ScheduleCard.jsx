@@ -75,17 +75,17 @@ export default function ScheduleCard() {
   var anythingToAdd     = availableRoutines.length > 0 || climbAvailable
 
   return (
-    <div className="bg-white rounded-2xl mx-4 border border-[#e5e7ef] overflow-hidden">
+    <div className="bg-white rounded-2xl mx-4 border border-[#e5e7ef] overflow-hidden shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#e5e7ef]">
         <div className="flex items-center gap-2">
-          <CalendarDays size={14} className="text-[#7a8299]" />
+          <CalendarDays size={14} className="text-[#6b7189]" />
           <p className="font-bold text-[#1a1d2e] text-xs" style={barlow}>Schedule</p>
-          <span className="text-[10px] text-[#bbbcc8]" style={barlow}>{entries.length}/3</span>
+          <span className="text-[12px] text-[#7a8299]" style={barlow}>{entries.length}/3</span>
         </div>
         {canAdd && !adding && anythingToAdd && (
           <button
             onClick={function () { setAdding(true) }}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold text-[#8b5cf6] hover:bg-[#f5eeff] transition-colors"
+            className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[12px] font-bold text-[#8b5cf6] hover:bg-[#f5eeff] transition-colors"
             style={barlow}
           >
             <Plus size={12} />
@@ -106,7 +106,7 @@ export default function ScheduleCard() {
               </p>
               <button
                 onClick={function () { removeEntry(entry.id) }}
-                className="p-0.5 rounded-lg text-[#bbbcc8] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors shrink-0"
+                className="p-0.5 rounded-lg text-[#7a8299] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors shrink-0"
               >
                 <X size={11} />
               </button>
@@ -118,10 +118,10 @@ export default function ScheduleCard() {
                   <button
                     key={d}
                     onClick={function () { toggleDay(entry.id, entry.days, d) }}
-                    className="flex-1 py-0.5 rounded text-[10px] font-bold transition-colors"
+                    className="flex-1 py-0.5 rounded text-[12px] font-bold transition-colors"
                     style={active
                       ? { background: accent, color: '#fff', ...barlow }
-                      : { background: '#f4f5f9', color: '#bbbcc8', ...barlow }
+                      : { background: '#f4f5f9', color: '#7a8299', ...barlow }
                     }
                   >
                     {DAY_LABELS[d]}
@@ -140,7 +140,7 @@ export default function ScheduleCard() {
                   <div key={t || 'none'} className="flex items-center gap-1.5">
                     {t
                       ? <Bell size={11} style={{ color: accent }} className="shrink-0" />
-                      : <BellOff size={11} className="text-[#bbbcc8] shrink-0" />
+                      : <BellOff size={11} className="text-[#7a8299] shrink-0" />
                     }
                     <input
                       type="time"
@@ -159,14 +159,14 @@ export default function ScheduleCard() {
                       ? (
                         <button
                           onClick={function () { removeReminderTime(entry.id, t) }}
-                          className="text-[10px] font-bold text-[#bbbcc8] hover:text-[#e11d48] transition-colors"
+                          className="text-[12px] font-bold text-[#7a8299] hover:text-[#e11d48] transition-colors"
                           style={barlow}
                           aria-label={'Remove the ' + t + ' reminder'}
                         >
                           Clear
                         </button>
                       )
-                      : <span className="text-[10px] text-[#bbbcc8]" style={barlow}>No reminder</span>
+                      : <span className="text-[12px] text-[#7a8299]" style={barlow}>No reminder</span>
                     }
                   </div>
                 )
@@ -175,7 +175,7 @@ export default function ScheduleCard() {
               {entryTimes(entry).length > 0 && entryTimes(entry).length < maxTimes && (
                 <button
                   onClick={function () { addReminderTime(entry.id, nextDefaultTime(entryTimes(entry))) }}
-                  className="text-[10px] font-bold text-[#7a8299] hover:text-[#8b5cf6] transition-colors pl-[17px]"
+                  className="text-[12px] font-bold text-[#6b7189] hover:text-[#8b5cf6] transition-colors pl-[17px]"
                   style={barlow}
                 >
                   + Add another time
@@ -193,7 +193,7 @@ export default function ScheduleCard() {
             value={newRoutine}
             onChange={function (e) { setNewRoutine(e.target.value) }}
             className="w-full px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-xs text-[#1a1d2e] bg-white focus:outline-none focus:border-[#8b5cf6] appearance-none transition-colors mb-2"
-            style={newRoutine ? {} : { color: '#bbbcc8' }}
+            style={newRoutine ? {} : { color: '#7a8299' }}
           >
             <option value="" disabled>Pick what to schedule…</option>
             {climbAvailable && <option value={CLIMB_ENTRY_ID}>{CLIMB_ENTRY_NAME} session</option>}
@@ -210,10 +210,10 @@ export default function ScheduleCard() {
                 <button
                   key={d}
                   onClick={function () { toggleNewDay(d) }}
-                  className="flex-1 py-0.5 rounded text-[10px] font-bold transition-colors"
+                  className="flex-1 py-0.5 rounded text-[12px] font-bold transition-colors"
                   style={active
                     ? { background: '#8b5cf6', color: '#fff', ...barlow }
-                    : { background: '#f4f5f9', color: '#bbbcc8', ...barlow }
+                    : { background: '#f4f5f9', color: '#7a8299', ...barlow }
                   }
                 >
                   {DAY_LABELS[d]}
@@ -223,8 +223,8 @@ export default function ScheduleCard() {
           </div>
 
           <div className="flex items-center gap-1.5 mb-2">
-            <Bell size={11} className="text-[#7a8299] shrink-0" />
-            <span className="text-[10px] text-[#7a8299]" style={barlow}>Remind me at</span>
+            <Bell size={11} className="text-[#6b7189] shrink-0" />
+            <span className="text-[12px] text-[#6b7189]" style={barlow}>Remind me at</span>
             <input
               type="time"
               value={newRemindAt}
@@ -233,21 +233,21 @@ export default function ScheduleCard() {
               className="px-1.5 py-0.5 rounded border border-[#e5e7ef] bg-white font-bold text-[#1a1d2e] focus:outline-none focus:border-[#8b5cf6] transition-colors"
               style={{ ...barlow, fontSize: '11px' }}
             />
-            <span className="text-[10px] text-[#bbbcc8]" style={barlow}>optional</span>
+            <span className="text-[12px] text-[#7a8299]" style={barlow}>optional</span>
           </div>
 
           <div className="flex gap-2">
             <button
               onClick={handleAdd}
               disabled={!newRoutine || !newDays.length}
-              className="flex-1 py-1.5 rounded-lg text-white text-xs font-bold transition-colors"
+              className="flex-1 py-1.5 rounded-lg text-white text-xs font-bold transition-colors disabled:bg-[#f1f2f6]! disabled:text-[#9aa0b4]!"
               style={{ background: newRoutine && newDays.length ? '#8b5cf6' : '#bbbcc8', ...barlow }}
             >
               Add
             </button>
             <button
               onClick={function () { setAdding(false); setNewRoutine(''); setNewDays([]); setNewRemindAt('') }}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#7a8299] hover:bg-[#f0f1f5] transition-colors"
+              className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#6b7189] hover:bg-[#f0f1f5] transition-colors"
               style={barlow}
             >
               Cancel
@@ -259,7 +259,7 @@ export default function ScheduleCard() {
       {/* Empty state */}
       {entries.length === 0 && !adding && (
         <div className="px-4 py-4 text-center">
-          <p className="text-[11px] text-[#7a8299]">Nothing scheduled yet</p>
+          <p className="text-[12px] text-[#6b7189]">Nothing scheduled yet</p>
         </div>
       )}
     </div>

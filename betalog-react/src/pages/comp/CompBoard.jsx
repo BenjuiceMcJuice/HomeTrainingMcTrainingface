@@ -56,7 +56,7 @@ export default function CompBoard({ user }) {
     return comp ? rankEntries(comp, shown.entries, view || undefined) : []
   }, [comp, shown.entries, view])
 
-  if (loading) return <p className="text-sm text-[#7a8299] text-center py-10" style={barlow}>Loading…</p>
+  if (loading) return <p className="text-sm text-[#6b7189] text-center py-10" style={barlow}>Loading…</p>
   if (notFound || error) return <Navigate to={'/comp/' + code} replace />
   if (!comp) return null
 
@@ -78,7 +78,7 @@ export default function CompBoard({ user }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-black text-[#1a1d2e] leading-tight" style={{ ...barlow, fontSize: '24px' }}>{comp.name}</p>
-          <p className="text-xs text-[#7a8299]">Leaderboard</p>
+          <p className="text-xs text-[#6b7189]">Leaderboard</p>
           <HowCompsWork className="mt-1" />
         </div>
         <StatusPill comp={comp} />
@@ -86,7 +86,7 @@ export default function CompBoard({ user }) {
 
       {!allowed ? (
         <Card>
-          <p className="flex items-center gap-2 text-sm text-[#1a1d2e]"><EyeOff size={15} className="text-[#7a8299]" />
+          <p className="flex items-center gap-2 text-sm text-[#1a1d2e]"><EyeOff size={15} className="text-[#6b7189]" />
             {entered ? 'The organiser has hidden the board until the comp is final.' : 'Enter the comp to see the board.'}
           </p>
         </Card>
@@ -96,13 +96,13 @@ export default function CompBoard({ user }) {
             <p className="text-xs text-[#c2410c] px-1">Judging: tap a climber to check their card and amend anything wrong, then close from Manage.</p>
           )}
           {isOrganiser && phase !== 'judging' && comp.status !== 'closed' && (
-            <p className="text-xs text-[#7a8299] px-1">Tap a climber to see their card and amend a problem.</p>
+            <p className="text-xs text-[#6b7189] px-1">Tap a climber to see their card and amend a problem.</p>
           )}
           {!isOrganiser && comp.status === 'closed' && (
-            <p className="text-xs text-[#7a8299] px-1">Final. Tap a climber to see their card.</p>
+            <p className="text-xs text-[#6b7189] px-1">Final. Tap a climber to see their card.</p>
           )}
           {isOrganiser && comp.boardVisibleToEntrants === false && comp.status !== 'closed' && (
-            <p className="flex items-center gap-1.5 text-[11px] text-[#7a8299] px-1"><EyeOff size={12} /> Hidden from entrants until the close — you see it as organiser.</p>
+            <p className="flex items-center gap-1.5 text-[12px] text-[#6b7189] px-1"><EyeOff size={12} /> Hidden from entrants until the close — you see it as organiser.</p>
           )}
 
           {views.length > 1 && (
@@ -131,9 +131,9 @@ export default function CompBoard({ user }) {
 
           <Card className="!p-0 overflow-hidden">
             {entriesLoading && !shown.at ? (
-              <p className="text-sm text-[#7a8299] text-center py-8" style={barlow}>Loading…</p>
+              <p className="text-sm text-[#6b7189] text-center py-8" style={barlow}>Loading…</p>
             ) : rows.length === 0 ? (
-              <p className="text-xs text-[#bbbcc8] text-center py-8">No one on this board yet.</p>
+              <p className="text-xs text-[#7a8299] text-center py-8">No one on this board yet.</p>
             ) : rows.map(function (r, i) {
               return (
                 <div key={r.uid} className={i > 0 ? 'border-t border-[#f0f1f6]' : ''}>
@@ -148,7 +148,7 @@ export default function CompBoard({ user }) {
               )
             })}
           </Card>
-          <p className="text-[10px] text-[#bbbcc8] text-center -mt-2">{caption}. Ties go to more tops, then more zones, then fewer goes.</p>
+          <p className="text-[12px] text-[#7a8299] text-center -mt-2">{caption}. Ties go to more tops, then more zones, then fewer goes.</p>
         </>
       )}
 
@@ -175,7 +175,7 @@ function Row({ row, own, showCategory }) {
         <p className="text-sm font-bold text-[#1a1d2e] truncate" style={barlow}>
           {row.displayName}{own ? <span className="text-[#4f7ef8]"> · you</span> : null}
         </p>
-        <p className="text-[11px] text-[#7a8299] truncate" style={barlow}>
+        <p className="text-[12px] text-[#6b7189] truncate" style={barlow}>
           {showCategory && row.category ? row.category + ' · ' : ''}{plural(row.tops, 'top')} · {plural(row.zones, 'zone')} · {plural(row.attempts, 'go', 'goes')}
         </p>
       </div>
@@ -231,9 +231,9 @@ function CardSheet({ comp, entry, onClose, onAmend }) {
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="min-w-0">
             <p className="font-black text-[#1a1d2e] truncate" style={{ ...barlow, fontSize: '20px' }}>{entry.displayName}</p>
-            <p className="text-xs text-[#7a8299]">{entry.category}</p>
+            <p className="text-xs text-[#6b7189]">{entry.category}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-2 rounded-xl text-[#7a8299]" style={{ background: 'rgba(0,0,0,0.05)' }}><X size={18} /></button>
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-xl text-[#6b7189]" style={{ background: 'rgba(0,0,0,0.05)' }}><X size={18} /></button>
         </div>
 
         <div className="flex flex-col">
@@ -251,17 +251,17 @@ function CardSheet({ comp, entry, onClose, onAmend }) {
                 <div className="flex items-center gap-2">
                   <span className="w-7 text-base font-black text-[#1a1d2e] tabular-nums" style={barlow}>{p.number}</span>
                   <ColourDot colour={p.colour} />
-                  {p.grade && <span className="w-7 shrink-0 text-[11px] font-bold text-[#7a8299]" style={barlow}>{p.grade}</span>}
-                  <span className="flex-1 min-w-0 text-xs text-[#1a1d2e] truncate" style={barlow}>{label || <span className="text-[#bbbcc8]">—</span>}</span>
-                  <span className="w-10 text-right text-sm font-black tabular-nums" style={Object.assign({}, barlow, { color: sc > 0 ? '#2a9d5c' : '#bbbcc8' })}>{sc > 0 ? '+' + formatScore(sc) : ''}</span>
+                  {p.grade && <span className="w-7 shrink-0 text-[12px] font-bold text-[#6b7189]" style={barlow}>{p.grade}</span>}
+                  <span className="flex-1 min-w-0 text-xs text-[#1a1d2e] truncate" style={barlow}>{label || <span className="text-[#7a8299]">—</span>}</span>
+                  <span className="w-10 text-right text-sm font-black tabular-nums" style={Object.assign({}, barlow, { color: sc > 0 ? '#2a9d5c' : '#7a8299' })}>{sc > 0 ? '+' + formatScore(sc) : ''}</span>
                   {canAmend && !open && (
-                    <button onClick={function () { startAmend(p, r) }} className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#c2410c] bg-[#fff7ed] border border-[#fed7aa]" style={barlow}>
+                    <button onClick={function () { startAmend(p, r) }} className="px-2.5 py-1 rounded-lg text-[12px] font-bold text-[#c2410c] bg-[#fff7ed] border border-[#fed7aa]" style={barlow}>
                       Amend
                     </button>
                   )}
                 </div>
                 {last && (
-                  <p className="flex items-center gap-1 text-[10px] text-[#c2410c] mt-1 ml-9">
+                  <p className="flex items-center gap-1 text-[12px] text-[#c2410c] mt-1 ml-9">
                     <AlertTriangle size={11} className="shrink-0" />
                     {amendKind(last) === 'amend' ? 'Amended' : 'Voided'}{last.note ? ': ' + last.note : ''} (was {resultLabel(last.before, comp.scoring) || 'no goes'})
                   </p>
@@ -270,19 +270,19 @@ function CardSheet({ comp, entry, onClose, onAmend }) {
                   <div className="mt-2 ml-9 flex flex-col gap-2">
                     <div className="flex items-center gap-2">
                       <div className="flex items-center rounded-lg border border-[#e5e7ef] overflow-hidden bg-white">
-                        <button disabled={draft.attempts <= 0} onClick={function () { step({ type: 'dec' }) }} aria-label="One go fewer" className="w-8 py-2 bg-[#f8f9fc] text-[#7a8299] disabled:opacity-40 border-r border-[#e5e7ef]"><Minus size={13} className="mx-auto" /></button>
+                        <button disabled={draft.attempts <= 0} onClick={function () { step({ type: 'dec' }) }} aria-label="One go fewer" className="w-8 py-2 bg-[#f8f9fc] text-[#6b7189] disabled:opacity-40 border-r border-[#e5e7ef]"><Minus size={13} className="mx-auto" /></button>
                         <span className="w-12 text-center text-xs font-black tabular-nums" style={barlow}>{draft.attempts} {draft.attempts === 1 ? 'go' : 'goes'}</span>
-                        <button disabled={draft.attempts >= max} onClick={function () { step({ type: 'inc' }) }} aria-label="One more go" className="w-8 py-2 bg-[#f8f9fc] text-[#7a8299] disabled:opacity-40 border-l border-[#e5e7ef]"><Plus size={13} className="mx-auto" /></button>
+                        <button disabled={draft.attempts >= max} onClick={function () { step({ type: 'inc' }) }} aria-label="One more go" className="w-8 py-2 bg-[#f8f9fc] text-[#6b7189] disabled:opacity-40 border-l border-[#e5e7ef]"><Plus size={13} className="mx-auto" /></button>
                       </div>
                       <ToggleButton on={draft.zone} label={draft.zone && draft.zoneAttempt ? 'Zone · ' + draft.zoneAttempt : 'Zone'} colour="#4f7ef8" onClick={function () { step({ type: 'zone', value: !draft.zone }) }} />
                       <ToggleButton on={draft.top} label={draft.top && draft.topAttempt ? (draft.topAttempt === 1 ? 'Flash' : 'Top · ' + draft.topAttempt) : 'Top'} colour="#2a9d5c" onClick={function () { step({ type: 'top', value: !draft.top }) }} />
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-[#7a8299]" style={barlow}>
+                      <p className="text-[12px] text-[#6b7189]" style={barlow}>
                         {unchanged ? 'Change the result above' : 'Now: ' + (resultLabel(draft, comp.scoring) || 'no goes') + ' · ' + formatScore(scoreProblem(comp.scoring, p, draft)) + ' pts'}
                       </p>
                       {draft.attempts > 0 && (
-                        <button onClick={function () { setDraft(emptyResult()) }} className="text-[11px] font-bold text-[#c2410c]" style={barlow}>Clear (void)</button>
+                        <button onClick={function () { setDraft(emptyResult()) }} className="text-[12px] font-bold text-[#c2410c]" style={barlow}>Clear (void)</button>
                       )}
                     </div>
                     <input
@@ -292,7 +292,7 @@ function CardSheet({ comp, entry, onClose, onAmend }) {
                     />
                     {error && <p className="text-xs text-[#ef4444]">{error}</p>}
                     <div className="flex gap-2">
-                      <button onClick={function () { setEditing(null); setDraft(null) }} className="flex-1 py-2 rounded-xl text-xs font-bold text-[#7a8299] bg-white border border-[#e5e7ef]" style={barlow}>Cancel</button>
+                      <button onClick={function () { setEditing(null); setDraft(null) }} className="flex-1 py-2 rounded-xl text-xs font-bold text-[#6b7189] bg-white border border-[#e5e7ef]" style={barlow}>Cancel</button>
                       <button disabled={unchanged || !note.trim()} onClick={save} className="flex-1 py-2 rounded-xl text-xs font-bold text-white" style={{ ...barlow, background: unchanged || !note.trim() ? '#7a8299' : '#c2410c' }}>
                         {(clearing ? 'Void problem ' : 'Amend problem ') + p.number}
                       </button>
@@ -303,7 +303,7 @@ function CardSheet({ comp, entry, onClose, onAmend }) {
             )
           })}
         </div>
-        <p className="text-[10px] text-[#bbbcc8] mt-3">{canAmend
+        <p className="text-[12px] text-[#7a8299] mt-3">{canAmend
           ? 'Amend sets a problem to what really happened; Clear puts it back to no goes (a void). What it was is kept, and the climber sees your note on their card.'
           : 'The comp is final — results can no longer be changed.'}</p>
       </div>

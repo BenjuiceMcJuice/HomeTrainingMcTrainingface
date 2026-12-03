@@ -16,7 +16,7 @@ import { climbsToCsv, csvFilename } from '../../lib/climbCsv'
 import { GROQ_MODEL, GROQ_ENDPOINT } from '../../lib/coach'
 import Layer from '../ui/Layer'
 
-const labelCls = 'text-[10px] font-bold text-[#7a8299] uppercase tracking-wide mb-1'
+const labelCls = 'text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-1'
 const inputCls = 'w-full px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors'
 
 function GroqKeyInput({ apiKey, setApiKey }) {
@@ -65,11 +65,11 @@ function GroqKeyInput({ apiKey, setApiKey }) {
           <button
             onClick={testKey}
             disabled={testing}
-            className="px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors shrink-0"
+            className="px-2 py-1 rounded-lg text-[12px] font-bold border transition-colors shrink-0"
             style={
               testResult === 'ok'   ? { background: '#edfaf2', borderColor: '#2a9d5c', color: '#2a9d5c', ...barlow }
               : testResult === 'fail' ? { background: '#fef2f2', borderColor: '#ef4444', color: '#ef4444', ...barlow }
-              : { background: '#fff', borderColor: '#e5e7ef', color: '#7a8299', ...barlow }
+              : { background: '#fff', borderColor: '#e5e7ef', color: '#6b7189', ...barlow }
             }
           >
             {testing ? '...' : testResult === 'ok' ? 'Valid' : testResult && testResult !== 'fail' ? 'Error' : testResult === 'fail' ? 'Failed' : 'Test'}
@@ -78,7 +78,7 @@ function GroqKeyInput({ apiKey, setApiKey }) {
         {apiKey && (
           <button
             onClick={() => { setApiKey(''); setTestResult(null) }}
-            className="px-2 py-1 rounded-lg text-[10px] font-bold text-[#ef4444] border border-[#fee2e2] hover:bg-[#fff5f5] transition-colors shrink-0"
+            className="px-2 py-1 rounded-lg text-[12px] font-bold text-[#ef4444] border border-[#fee2e2] hover:bg-[#fff5f5] transition-colors shrink-0"
             style={barlow}
           >
             Clear
@@ -86,19 +86,19 @@ function GroqKeyInput({ apiKey, setApiKey }) {
         )}
       </div>
       {!apiKey && (
-        <p className="text-[9px] text-[#bbbcc8] mt-1 leading-relaxed">
+        <p className="text-[11px] text-[#7a8299] mt-1 leading-relaxed">
           Get a free key at{' '}
           <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" className="underline text-[#4f7ef8]">console.groq.com/keys</a>
         </p>
       )}
       {apiKey && apiKey.indexOf('gsk_') !== 0 && (
-        <p className="text-[9px] text-[#ef4444] mt-0.5" style={barlow}>Key should start with gsk_</p>
+        <p className="text-[11px] text-[#ef4444] mt-0.5" style={barlow}>Key should start with gsk_</p>
       )}
       {apiKey && apiKey.indexOf('gsk_') === 0 && !testResult && (
-        <p className="text-[9px] text-[#7a8299] mt-0.5" style={barlow}>Hit Test to verify your key works</p>
+        <p className="text-[11px] text-[#6b7189] mt-0.5" style={barlow}>Hit Test to verify your key works</p>
       )}
       {testResult && testResult !== 'ok' && testResult !== 'fail' && (
-        <p className="text-[9px] text-[#ef4444] mt-0.5 leading-relaxed">{testResult}</p>
+        <p className="text-[11px] text-[#ef4444] mt-0.5 leading-relaxed">{testResult}</p>
       )}
     </div>
   )
@@ -243,7 +243,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
       <div className="relative bg-white rounded-t-2xl px-4 pt-4 pb-6 max-h-[85vh] overflow-y-auto overscroll-contain">
         <div className="flex items-center justify-between mb-4">
           <p className="font-black text-[#1a1d2e]" style={{ ...barlow, fontSize: '20px' }}>Settings</p>
-          <button onClick={onClose} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+          <button onClick={onClose} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -259,7 +259,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
                 onChange={e => { setName(e.target.value); if (nameError) setNameError(false) }}
                 placeholder="Your name"
               />
-              {nameError && <p className="text-[9px] text-[#ef4444] mt-0.5" style={barlow}>Name is required</p>}
+              {nameError && <p className="text-[11px] text-[#ef4444] mt-0.5" style={barlow}>Name is required</p>}
             </div>
             <div className="w-28 shrink-0">
               <p className={labelCls} style={barlow}>Height (cm)</p>
@@ -287,15 +287,15 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
           >
             <span>
               <span className="block text-xs font-bold text-[#1a1d2e]" style={barlow}>Locations · {venueCount}</span>
-              <span className="block text-[10px] text-[#7a8299]">Everywhere in your log — say which wall a name is, or rename it</span>
+              <span className="block text-[12px] text-[#6b7189]">Everywhere in your log — say which wall a name is, or rename it</span>
             </span>
-            <ChevronRight size={16} className="text-[#bbbcc8]" />
+            <ChevronRight size={16} className="text-[#7a8299]" />
           </button>
 
           <button
             onClick={handleSave}
             disabled={!hasChanges && !saved}
-            className="w-full py-2.5 rounded-xl text-white font-bold text-sm transition-colors"
+            className="w-full py-2.5 rounded-xl text-white font-bold text-sm transition-colors disabled:bg-[#f1f2f6]! disabled:text-[#9aa0b4]!"
             style={{ background: saved ? '#2a9d5c' : hasChanges ? '#4f7ef8' : '#bbbcc8', cursor: hasChanges || saved ? 'pointer' : 'default', ...barlow }}
           >
             {saved ? 'Saved' : 'Save'}
@@ -306,7 +306,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
             <div className="flex gap-2">
               <button
                 onClick={exportJson}
-                className="flex-1 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#7a8299] hover:bg-[#f8f9fc] transition-colors"
+                className="flex-1 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#6b7189] hover:bg-[#f8f9fc] transition-colors"
                 style={barlow}
               >
                 Export JSON
@@ -322,13 +322,13 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
                   a.href = url; a.download = csvFilename()
                   a.click(); URL.revokeObjectURL(url)
                 }}
-                className="flex-1 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#7a8299] hover:bg-[#f8f9fc] transition-colors"
+                className="flex-1 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#6b7189] hover:bg-[#f8f9fc] transition-colors"
                 style={barlow}
               >
                 Climbs CSV
               </button>
               <label
-                className="flex-1 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#7a8299] hover:bg-[#f8f9fc] transition-colors text-center cursor-pointer"
+                className="flex-1 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#6b7189] hover:bg-[#f8f9fc] transition-colors text-center cursor-pointer"
                 style={barlow}
               >
                 Import JSON
@@ -368,7 +368,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
                 className="w-full py-2 rounded-lg text-xs font-semibold border transition-colors"
                 style={confirmEx
                   ? { background: '#ef4444', borderColor: '#ef4444', color: '#fff', ...barlow }
-                  : { background: '#fff', borderColor: '#e5e7ef', color: '#7a8299', ...barlow }}
+                  : { background: '#fff', borderColor: '#e5e7ef', color: '#6b7189', ...barlow }}
               >
                 {confirmEx ? 'Tap again to confirm' : 'Restore built-in exercises'}
               </button>
@@ -377,7 +377,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
                 className="w-full py-2 rounded-lg text-xs font-semibold border transition-colors"
                 style={confirmHang
                   ? { background: '#ef4444', borderColor: '#ef4444', color: '#fff', ...barlow }
-                  : { background: '#fff', borderColor: '#e5e7ef', color: '#7a8299', ...barlow }}
+                  : { background: '#fff', borderColor: '#e5e7ef', color: '#6b7189', ...barlow }}
               >
                 {confirmHang ? 'Tap again to confirm' : 'Restore built-in routines'}
               </button>
@@ -388,7 +388,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
             <p className={labelCls} style={barlow}>Feedback</p>
             <button
               onClick={() => window.BenjuiceyFeedback && window.BenjuiceyFeedback.open()}
-              className="block w-full py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#7a8299] hover:bg-[#f8f9fc] transition-colors text-center"
+              className="block w-full py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#6b7189] hover:bg-[#f8f9fc] transition-colors text-center"
               style={barlow}
             >
               Send feedback
@@ -402,12 +402,12 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
                 {user.photoURL && <img src={user.photoURL} alt="" className="w-8 h-8 rounded-full shrink-0" />}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-[#1a1d2e] truncate">{user.displayName || 'User'}</p>
-                  <p className="text-[10px] text-[#7a8299] truncate">{user.email}</p>
+                  <p className="text-[12px] text-[#6b7189] truncate">{user.email}</p>
                 </div>
               </div>
               <button
                 onClick={onSignOut}
-                className="w-full py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#7a8299] hover:bg-[#f8f9fc] transition-colors flex items-center justify-center gap-1.5"
+                className="w-full py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#6b7189] hover:bg-[#f8f9fc] transition-colors flex items-center justify-center gap-1.5"
                 style={barlow}
               >
                 <LogOut size={12} />
@@ -424,7 +424,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
                 href="/privacy.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full mt-2 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#7a8299] hover:bg-[#f8f9fc] transition-colors text-center"
+                className="block w-full mt-2 py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#6b7189] hover:bg-[#f8f9fc] transition-colors text-center"
                 style={barlow}
               >
                 Privacy &amp; your data ↗
@@ -439,9 +439,9 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
             <div className="flex flex-wrap gap-x-3 gap-y-0.5">
               {buildLines(cacheName).map(function (l) {
                 return (
-                  <span key={l.label} className="text-[9px] text-[#bbbcc8]" style={barlow}>
+                  <span key={l.label} className="text-[11px] text-[#7a8299]" style={barlow}>
                     {l.label}{' '}
-                    <span className="font-bold text-[#7a8299]">{l.value}</span>
+                    <span className="font-bold text-[#6b7189]">{l.value}</span>
                   </span>
                 )
               })}
@@ -453,7 +453,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
               <Link
                 to="/admin"
                 onClick={onClose}
-                className="block w-full py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#7a8299] hover:bg-[#f8f9fc] transition-colors text-center"
+                className="block w-full py-2 rounded-lg text-xs font-semibold border border-[#e5e7ef] text-[#6b7189] hover:bg-[#f8f9fc] transition-colors text-center"
                 style={barlow}
               >
                 Admin panel

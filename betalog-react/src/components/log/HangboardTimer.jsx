@@ -472,7 +472,7 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
         <button
           onClick={handleClose}
           className="p-2 rounded-xl transition-colors shrink-0"
-          style={{ color: paused ? '#7a8299' : meta.textColor, background: 'rgba(0,0,0,0.06)' }}
+          style={{ color: paused ? '#6b7189' : meta.textColor, background: 'rgba(0,0,0,0.06)' }}
         >
           <X size={20} />
         </button>
@@ -481,23 +481,23 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
       {/* ── PREVIEW ── */}
       {phase === 'preview' && (
         <div className="flex-1 overflow-y-auto px-4 pb-6">
-          <div className="bg-white rounded-2xl border border-[#e5e7ef] overflow-hidden mb-5">
+          <div className="bg-white rounded-2xl border border-[#e5e7ef] overflow-hidden mb-5 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
             {grips.map(function (g, i) {
               return (
                 <div key={g.id || i} className="flex items-center gap-3 px-4 py-3 border-b border-[#f0f1f5] last:border-0">
                   <span
                     className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
-                    style={{ background: '#f0f1f5', color: '#7a8299' }}
+                    style={{ background: '#f0f1f5', color: '#6b7189' }}
                   >
                     {i + 1}
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-[#1a1d2e] truncate">{g.gripName}</p>
-                    <p className="text-xs text-[#7a8299] mt-0.5">
+                    <p className="text-xs text-[#6b7189] mt-0.5">
                       {g.sets}×{g.reps} · {g.activeSecs}s on / {g.restSecs}s off
                     </p>
                   </div>
-                  <span className="text-xs text-[#bbbcc8] shrink-0"
+                  <span className="text-xs text-[#7a8299] shrink-0"
                     style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
                     {g.activeSecs * g.reps * g.sets}s total
                   </span>
@@ -536,7 +536,7 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
             style={{
               fontFamily: "'Barlow Condensed', sans-serif",
               fontSize:   '52px',
-              color:      paused ? '#bbbcc8' : meta.textColor,
+              color:      paused ? '#7a8299' : meta.textColor,
             }}
           >
             {paused ? 'PAUSED' : meta.label}
@@ -548,7 +548,7 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
             style={{
               fontFamily: "'Barlow Condensed', sans-serif",
               fontSize:   '108px',
-              color:      paused ? '#bbbcc8' : meta.textColor,
+              color:      paused ? '#7a8299' : meta.textColor,
               lineHeight: 1,
             }}
           >
@@ -562,7 +562,7 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
               style={{
                 fontFamily: "'Barlow Condensed', sans-serif",
                 fontSize:   '26px',
-                color:      paused ? '#7a8299' : meta.textColor,
+                color:      paused ? '#6b7189' : meta.textColor,
               }}
             >
               {grip.gripName}
@@ -645,7 +645,7 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
             >
               Session complete
             </p>
-            <p className="text-sm text-[#7a8299]">
+            <p className="text-sm text-[#6b7189]">
               {grips.length} grip{grips.length !== 1 ? 's' : ''} · log it below
             </p>
           </div>
@@ -675,7 +675,8 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
               background:  '#8b5cf6',
               fontFamily:  "'Barlow Condensed', sans-serif",
               fontSize:    '16px',
-              opacity:     difficulty ? 1 : 0.45,
+              // Not ready yet: quiet grey rather than a faded block of the colour.
+              ...((difficulty) ? {} : { background: '#f1f2f6', color: '#9aa0b4' }),
             }}
           >
             Save

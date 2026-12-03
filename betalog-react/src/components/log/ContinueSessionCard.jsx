@@ -30,12 +30,12 @@ export default function ContinueSessionCard({ session, today, onContinue, onFini
   var accent = sessionAccent(session)
 
   return (
-    <div className="mx-4 mb-4 bg-white rounded-2xl border border-[#e5e7ef] px-4 py-3">
-      <p className="text-[10px] font-bold text-[#7a8299] uppercase tracking-widest" style={barlow}>
+    <div className="mx-4 mb-4 bg-white rounded-2xl border border-[#e5e7ef] px-4 py-3 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
+      <p className="text-[12px] font-bold text-[#3d4258] uppercase tracking-widest" style={barlow}>
         {sessionDayLabel(session.date, today)}{where ? ' · ' + where : ''}
       </p>
       <p className="text-sm text-[#1a1d2e] mt-0.5">{gym ? gymProgressLine(session) : climbSummaryLine(session.climbs)}</p>
-      {!session.difficulty && <p className="text-[11px] text-[#7a8299] mt-0.5">Feel not set</p>}
+      {!session.difficulty && <p className="text-[12px] text-[#6b7189] mt-0.5">Feel not set</p>}
       <div className="flex items-center gap-3 mt-3">
         <button
           onClick={onContinue}
@@ -46,7 +46,7 @@ export default function ContinueSessionCard({ session, today, onContinue, onFini
         </button>
         <button
           onClick={onFinish}
-          className="px-4 py-2.5 rounded-xl border-2 border-[#e5e7ef] bg-[#f8f9fc] text-sm font-bold text-[#7a8299] hover:text-[#1a1d2e] transition-colors"
+          className="px-4 py-2.5 rounded-xl border-2 border-[#e5e7ef] bg-[#f8f9fc] text-sm font-bold text-[#6b7189] hover:text-[#1a1d2e] transition-colors"
           style={barlow}
         >
           Finish

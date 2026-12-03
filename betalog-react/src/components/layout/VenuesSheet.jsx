@@ -79,16 +79,16 @@ export default function VenuesSheet({ open, onClose }) {
       <div className="relative bg-white rounded-t-2xl px-4 pt-4 pb-6 max-h-[90vh] overflow-y-auto overscroll-contain">
         <div className="flex items-center justify-between mb-1">
           <h2 className="text-lg font-black text-[#1a1d2e]" style={barlow}>Your locations</h2>
-          <button onClick={close} className="p-2 rounded-xl text-[#7a8299] hover:bg-[#f4f5f9] transition-colors" aria-label="Close">
+          <button onClick={close} className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors" aria-label="Close">
             <X size={20} />
           </button>
         </div>
-        <p className="text-[11px] text-[#7a8299] mb-3">
+        <p className="text-[12px] text-[#6b7189] mb-3">
           Everywhere in your log. Tap a place to say which wall it is, rename it, or move its sessions.
         </p>
 
         {rows.length === 0 && (
-          <p className="text-xs text-[#bbbcc8] text-center py-6">Nothing yet — type where you climbed on a climb session.</p>
+          <p className="text-xs text-[#7a8299] text-center py-6">Nothing yet — type where you climbed on a climb session.</p>
         )}
 
         <div className="flex flex-col gap-2">
@@ -109,15 +109,15 @@ export default function VenuesSheet({ open, onClose }) {
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ background: st.dot }} />
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-bold text-[#1a1d2e] truncate" style={barlow}>{name}</span>
-                    <span className="block text-[11px] text-[#7a8299]">{meta}</span>
-                    <span className="block text-[10px] text-[#bbbcc8]">{st.text}</span>
+                    <span className="block text-[12px] text-[#6b7189]">{meta}</span>
+                    <span className="block text-[12px] text-[#7a8299]">{st.text}</span>
                   </span>
-                  {isOpen ? <ChevronUp size={16} className="text-[#bbbcc8] shrink-0" /> : <ChevronDown size={16} className="text-[#bbbcc8] shrink-0" />}
+                  {isOpen ? <ChevronUp size={16} className="text-[#7a8299] shrink-0" /> : <ChevronDown size={16} className="text-[#7a8299] shrink-0" />}
                 </button>
 
                 {isOpen && (
                   <div className="px-3 pb-3 border-t border-[#f0f1f6] pt-2 flex flex-col gap-2">
-                    {done && <p className="text-[11px] text-[#2a9d5c]">{done}</p>}
+                    {done && <p className="text-[12px] text-[#2a9d5c]">{done}</p>}
 
                     {!mode && (
                       <div className="flex flex-wrap gap-2">
@@ -219,19 +219,19 @@ function Panel({ row, mode, value, picked, sessions, onChange, onCancel, onApply
         exclude={row.status === 'place' ? row.name : ''}
       />
       {!apply && mode !== 'rename' && (
-        <p className="text-[11px] text-[#bbbcc8]">Tap a wall to link these sessions to it{row.status === 'place' ? ', or type a new name to rename' : ''}.</p>
+        <p className="text-[12px] text-[#7a8299]">Tap a wall to link these sessions to it{row.status === 'place' ? ', or type a new name to rename' : ''}.</p>
       )}
       <div className="flex gap-2">
         <button
           type="button"
           disabled={!apply || apply.count === 0}
           onClick={function () { if (apply) onApply(apply) }}
-          className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm"
+          className="flex-1 py-2.5 rounded-xl text-white font-bold text-sm disabled:bg-[#f1f2f6]! disabled:text-[#9aa0b4]!"
           style={Object.assign({}, barlow, { background: apply && apply.count > 0 ? ACCENT : '#bbbcc8' })}
         >
           {apply ? apply.label + compNote : 'Nothing to apply yet'}
         </button>
-        <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-xl text-sm font-bold text-[#7a8299] border border-[#e5e7ef]" style={barlow}>
+        <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-xl text-sm font-bold text-[#6b7189] border border-[#e5e7ef]" style={barlow}>
           Cancel
         </button>
       </div>
