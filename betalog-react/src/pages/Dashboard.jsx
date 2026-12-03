@@ -304,7 +304,11 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="flex flex-col min-h-full pb-8 gap-4 pt-4">
+    // The Dashboard sits on a light grey so its white cards stand apart (Ben,
+    // 2026-12-03: "white on white seems almost bleached"). This page only for
+    // now — elsewhere `#f4f5f9`, a shade off this, is the fill of tabs and idle buttons, which
+    // would vanish on it (BTL-B166).
+    <div className="flex flex-col min-h-full pb-8 gap-4 pt-4 bg-[#eceef3]">
       <ContinueNotice sessions={sessions} />
       <QuickStats sessions={sessions} />
       <ScheduleNotice scheduleEntries={scheduleEntries} />
@@ -342,14 +346,14 @@ export default function Dashboard() {
       <div className="flex justify-center">
         <button
           onClick={() => setEditMode(e => !e)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors"
-          style={{ background: editMode ? '#edfaf2' : '#f4f5f9', color: editMode ? '#2a9d5c' : '#7a8299', ...barlow }}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-bold transition-colors border"
+          style={{ background: editMode ? '#edfaf2' : '#ffffff', borderColor: editMode ? '#bfe8cf' : '#e5e7ef', color: editMode ? '#2a9d5c' : '#6b7189', ...barlow }}
         >
           {editMode ? <><Check size={12} /> Done</> : <><GripVertical size={12} /> Edit layout</>}
         </button>
       </div>
 
-      <p className="text-[9px] text-[#bbbcc8] text-center pb-2" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+      <p className="text-[11px] text-[#7a8299] text-center pb-2" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
         Choose and reorder widgets with Edit layout
       </p>
     </div>

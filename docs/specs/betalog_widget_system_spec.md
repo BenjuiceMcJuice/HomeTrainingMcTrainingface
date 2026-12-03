@@ -341,6 +341,17 @@ Greys: `#1a1d2e` for what the line is about, `#6b7189` (4.8:1) for secondary tex
 text is Barlow. At 320px a line that no longer fits wraps whole items onto a second row rather
 than squeezing them into columns.
 
+## Page and card surface
+
+The Dashboard page is `#eceef3`; each widget is a white card with a `#e5e7ef` border and a soft shadow
+(`0 1px 3px rgba(26,29,46,0.06)`), and card names are `#3d4258` (Ben, 2026-12-03: *"very very greyer
+white on white seems almost bleached"*). White cards on a white page left a 1px pale border as the
+only edge on the screen.
+
+Only the Dashboard so far. Elsewhere `#f4f5f9` is the fill of tab strips and idle buttons (Log's
+Climb / Hang / Train tabs, the disabled Flash / Send), and on a grey page they vanish — each screen
+needs those fills changed before it can move onto grey (BTL-B166).
+
 ## Decisions needed before building
 
 1. ~~**Window persistence**~~ — **decided 2026-08-21: per-card, persisted** in

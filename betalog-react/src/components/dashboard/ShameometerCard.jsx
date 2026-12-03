@@ -129,14 +129,14 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
 
   return (
     <div className="px-4">
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 py-3 relative">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
         <WidgetEdge accent={band.color} />
         <WidgetShell widgetKey="shameometer" editMode={editMode} preview={
           <Preview week={week} prevScore={prev.score} band={band} />
         } header={function (collapsed) { return (
           <div className="flex items-baseline gap-x-1.5 flex-wrap">
             <WidgetMark icon={Gauge} accent={band.color} />
-            <span className="text-[13px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>Shameometer</span>
+            <span className="text-[13px] font-bold text-[#3d4258] uppercase tracking-wide" style={barlow}>Shameometer</span>
             <span className="font-black text-[#1a1d2e] text-lg leading-none" style={barlow}>{week.score}</span>
             <span className="text-[12px] font-bold" style={{ ...barlow, color: band.color }}>{band.label}</span>
             <span className="text-[12px] text-[#7a8299] whitespace-nowrap" style={barlow}>

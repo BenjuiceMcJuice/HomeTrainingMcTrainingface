@@ -83,7 +83,7 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
 
   return (
     <div className="px-4">
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 py-3 relative">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
         {/* The discipline's colour, not the level's — orange for boulder, blue
             for rope, matching the icon inside it, so the two climbing cards
             read apart at a glance. The level colour would fight the icon and
@@ -98,7 +98,7 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
               so a card is never blank while there is climbing in the window. */}
           <div className="flex items-center gap-1.5">
             <WidgetMark icon={Icon} accent={accent} />
-            <span className="text-[13px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>{label}</span>
+            <span className="text-[13px] font-bold text-[#3d4258] uppercase tracking-wide" style={barlow}>{label}</span>
             {level ? (
               <>
                 <span
