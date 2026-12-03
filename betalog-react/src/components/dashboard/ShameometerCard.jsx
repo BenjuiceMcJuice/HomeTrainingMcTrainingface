@@ -36,9 +36,9 @@ var DAY_NAMES = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 function Row({ label, detail, value, max, color }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[12px] font-bold text-[#1a1d2e] shrink-0" style={barlow}>{label}</span>
-      <span className="text-[11px] text-[#7a8299] truncate flex-1" style={barlow}>{detail}</span>
-      <span className="text-[11px] font-bold shrink-0" style={{ ...barlow, color: color }}>
+      <span className="text-[13px] font-bold text-[#1a1d2e] shrink-0" style={barlow}>{label}</span>
+      <span className="text-[12px] text-[#6b7189] truncate flex-1" style={barlow}>{detail}</span>
+      <span className="text-[12px] font-bold shrink-0" style={{ ...barlow, color: color }}>
         {value === null ? '—' : (value > 0 ? '+' : '') + value + (max !== null && max !== undefined ? '/' + max : '')}
       </span>
     </div>
@@ -63,7 +63,7 @@ function DayStrip({ dates, week, today, band, size, showPoints, className }) {
           <div key={d} className="flex flex-col items-center gap-0.5">
             <span
               className="font-bold leading-none"
-              style={{ ...barlow, fontSize: showPoints ? 8 : 7, color: isToday ? '#1a1d2e' : '#bbbcc8' }}
+              style={{ ...barlow, fontSize: showPoints ? 10 : 9, color: isToday ? '#1a1d2e' : '#7a8299' }}
             >
               {DAY_NAMES[i]}
             </span>
@@ -73,7 +73,7 @@ function DayStrip({ dates, week, today, band, size, showPoints, className }) {
                 ...barlow,
                 width: s, height: s, fontSize: 9,
                 background: future ? '#f8f9fc' : pts > 0 ? band.color : '#f4f5f9',
-                color:      pts > 0 && !future ? '#fff' : '#bbbcc8',
+                color:      pts > 0 && !future ? '#fff' : '#7a8299',
                 border:     isToday ? '1.5px dashed #bbbcc8' : 'none',
               }}
             >
@@ -134,12 +134,12 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
         <WidgetShell widgetKey="shameometer" editMode={editMode} preview={
           <Preview week={week} prevScore={prev.score} band={band} />
         } header={function (collapsed) { return (
-          <div className="flex items-baseline gap-1.5">
+          <div className="flex items-baseline gap-x-1.5 flex-wrap">
             <WidgetMark icon={Gauge} accent={band.color} />
-            <span className="text-[12px] font-bold text-[#7a8299] uppercase tracking-wide" style={barlow}>Shameometer</span>
+            <span className="text-[13px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>Shameometer</span>
             <span className="font-black text-[#1a1d2e] text-lg leading-none" style={barlow}>{week.score}</span>
-            <span className="text-[11px] font-bold" style={{ ...barlow, color: band.color }}>{band.label}</span>
-            <span className="text-[11px] text-[#bbbcc8] whitespace-nowrap" style={barlow}>
+            <span className="text-[12px] font-bold" style={{ ...barlow, color: band.color }}>{band.label}</span>
+            <span className="text-[12px] text-[#7a8299] whitespace-nowrap" style={barlow}>
               {week.complete ? 'this week' : 'day ' + week.dayOfWeek + '/7'}
             </span>
             {/* Folded, the dial to the right of this row carries last week as a
@@ -147,7 +147,7 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
                 two together wrap the row onto three lines. */}
             {prev.score > 0 && !collapsed && (
               <span
-                className="text-[11px] font-bold ml-auto whitespace-nowrap"
+                className="text-[12px] font-bold ml-auto whitespace-nowrap"
                 style={{ ...barlow, color: delta >= 0 ? '#2a9d5c' : '#e11d48' }}
               >
                 {delta >= 0 ? '↑' : '↓'} {Math.abs(delta)} vs last wk
@@ -157,7 +157,7 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
         ) }}>
           <ScoreDial score={week.score} band={band} ghostScore={prev.score} ghostLabel="Last week" legend={false} />
 
-          <p className="text-[12px] mt-1 text-center" style={{ ...barlow, color: band.color }}>{band.note}</p>
+          <p className="text-[13px] mt-1 text-center" style={{ ...barlow, color: band.color }}>{band.note}</p>
 
           {/* Which days had anything in them. The score is one number; this is
               where it came from. */}
@@ -178,7 +178,7 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
                 value={week.schedule.earned} max={week.schedule.max} color="#8b5cf6"
               />
             ) : (
-              <Row label="Schedule" detail="nothing scheduled — folded into training" value={null} max={null} color="#bbbcc8" />
+              <Row label="Schedule" detail="nothing scheduled — folded into training" value={null} max={null} color="#7a8299" />
             )}
             <Row
               label="Alcohol"
@@ -193,7 +193,7 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
           </div>
 
           {gain && (
-            <p className="text-[11px] text-[#7a8299] mt-2 pt-2 border-t border-[#f0f1f5]" style={barlow}>
+            <p className="text-[12px] text-[#6b7189] mt-2 pt-2 border-t border-[#f0f1f5]" style={barlow}>
               <span className="font-bold text-[#1a1d2e]">Biggest gain:</span> {gain}
             </p>
           )}

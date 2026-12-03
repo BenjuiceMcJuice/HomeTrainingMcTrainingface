@@ -72,21 +72,21 @@ export default function CoachTip({ sessions, profile, apiKey, goals, weightLog }
             against a 26px gutter it was never using. */}
         <WidgetEdge accent={shown.color} />
         <div className="flex-1 min-w-0">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#7a8299] mb-0.5" style={barlow}>
+          <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#6b7189] mb-0.5" style={barlow}>
             <WidgetMark icon={MessageCircle} accent={shown.color} size={13} />
             {shown.name}
           </p>
           {loading
-            ? <p className="text-xs text-[#bbbcc8]">Thinking…</p>
+            ? <p className="text-xs text-[#7a8299]">Thinking…</p>
             : failed && !tip
-              ? <p className="text-xs text-[#bbbcc8]">{failed}</p>
+              ? <p className="text-xs text-[#7a8299]">{failed}</p>
               : <p className="text-xs text-[#1a1d2e] leading-relaxed">{tip ? tip.text : ''}</p>
           }
         </div>
         <button
           onClick={() => fetchTip(true)}
           disabled={loading}
-          className="p-1 rounded-lg text-[#bbbcc8] hover:text-[#7a8299] hover:bg-[#f4f5f9] transition-colors shrink-0 mt-0.5"
+          className="p-1 rounded-lg text-[#7a8299] hover:text-[#6b7189] hover:bg-[#f4f5f9] transition-colors shrink-0 mt-0.5"
           title="New tip"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

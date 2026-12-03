@@ -31,7 +31,7 @@ export function GradeChart({ gradeMap, gradeOrder, accentColor, gradeSystem }) {
 
         return (
           <div key={g} className="flex items-center gap-2">
-            <span className="w-8 shrink-0 text-[12px] font-black" style={{ ...barlow, color: gc }}>{g}</span>
+            <span className="w-8 shrink-0 text-[13px] font-black" style={{ ...barlow, color: gc }}>{g}</span>
             <div className="flex-1 relative h-2.5 bg-[#f4f5f9] rounded overflow-hidden">
               {/* Attempts — full width background */}
               <div className="absolute top-0 left-0 h-full rounded" style={{ width: attemptW + '%', background: 'rgba(0,0,0,0.06)' }} />
@@ -42,7 +42,7 @@ export function GradeChart({ gradeMap, gradeOrder, accentColor, gradeSystem }) {
               {/* Repeats — 18% accent, after the sends */}
               {repeatW > 0 && <div className="absolute top-0 h-full" style={{ left: (flashW + sendW) + '%', width: repeatW + '%', background: accentColor, opacity: 0.18 }} />}
             </div>
-            <span className="w-8 shrink-0 text-[11px] font-semibold text-[#7a8299] text-right">{d.sends}/{d.attempts}</span>
+            <span className="w-8 shrink-0 text-[12px] font-semibold text-[#6b7189] text-right" style={barlow}>{d.sends}/{d.attempts}</span>
           </div>
         )
       })}
@@ -56,19 +56,19 @@ export function Legend({ accentColor }) {
     <div className="flex items-center gap-3">
       <div className="flex items-center gap-1">
         <div className="w-2.5 h-1.5 rounded-sm" style={{ background: 'rgba(0,0,0,0.07)' }} />
-        <span className="text-[9px] text-[#bbbcc8]">Attempts</span>
+        <span className="text-[12px] text-[#7a8299]" style={barlow}>Attempts</span>
       </div>
       <div className="flex items-center gap-1">
         <div className="w-2.5 h-1.5 rounded-sm" style={{ background: c, opacity: 0.18 }} />
-        <span className="text-[9px] text-[#bbbcc8]">Repeats</span>
+        <span className="text-[12px] text-[#7a8299]" style={barlow}>Repeats</span>
       </div>
       <div className="flex items-center gap-1">
         <div className="w-2.5 h-1.5 rounded-sm" style={{ background: c, opacity: 0.4 }} />
-        <span className="text-[9px] text-[#bbbcc8]">Sends</span>
+        <span className="text-[12px] text-[#7a8299]" style={barlow}>Sends</span>
       </div>
       <div className="flex items-center gap-1">
         <div className="w-2.5 h-1.5 rounded-sm" style={{ background: c }} />
-        <span className="text-[9px] text-[#bbbcc8]">Flashes</span>
+        <span className="text-[12px] text-[#7a8299]" style={barlow}>Flashes</span>
       </div>
     </div>
   )

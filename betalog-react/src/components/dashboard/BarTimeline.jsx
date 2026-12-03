@@ -72,7 +72,7 @@ export default function BarTimeline({
                 style={{
                   ...barlow,
                   position: 'absolute', right: 0, top: 0, transform: 'translateY(-50%)',
-                  fontSize: 8, lineHeight: 1, color: 'rgba(26,29,46,0.38)',
+                  fontSize: 9, lineHeight: 1, color: 'rgba(26,29,46,0.6)',
                   background: cardBg, paddingLeft: 3, paddingRight: 1,
                 }}
               >
@@ -106,7 +106,7 @@ export default function BarTimeline({
                     style={{
                       ...barlow,
                       position: 'absolute', bottom: g.height + 2, left: '50%', transform: 'translateX(-50%)',
-                      fontSize: 8, lineHeight: 1, whiteSpace: 'nowrap', pointerEvents: 'none',
+                      fontSize: 9, lineHeight: 1, whiteSpace: 'nowrap', pointerEvents: 'none',
                       color: g.over ? overCol : accentColor, opacity: dimmed ? 0.3 : 0.85,
                     }}
                   >
@@ -132,20 +132,27 @@ export default function BarTimeline({
           get the ends and the middle instead of every nth. */}
       {labelMode === 'edges' ? (
         <div className="flex justify-between" style={{ marginTop: 4 }}>
-          <span className="text-[10px] text-[#bbbcc8] tabular-nums" style={barlow}>{bars.length ? bars[0].label : ''}</span>
-          <span className="text-[10px] text-[#bbbcc8] tabular-nums" style={barlow}>{bars.length ? bars[Math.floor(bars.length / 2)].label : ''}</span>
-          <span className="text-[10px] text-[#bbbcc8]" style={barlow}>{endLabel || (bars.length ? bars[bars.length - 1].label : '')}</span>
+          <span className="text-[12px] text-[#7a8299] tabular-nums" style={barlow}>{bars.length ? bars[0].label : ''}</span>
+          <span className="text-[12px] text-[#7a8299] tabular-nums" style={barlow}>{bars.length ? bars[Math.floor(bars.length / 2)].label : ''}</span>
+          <span className="text-[12px] text-[#7a8299]" style={barlow}>{endLabel || (bars.length ? bars[bars.length - 1].label : '')}</span>
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: barGap, marginTop: 4 }}>
+        // Each label is centred on its bar but may run wider than it — at 12px
+        // "19/10" is wider than a weekly bar, and clipping it to the bar read
+        // as "19/1". The first and last hold to the chart's edges instead.
+        <div style={{ display: 'flex', gap: barGap, marginTop: 4, height: 14 }}>
           {bars.map(function (b, i) {
+            var edge = i === 0 ? { left: 0 } : i === bars.length - 1 ? { right: 0 } : { left: '50%', transform: 'translateX(-50%)' }
             return (
-              <span
-                key={b.key}
-                className="text-[10px] text-[#bbbcc8] tabular-nums"
-                style={{ ...barlow, flex: 1, textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap' }}
-              >
-                {labelled[i] ? b.label : ''}
+              <span key={b.key} style={{ flex: 1, position: 'relative' }}>
+                {labelled[i] && (
+                  <span
+                    className="text-[12px] text-[#7a8299] tabular-nums"
+                    style={{ ...barlow, position: 'absolute', top: 0, lineHeight: '14px', whiteSpace: 'nowrap', ...edge }}
+                  >
+                    {b.label}
+                  </span>
+                )}
               </span>
             )
           })}

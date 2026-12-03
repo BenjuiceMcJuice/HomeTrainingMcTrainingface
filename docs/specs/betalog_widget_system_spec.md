@@ -322,6 +322,25 @@ training load already said what they meant and are unchanged. The calendar had n
 
 ---
 
+## Type scale
+
+Every widget uses the same four text sizes and three greys (Ben, 2026-12-03, after *"Any comments
+on overall text size in the widgets?"*). Before this, sub-lines and goal sentences sat at 10–11px in a
+grey (`#bbbcc8`) at 1.9:1 contrast on white, and a few lines were in the system font beside Barlow.
+
+| Role | Size | Examples |
+|---|---|---|
+| Headline | 18px (`text-lg`), black | `V5`, `91.15 kg`, `2 days` |
+| Card name and sentences | 13px | BOULDER, WEIGHT; the weight sub-lines |
+| Sub-lines, meta, small labels | 12px | Base · Best · Flash, the goal line, *Last climbed*, GOAL, chart footers, legend |
+| Window chips, level badge | 11px / 10px | `30d` `90d`, ADVANCED |
+| Chart axis and value marks | 9px | `92.5`, `14u`, `10.2` |
+
+Greys: `#1a1d2e` for what the line is about, `#6b7189` (4.8:1) for secondary text, `#7a8299`
+(3.8:1) for tertiary. `#bbbcc8` is for rules, empty bars and other non-text marks only. All widget
+text is Barlow. At 320px a line that no longer fits wraps whole items onto a second row rather
+than squeezing them into columns.
+
 ## Decisions needed before building
 
 1. ~~**Window persistence**~~ — **decided 2026-08-21: per-card, persisted** in

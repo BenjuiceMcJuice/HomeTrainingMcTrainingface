@@ -27,7 +27,7 @@ const DOT_COLOR = {
   cardio:    '#0d9488',
 }
 
-const UNKNOWN_DOT = '#7a8299'
+const UNKNOWN_DOT = '#6b7189'
 
 const DAY_LABELS  = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const MONTH_NAMES = [
@@ -142,7 +142,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] overflow-hidden relative">
-        <WidgetEdge accent="#7a8299" />
+        <WidgetEdge accent="#6b7189" />
 
         <WidgetShell
           widgetKey="activityCalendar"
@@ -151,17 +151,17 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
           header={
             <>
               <div className="flex items-baseline gap-1.5">
-                <WidgetMark icon={CalendarDays} accent="#7a8299" />
-                <span className="text-[11px] font-bold text-[#7a8299] uppercase tracking-widest" style={barlow}>
+                <WidgetMark icon={CalendarDays} accent="#6b7189" />
+                <span className="text-[13px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>
                   Activity
                 </span>
                 <span className="font-black text-[#1a1d2e] text-lg leading-none" style={barlow}>{monthStats.count}</span>
-                <span className="text-[11px] font-bold text-[#7a8299]" style={barlow}>
+                <span className="text-[12px] font-bold text-[#6b7189]" style={barlow}>
                   {monthStats.count === 1 ? 'session' : 'sessions'}
                 </span>
-                <span className="text-[11px] text-[#bbbcc8]" style={barlow}>{MONTH_NAMES[viewMonth]}</span>
+                <span className="text-[12px] text-[#7a8299]" style={barlow}>{MONTH_NAMES[viewMonth]}</span>
               </div>
-              <p className="text-[12px] text-[#7a8299] mt-0.5 truncate" style={barlow}>
+              <p className="text-[13px] text-[#6b7189] mt-0.5 truncate" style={barlow}>
                 {monthStats.breakdown || 'Nothing logged this month'}
               </p>
             </>
@@ -169,13 +169,13 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
         >
           <div className="px-4 pb-4">
             <div className="flex items-center justify-between mb-4">
-              <button onClick={prevMonth} className="w-9 h-9 rounded-xl border border-[#e5e7ef] flex items-center justify-center text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+              <button onClick={prevMonth} className="w-9 h-9 rounded-xl border border-[#e5e7ef] flex items-center justify-center text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
                 <ChevronLeft size={18} />
               </button>
               <p className="font-black text-[#1a1d2e]" style={{ ...barlow, fontSize: '20px' }}>
                 {MONTH_NAMES[viewMonth]} {viewYear}
               </p>
-              <button onClick={nextMonth} className="w-9 h-9 rounded-xl border border-[#e5e7ef] flex items-center justify-center text-[#7a8299] hover:bg-[#f4f5f9] transition-colors">
+              <button onClick={nextMonth} className="w-9 h-9 rounded-xl border border-[#e5e7ef] flex items-center justify-center text-[#6b7189] hover:bg-[#f4f5f9] transition-colors">
                 <ChevronRight size={18} />
               </button>
             </div>
@@ -183,7 +183,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
             <div className="grid grid-cols-7 mb-1">
               {DAY_LABELS.map((label, i) => (
                 <div key={i} className="flex items-center justify-center py-1">
-                  <span className="text-xs font-bold text-[#7a8299]" style={barlow}>{label}</span>
+                  <span className="text-xs font-bold text-[#6b7189]" style={barlow}>{label}</span>
                 </div>
               ))}
             </div>
@@ -214,7 +214,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
                         border: 0, padding: 0, cursor: 'pointer',
                         background: 'transparent',
                         ...(hasData ? style : scheduled ? { background: '#f0f1f5' } : {}),
-                        ...(isToday ? { border: '2px dashed #7a8299' } : {}),
+                        ...(isToday ? { border: '2px dashed #6b7189' } : {}),
                         ...(isPicked ? { boxShadow: '0 0 0 2px rgba(26,29,46,0.45)' } : {}),
                       }}
                     >
@@ -223,7 +223,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
                       )}
                       <span
                         className="font-bold leading-none"
-                        style={{ ...barlow, fontSize: '15px', color: hasData ? (style.color || '#1a1d2e') : scheduled ? '#7a8299' : '#1a1d2e' }}
+                        style={{ ...barlow, fontSize: '15px', color: hasData ? (style.color || '#1a1d2e') : scheduled ? '#6b7189' : '#1a1d2e' }}
                       >
                         {dayNum}
                       </span>
@@ -244,14 +244,14 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
                 this says what, from data History already renders. */}
             <div className="mt-2 pt-2.5 border-t border-[#f0f1f5]">
               {day ? (
-                <p className="text-[12px] text-[#1a1d2e]" style={barlow}>
+                <p className="text-[13px] text-[#1a1d2e]" style={barlow}>
                   <span className="font-bold">{day.label}</span>
                   {day.isEmpty
-                    ? <span className="text-[#bbbcc8]"> · nothing logged</span>
-                    : <span className="text-[#7a8299]"> · {day.parts.join('  ·  ')}</span>}
+                    ? <span className="text-[#7a8299]"> · nothing logged</span>
+                    : <span className="text-[#6b7189]"> · {day.parts.join('  ·  ')}</span>}
                 </p>
               ) : (
-                <p className="text-[12px] text-[#bbbcc8]" style={barlow}>Tap a day to see what you did</p>
+                <p className="text-[13px] text-[#7a8299]" style={barlow}>Tap a day to see what you did</p>
               )}
             </div>
 
@@ -266,7 +266,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
               ].map(item => (
                 <div key={item.label} className="flex items-center gap-1.5">
                   <div style={{ width: '10px', height: '10px', background: item.bg, borderRadius: item.round ? '50%' : '3px', flexShrink: 0 }} />
-                  <span className="text-[11px] font-semibold text-[#7a8299]" style={barlow}>{item.label}</span>
+                  <span className="text-[12px] font-semibold text-[#6b7189]" style={barlow}>{item.label}</span>
                 </div>
               ))}
             </div>

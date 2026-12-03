@@ -74,8 +74,8 @@ export default function WidgetShell({ widgetKey, header, preview, editMode, head
               span. Hover still lights it up, from the row. */}
           <span className="shrink-0 -mr-1 -mt-0.5 p-1 rounded-lg transition-colors group-hover:bg-[#f4f5f9]">
             {collapsed
-              ? <ChevronDown size={16} className="text-[#bbbcc8]" />
-              : <ChevronUp   size={16} className="text-[#bbbcc8]" />}
+              ? <ChevronDown size={16} className="text-[#7a8299]" />
+              : <ChevronUp   size={16} className="text-[#7a8299]" />}
           </span>
         </button>
       )}
