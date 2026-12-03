@@ -73,7 +73,7 @@ export default function WidgetPicker() {
 
   return (
     <div className="px-4">
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 py-3">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3">
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-[11px] font-bold text-[#7a8299] uppercase tracking-wide" style={barlow}>Dashboard widgets</p>
         </div>

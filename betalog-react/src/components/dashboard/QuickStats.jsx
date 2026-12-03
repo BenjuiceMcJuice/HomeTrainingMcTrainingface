@@ -22,7 +22,7 @@ export default function QuickStats({ sessions }) {
 
   return (
     <div className="px-4">
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-3 py-2 flex items-center">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-3 py-2 flex items-center">
         <div className="flex-1 flex items-center gap-1.5 justify-center">
           <Flame size={13} style={{ color: '#ef4444' }} />
           <span className="font-black text-[#1a1d2e]" style={{ ...barlow, fontSize: '18px' }}>{weekStreak.current}</span>

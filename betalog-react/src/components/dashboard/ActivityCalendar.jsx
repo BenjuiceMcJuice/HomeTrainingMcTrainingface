@@ -141,7 +141,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
 
   return (
     <div className="px-4">
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] overflow-hidden relative">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] overflow-hidden relative">
         <WidgetEdge accent="#6b7189" />
 
         <WidgetShell
@@ -152,7 +152,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
             <>
               <div className="flex items-baseline gap-1.5">
                 <WidgetMark icon={CalendarDays} accent="#6b7189" />
-                <span className="text-[13px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>
+                <span className="text-[13px] font-bold text-[#3d4258] uppercase tracking-wide" style={barlow}>
                   Activity
                 </span>
                 <span className="font-black text-[#1a1d2e] text-lg leading-none" style={barlow}>{monthStats.count}</span>

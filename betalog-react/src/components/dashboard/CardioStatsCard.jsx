@@ -96,12 +96,12 @@ export default function CardioStatsCard({ sessions, weightEntries, profileWeight
 
   return (
     <div className="px-4">
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 py-3 relative">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
         <WidgetEdge accent="#0d9488" />
         <WidgetShell widgetKey="cardioStats" editMode={editMode} header={
           <div className="flex items-baseline gap-1.5">
             <WidgetMark icon={HeartPulse} accent="#0d9488" />
-            <span className="text-[13px] font-bold text-[#6b7189] uppercase tracking-wide" style={barlow}>Cardio</span>
+            <span className="text-[13px] font-bold text-[#3d4258] uppercase tracking-wide" style={barlow}>Cardio</span>
             <span className="font-black text-[#1a1d2e] text-lg leading-none" style={barlow}>{cardio.length}</span>
             <span className="text-[12px] font-bold text-[#6b7189]" style={barlow}>sessions</span>
             <span className="text-[12px] text-[#7a8299]" style={barlow}>{activeWindow}</span>

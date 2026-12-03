@@ -67,7 +67,7 @@ export default function CoachTip({ sessions, profile, apiKey, goals, weightLog }
 
   return (
     <div className="px-4">
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 py-2.5 flex items-start gap-2 relative">
+      <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-2.5 flex items-start gap-2 relative">
         {/* The persona's colour is the mark; the tip itself no longer wraps
             against a 26px gutter it was never using. */}
         <WidgetEdge accent={shown.color} />
