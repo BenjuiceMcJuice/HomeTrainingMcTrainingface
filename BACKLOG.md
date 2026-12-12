@@ -15,6 +15,7 @@ Feature · Chore. **State:** Ready or Blocked.
 
 | ID | Item | Kind | Who | State | Blocked on |
 |---|---|---|---|---|---|
+| BTL-B172 | No `public/_headers` — add one setting `Cache-Control: no-cache` on `/`, `/sw.js` and the manifest so a release reaches phones on next open, as RedPark's `app/public/_headers` (app standard 1.0.0 §2) | Chore | Session | Ready | — |
 | BTL-B165 | **Option 2 — each widget's accent colour on the card** (a stripe down the left edge, or a faint tint behind the header), if the grey page alone still reads flat. `WidgetEdge` in `WidgetMark.jsx` already draws the stripe; its unused variants are on BTL-B143's delete list, so decide this first. Offered 2026-12-03 | Decision | **Ben** | Ready | — |
 | BTL-B168 | **A calmer History** — every session carries a solid orange effort badge (*Hard*), the loudest thing on the page and the same on nearly every row; a tinted badge like the level badges would do. A day's weigh-in and drinks could fold into one quiet line instead of a card each. From the 2026-12-03 style review, *later* list | Feature | **Ben** | Ready | — |
 | BTL-B169 | **Shorter goal explanations in Plan › Goals** — under each pyramid, four lines of how the forecast was worked out. One sentence and *more…*, as the Dashboard forecast did in BTL-B163. From the 2026-12-03 style review | Feature | **Ben** | Ready | — |

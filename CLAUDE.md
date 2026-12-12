@@ -6,6 +6,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **BetaLog** is a climbing training PWA — logs boulder, lead, top rope, gym, and hangboard sessions; tracks grade progression; runs hangboard timers; provides an AI coach via Groq API; syncs data via Firebase; and has a friends system with climbing level comparison. Live at `betalog.co.uk` (Cloudflare Pages).
 
+## Benjuicey standards
+
+This app follows the central standards in Benjuicey-apps/docs — the master copy; the rules in this
+repo are this app's working copy of them. Versions this app is up to date with:
+
+| Standard | Version |
+|---|---|
+| [App standard](https://github.com/BenjuiceMcJuice/Benjuicey-apps/blob/main/docs/app-standard.md) | 1.0.0 |
+| [Backlog standard](https://github.com/BenjuiceMcJuice/Benjuicey-apps/blob/main/docs/backlog-standard.md) | 1.0.0 |
+| [Feedback standard](https://github.com/BenjuiceMcJuice/Benjuicey-apps/blob/main/docs/feedback-standard.md) | 1.0.0 |
+
+Where this file and a standard disagree, the standard wins unless this file says why. When a standard
+gets a new minor or major version, an *Adopt* row opens in `BACKLOG.md`; closing it means bringing
+this repo up to it and changing the version here, in one commit.
+
 ## Active Codebase
 
 **The React app in `betalog-react/` is the active codebase.** All development happens here.
