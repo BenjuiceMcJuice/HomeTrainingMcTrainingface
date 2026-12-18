@@ -7,7 +7,7 @@ import { getPersona, buildContext, askCoach, coachErrorMessage } from '../../lib
 
 const TIP_CACHE_KEY = 'il_coach_tip'
 
-export default function CoachTip({ sessions, profile, config, goals, weightLog }) {
+export default function CoachTip({ sessions, profile, config, goals, weightLog, drinkLog, offPeriods }) {
   const apiKey = config ? config.key : ''
   // The tip carries the persona it was written in, not whichever persona is
   // selected now — the voice is baked into the sentence, so labelling a cached
@@ -36,11 +36,11 @@ export default function CoachTip({ sessions, profile, config, goals, weightLog }
 
     const persona = getPersona(currentKey)
     // A one-sentence tip does not need fourteen days of per-session detail.
-    const context = buildContext(sessions, profile, goals, weightLog, { detail: 'summary' })
+    const context = buildContext(sessions, profile, goals, weightLog, { detail: 'summary', drinkLog, offPeriods })
     setFailed('')
     setLoading(true)
     askCoach(config, persona, [
-      { role: 'user', content: 'You are ' + persona.name + '. Write ONE sentence — a specific training observation or tip based on my recent data. Must sound unmistakably like ' + persona.name + '. Max 20 words. No greeting, no preamble. Stay fully in character.' }
+      { role: 'user', content: 'You are ' + persona.name + '. Write one sentence, at most 20 words: a specific observation or tip from my log, in your own voice. No greeting or preamble.' }
     ], context, { kind: 'tip' })
       .then(reply => {
         setTip({ text: reply, personaKey: currentKey })

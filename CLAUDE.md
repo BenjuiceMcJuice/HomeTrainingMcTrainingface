@@ -80,6 +80,8 @@ betalog-react/                 The active React app
       sessions.js              Readings of a session — History's climb summary line, today's session to continue (pure)
       venues.js                Where you climbed — the walls table (walls.json), the athlete's own places from the log, what the picker offers, the tidy-up list (pure)
       walls.json               The walls table: id, name, city, position, other spellings — curated by hand
+      offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks (pure)
+      coach.js                 AI coach — personas, the context sent (incl. the longer view), Groq and Claude calls
       types.js                 JSDoc typedefs for all data shapes
       defaultExercises.js      100 seeded exercises
       defaultRoutines.js       Seeded routines: 3 hangboard, 2 training (the 12 climbing routines were retired; their ids stay so load can purge them)
@@ -101,6 +103,7 @@ betalog-react/                 The active React app
       useCompetitions.js       Competitions — the account's list, the draft, enter/act, one comp live (useComp)
       useVenues.js             Where you climbed — the athlete's own list from the log; the tidy-up list's relink and rename
       useGeolocation.js        One position fix on request
+      useOffPeriods.js         Off periods CRUD (Log › Health)
     pages/
       Dashboard.jsx            Quick stats, training load, level widgets, calendar
       Log.jsx                  Session logging (Train/Climb/Hang/Cardio/Health modes)

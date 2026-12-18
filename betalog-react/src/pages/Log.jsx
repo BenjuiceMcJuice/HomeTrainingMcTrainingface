@@ -16,6 +16,7 @@ import { CLIMB_ENTRY_ID } from '../lib/reminders'
 import HangboardTimer from '../components/log/HangboardTimer'
 import CardioLogSheet from '../components/log/CardioLogSheet'
 import DrinkLogSheet from '../components/log/DrinkLogSheet'
+import OffPeriodsCard from '../components/log/OffPeriodsCard'
 import { FINGERS_OPTS, GRIP_TYPE_OPTS, EDGE_OPTS, gripDisplayName, defaultGrip, HANG_WEIGHT } from '../components/routines/HangRoutineModal'
 import NumericStepper from '../components/ui/NumericStepper'
 
@@ -520,7 +521,7 @@ function HangMode({ hangRoutines, hangTimer, setHangTimer, onSaved }) {
 }
 
 // ---------------------------------------------------------------------------
-// Health mode — weight + alcohol
+// Health mode — weight, alcohol, off periods
 // ---------------------------------------------------------------------------
 
 function HealthMode({ onDrinkSheetOpen }) {
@@ -659,6 +660,8 @@ function HealthMode({ onDrinkSheetOpen }) {
           + Add drink
         </button>
       </div>
+
+      <OffPeriodsCard accent={HEALTH_ACCENT} />
 
     </div>
   )

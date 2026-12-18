@@ -8,6 +8,8 @@ import {
   getPersona, parseAnalysis,
   TIP_MAX_TOKENS, ANALYSIS_MAX_TOKENS,
   coachConfig, coachModelLabel, claudeBody, claudeText, claudeErrorText, coachSystemPrompt,
+  monthlyLines, lastLoggedLine, longestGap, weightTrendLine, alcoholLine, offPeriodLines,
+  THIN_LOG_SESSIONS, READING_THE_LOG,
   CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, ANALYSIS_SCHEMA, isClaudeModel,
 } from '../coach'
 
@@ -166,10 +168,11 @@ describe('buildContext', () => {
     })
 
     it('leaves background hangs out of the rest gap, but not hard ones', () => {
-      // Climbs 2 days apart with easy hangs in between: gap stays 2.0
-      const easy = buildContext([climb(1), hang(2, 2), climb(3)], null, [], [])
+      // Climbs 2 days apart with easy hangs in between: gap stays 2.0. (Four
+      // training days, the least an average rest is reported from.)
+      const easy = buildContext([climb(1), hang(2, 2), climb(3), climb(5), climb(7)], null, [], [])
       expect(easy).toContain('low-intensity hangs): 2.0 days')
-      const hard = buildContext([climb(1), hang(2, 4), climb(3)], null, [], [])
+      const hard = buildContext([climb(1), hang(2, 4), climb(3), hang(4, 4)], null, [], [])
       expect(hard).toContain('low-intensity hangs): 1.0 days')
     })
 
@@ -437,6 +440,124 @@ describe('groqBody', () => {
     expect(body.max_tokens).toBe(1400)
     expect(GROQ_MODEL.startsWith('openai/gpt-oss')).toBe(true)
     expect(body.reasoning_effort).toBe('low')
+  })
+})
+
+describe('the longer view', () => {
+  const T = '2026-12-18'   // a Friday
+  const s = (date, type, extra = {}) => ({ date, type, ...extra })
+  const boulder = (date) => s(date, 'climb', { climbs: [{ grade: 'V3', outcome: 'sent', discipline: 'boulder' }] })
+  const rope    = (date) => s(date, 'climb', { climbs: [{ grade: '6a', outcome: 'sent', discipline: 'toprope' }] })
+
+  it('lists six months oldest first, says empty months out loud and marks this one to date', () => {
+    const out = monthlyLines([boulder('2026-12-11'), s('2026-10-03', 'gym'), s('2026-10-04', 'gym'), s('2026-08-01', 'cardio')], T)
+    expect(out).toEqual([
+      '- 2026-07: nothing logged',
+      '- 2026-08: cardio 1',
+      '- 2026-09: nothing logged',
+      '- 2026-10: gym 2',
+      '- 2026-11: nothing logged',
+      '- 2026-12 (to date): climb 1',
+    ])
+  })
+
+  it('wraps the months across a year end', () => {
+    expect(monthlyLines([], '2027-02-10', 3)[0]).toBe('- 2026-12: nothing logged')
+  })
+
+  it('says when bouldering and rope were last logged, separately', () => {
+    const line = lastLoggedLine([boulder('2026-12-18'), rope('2026-11-10'), s('2026-11-08', 'gym')], T)
+    expect(line).toBe('LAST LOGGED: bouldering 2026-12-18 (today) · rope 2026-11-10 (38 days ago) · gym 2026-11-08 (40 days ago)')
+    expect(lastLoggedLine([], T)).toBeNull()
+  })
+
+  it('finds the longest gap, including one still open', () => {
+    expect(longestGap([boulder('2026-11-11'), boulder('2026-12-11'), boulder('2026-12-18')], T))
+      .toEqual({ days: 30, from: '2026-11-11', to: '2026-12-11' })
+    expect(longestGap([boulder('2026-11-01')], T)).toEqual({ days: 47, from: '2026-11-01', to: null })
+    expect(longestGap([boulder('2026-12-12'), boulder('2026-12-16')], T)).toBeNull()
+  })
+
+  it('reads the weight log a month and three months back', () => {
+    const log = [{ date: '2026-12-12', weight: 70 }, { date: '2026-11-10', weight: 71.2 }, { date: '2026-09-01', weight: 72.5 }]
+    expect(weightTrendLine(log, T)).toBe('WEIGHT LOG: 70 kg on 2026-12-12 · 71.2 kg on 2026-11-10 · 72.5 kg on 2026-09-01')
+    expect(weightTrendLine([{ date: '2026-12-12', weight: 70 }], T)).toContain('(no earlier entry)')
+    expect(weightTrendLine([], T)).toBeNull()
+  })
+
+  it('totals alcohol by Monday-to-Sunday week, this week to date', () => {
+    const drinks = [{ date: '2026-12-14', units: 1.5 }, { date: '2026-12-16', units: 2.5 }, { date: '2026-12-13', units: 2 }, { date: '2026-12-08', units: 1 }]
+    const line = alcoholLine(drinks, T, 1)
+    expect(line).toContain('w/c 2026-12-07 3 · w/c 2026-12-14 (to date) 4')
+    expect(line).toContain('guideline: 14')
+  })
+
+  it('names marked off periods, and says so when there are none', () => {
+    expect(offPeriodLines([], T)[0]).toMatch(/none marked.*do not guess why/)
+    const out = offPeriodLines([
+      { kind: 'ill', start: '2026-10-05', end: '2026-10-20', note: 'a cold' },
+      { kind: 'injured', start: '2026-12-15', end: null, note: null },
+      { kind: 'away', start: '2025-01-01', end: '2025-01-05' },
+    ], T)
+    expect(out).toEqual([
+      'OFF PERIODS (marked by the athlete; they explain gaps and lighter sessions):',
+      '- Injured 2026-12-15 to now, still going',
+      '- Ill 2026-10-05 to 2026-10-20 — "a cold"',
+    ])
+  })
+})
+
+describe('buildContext — the longer view in the context', () => {
+  const T = '2026-12-18'
+  const boulder = (date, notes) => ({ date, type: 'climb', difficulty: 3, notes, climbs: [{ grade: 'V3', outcome: 'sent', discipline: 'boulder' }] })
+  const gymOn = (date) => ({ date, type: 'gym', difficulty: 3, exercises: [] })
+  // A busy October, nothing for a month, back twice — the shape that exposed the 30-day window.
+  const log = [gymOn('2026-10-20'), boulder('2026-10-28'), boulder('2026-11-10'), boulder('2026-12-11', 'Felt rough.'), boulder('2026-12-18')]
+  const opts = { today: T, drinkLog: [{ date: '2026-12-16', units: 2 }], offPeriods: [{ kind: 'ill', start: '2026-11-12', end: '2026-12-10', note: 'a cold' }] }
+
+  it('opens with today and shows the months, the gap and why', () => {
+    const out = buildContext(log, null, [], [{ date: '2026-12-12', weight: 70 }], opts)
+    expect(out.startsWith('TODAY: 2026-12-18')).toBe(true)
+    expect(out).toContain('- 2026-11: climb 1')
+    expect(out).toContain('LONGEST GAP IN THE LAST 90 DAYS: 31 days between sessions, 2026-11-10 to 2026-12-11')
+    expect(out).toContain('- Ill 2026-11-12 to 2026-12-10 — "a cold"')
+    expect(out).toContain('WEIGHT LOG: 70 kg on 2026-12-12')
+    expect(out).toContain('ALCOHOL')
+  })
+
+  it('calls a thin log thin and drops the average rest it cannot support', () => {
+    const out = buildContext(log, null, [], [], opts)
+    expect(out).toContain('THIN LOG: only 2 training sessions in the last 30 days')
+    expect(out).not.toContain('Avg rest')
+    expect(THIN_LOG_SESSIONS).toBe(4)
+  })
+
+  it('still gives the longer view when the last 30 days are empty', () => {
+    const out = buildContext([boulder('2026-10-28')], null, [], [], opts)
+    expect(out).toContain('No sessions in the last 30 days')
+    expect(out).toContain('LAST LOGGED: bouldering 2026-10-28 (51 days ago)')
+    expect(out).toContain('- Ill 2026-11-12')
+  })
+
+  it('gives the tip the short version: no monthly table', () => {
+    const out = buildContext(log, null, [], [], Object.assign({ detail: 'summary' }, opts))
+    expect(out).not.toContain('LONGER VIEW')
+    expect(out).toContain('LAST LOGGED')
+    expect(out).toContain('OFF PERIODS')
+  })
+
+  it('leaves alcohol out when no drink log is passed', () => {
+    expect(buildContext(log, null, [], [], { today: T })).not.toContain('ALCOHOL')
+  })
+})
+
+describe('coachSystemPrompt', () => {
+  it('asks for the voice once, without shouting, and carries the log-reading rules', () => {
+    const p = coachSystemPrompt(getPersona('chad'), 'CTX')
+    expect(p).not.toMatch(/IMPORTANT|MUST|under any circumstances/)
+    expect(p).toContain(READING_THE_LOG)
+    expect(p).toContain('A gap is a gap')
+    expect(p.endsWith('CTX')).toBe(true)
   })
 })
 

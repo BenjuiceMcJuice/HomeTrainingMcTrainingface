@@ -246,3 +246,20 @@ Edit is not required for MVP — delete and re-add.
 - Import/export of drink data
 - Correlating alcohol days with weight changes (interesting future analysis)
 - Notifications or prompts ("you haven't logged today")
+
+---
+
+## Off periods
+
+A third card on Log › Health. The athlete marks a stretch as **Ill**, **Injured**, **Away**
+or **Deload**: a start date, an end date or *Still going on*, and an optional note (80
+characters). An open period shows *End today*; any period can be deleted (tap the bin twice).
+The card lists the last year's periods, newest first.
+
+**Data:** `offPeriods: OffPeriod[]` on the user document, synced like the drink log —
+`{ id, kind, start, end | null, note | null, createdAt }`. Pure helpers in
+`lib/offPeriods.js`, CRUD in `hooks/useOffPeriods.js`.
+
+**What reads it:** the AI coach's context (`lib/coach.js` `offPeriodLines`), periods
+touching the last 180 days. Nothing scores differently because of a period — the
+Shameometer, streaks and the pyramid ignore it. Why: the data-honesty spec §3.6.
