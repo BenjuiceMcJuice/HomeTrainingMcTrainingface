@@ -218,6 +218,7 @@ Rules:
 | `docs/specs/betalog_data_honesty_spec.md` | **CURRENT** | What the app may claim from a log — describes the log, never the climber. A copy/readout standard, sharpest for coach-facing views. No code |
 | `docs/specs/betalog_grade_pyramid_spec.md` | **CURRENT** | Grade pyramid — the model that replaces the single consistent-grade reading. §9a is the build order, §9b the open questions |
 | `docs/specs/betalog_health_log_spec.md` | **CURRENT** | Health log — built, weight + alcohol on Log > Health |
+| `docs/specs/betalog_illness_detail_spec.md` | **CURRENT** | Illness detail on an Ill off period — what it was, how it hit, the note — kept on the device, never in Firestore |
 | `docs/specs/betalog_cardio_spec.md` | **CURRENT** | Cardio sessions — built, Log > Cardio |
 | `docs/specs/betalog-calorie-tracking-spec.md` | **CURRENT** | MET-based cardio calorie estimates — built |
 | `docs/specs/betalog_reminders_spec.md` | **CURRENT** | Schedule reminders — Route B (web push) and how it deploys; Route A (calendar feed) was built, then removed on 2026-10-11 |
