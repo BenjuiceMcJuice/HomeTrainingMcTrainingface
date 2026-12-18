@@ -495,6 +495,7 @@
  * @property {string} claudeModel     Claude model id the coach uses
  * @property {Goal[]} goals
  * @property {DrinkEntry[]} drinkLog
+ * @property {OffPeriod[]} offPeriods   Ill / injured / away / deload stretches the athlete marked
  * @property {CompEntryRef[]} compEntries   Competitions this account has entered or organises
  */
 
@@ -512,4 +513,17 @@
  * @property {number} scoreVersion - which ruleset produced it
  * @property {string} sealedAt     - ISO timestamp
  * @property {boolean} backfilled  - scored after the fact rather than on time
+ */
+
+/**
+ * A stretch the athlete marked as off — the context the log cannot know
+ * (data-honesty spec §3.6). Shown to the coach; nothing scores differently.
+ *
+ * @typedef {Object} OffPeriod
+ * @property {string} id
+ * @property {'ill'|'injured'|'away'|'deload'} kind
+ * @property {string} start          YYYY-MM-DD
+ * @property {string|null} end       YYYY-MM-DD, or null while it is still going on
+ * @property {string|null} note      Free text, e.g. "flu", "right ankle"
+ * @property {string} createdAt      ISO timestamp
  */

@@ -13,6 +13,7 @@
  */
 
 import { getCurrentValueDetail as getGoalCurrentValueDetail, calcGoalProgress } from './goals'
+import { periodsSince, offKindLabel } from './offPeriods'
 
 // ---------------------------------------------------------------------------
 // Personas
@@ -216,6 +217,193 @@ function terminology(recent) {
 
 var TERMINOLOGY = 'TERMINOLOGY: "gym" = strength training (pullups, weights, etc). "climb" = actual climbing. "hangboard" = finger strength protocols. "cardio" = cross-training (swim, run, cycle, etc). Never confuse gym with climbing. GRADES: "base" = the grade the climber owns (8+ sends in the last 180 days); "best" = the hardest single send in that window; a "send" goal is done on one send, an "own" goal when the base reaches the grade. Use these words, not "consistent" or "project", when talking about grades.'
 
+// ---------------------------------------------------------------------------
+// The longer view — what a 30-day window cannot show
+// ---------------------------------------------------------------------------
+//
+// A month off followed by two sessions used to reach the coach as "2 sessions,
+// avg rest 7 days": the busy block before the gap, the gap itself and why it
+// happened were all outside the window (found 2026-12-18). These lines cost a
+// few dozen tokens each and carry exactly that.
+
+function addDays(isoDate, n) {
+  var d = new Date(isoDate + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000)
+}
+
+function ago(isoDate, today) {
+  var n = daysBetween(isoDate, today)
+  return n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'
+}
+
+var TYPE_ORDER = ['climb', 'gym', 'hangboard', 'cardio']
+
+/**
+ * One line per month for the last `months` months, oldest first, with empty
+ * months said out loud — a gap has to be visible to be explained.
+ *
+ * @param {object[]} sessions
+ * @param {string} today  YYYY-MM-DD
+ * @param {number} [months=6]
+ * @returns {string[]}
+ */
+export function monthlyLines(sessions, today, months) {
+  months = months || 6
+  var counts = {}
+  ;(sessions || []).forEach(function (s) {
+    if (!s || !s.date || s.date > today) return
+    var m = s.date.slice(0, 7)
+    var c = counts[m] || (counts[m] = {})
+    c[s.type] = (c[s.type] || 0) + 1
+  })
+  var y = parseInt(today.slice(0, 4), 10), mo = parseInt(today.slice(5, 7), 10)
+  var out = []
+  for (var i = months - 1; i >= 0; i--) {
+    var yy = y, mm = mo - i
+    while (mm < 1) { mm += 12; yy-- }
+    var key = yy + '-' + (mm < 10 ? '0' : '') + mm
+    var c = counts[key] || {}
+    var parts = TYPE_ORDER.filter(function (t) { return c[t] }).map(function (t) { return t + ' ' + c[t] })
+    out.push('- ' + key + (i === 0 ? ' (to date)' : '') + ': ' + (parts.length ? parts.join(', ') : 'nothing logged'))
+  }
+  return out
+}
+
+/**
+ * When each kind of training was last logged. Bouldering and rope are split,
+ * because a rope goal with no rope climbing in six weeks is the finding.
+ *
+ * @param {object[]} sessions
+ * @param {string} today
+ * @returns {string|null}
+ */
+export function lastLoggedLine(sessions, today) {
+  var last = {}
+  function seen(k, d) { if (!last[k] || d > last[k]) last[k] = d }
+  ;(sessions || []).forEach(function (s) {
+    if (!s || !s.date || s.date > today) return
+    if (s.type === 'climb') {
+      ;(s.climbs || []).forEach(function (c) {
+        seen((c.discipline || s.discipline) === 'boulder' ? 'bouldering' : 'rope', s.date)
+      })
+    } else if (s.type === 'hangboard' || s.type === 'gym' || s.type === 'cardio') {
+      seen(s.type, s.date)
+    }
+  })
+  var order = ['bouldering', 'rope', 'gym', 'hangboard', 'cardio']
+  var parts = order.filter(function (k) { return last[k] }).map(function (k) {
+    return k + ' ' + last[k] + ' (' + ago(last[k], today) + ')'
+  })
+  return parts.length ? 'LAST LOGGED: ' + parts.join(' · ') : null
+}
+
+/**
+ * The longest run of days with nothing logged in the last `windowDays`,
+ * counting a gap still open today. Null under a week.
+ *
+ * @param {object[]} sessions
+ * @param {string} today
+ * @param {number} [windowDays=90]
+ * @returns {{days: number, from: string, to: string|null}|null}
+ *   from = last session before the gap; to = first after it, null if still open
+ */
+export function longestGap(sessions, today, windowDays) {
+  windowDays = windowDays || 90
+  var start = addDays(today, -windowDays)
+  var dates = []
+  ;(sessions || []).forEach(function (s) {
+    if (s && s.date && s.date <= today && dates.indexOf(s.date) === -1) dates.push(s.date)
+  })
+  dates.sort()
+  var before = dates.filter(function (d) { return d < start }).pop()
+  var seq = (before ? [before] : []).concat(dates.filter(function (d) { return d >= start }))
+  var best = null
+  for (var i = 1; i < seq.length; i++) {
+    var gap = daysBetween(seq[i - 1], seq[i])
+    if (!best || gap > best.days) best = { days: gap, from: seq[i - 1], to: seq[i] }
+  }
+  if (seq.length) {
+    var open = daysBetween(seq[seq.length - 1], today)
+    if (!best || open > best.days) best = { days: open, from: seq[seq.length - 1], to: null }
+  }
+  return best && best.days >= 7 ? best : null
+}
+
+/**
+ * Weight now and a month and three months before, from the weight log.
+ *
+ * @param {{date: string, weight: number}[]} weightLog
+ * @param {string} today
+ * @returns {string|null}
+ */
+export function weightTrendLine(weightLog, today) {
+  var entries = (weightLog || [])
+    .filter(function (w) { return w && w.date && w.date <= today && Number(w.weight) > 0 })
+    .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0 })
+  if (entries.length === 0) return null
+  var latest = entries[entries.length - 1]
+  function atOrBefore(d) { return entries.filter(function (w) { return w.date <= d }).pop() }
+  var parts = [latest.weight + ' kg on ' + latest.date]
+  var m1 = atOrBefore(addDays(latest.date, -30))
+  var m3 = atOrBefore(addDays(latest.date, -90))
+  if (m1) parts.push(m1.weight + ' kg on ' + m1.date)
+  if (m3 && (!m1 || m3.date !== m1.date)) parts.push(m3.weight + ' kg on ' + m3.date)
+  return 'WEIGHT LOG: ' + parts.join(' · ') + (parts.length === 1 ? ' (no earlier entry)' : '')
+}
+
+/**
+ * Units logged per week, Monday to Sunday — the same weeks the Shameometer
+ * seals. The current week is marked "to date".
+ *
+ * @param {{date: string, units: number}[]} drinkLog
+ * @param {string} today
+ * @param {number} [weeks=4]  full weeks before this one
+ * @returns {string}
+ */
+export function alcoholLine(drinkLog, today, weeks) {
+  weeks = weeks === undefined ? 4 : weeks
+  var dow = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7   // 0 = Monday
+  var thisMonday = addDays(today, -dow)
+  var out = []
+  for (var i = weeks; i >= 0; i--) {
+    var from = addDays(thisMonday, -7 * i)
+    var to   = addDays(from, 6)
+    var units = (drinkLog || []).reduce(function (sum, e) {
+      return e && e.date >= from && e.date <= to && e.date <= today ? sum + (Number(e.units) || 0) : sum
+    }, 0)
+    out.push('w/c ' + from + (i === 0 ? ' (to date)' : '') + ' ' + (Math.round(units * 10) / 10))
+  }
+  return 'ALCOHOL — UK units logged per week, Mon–Sun (UK low-risk guideline: 14 a week): ' + out.join(' · ')
+}
+
+/**
+ * The periods the athlete marked, or a line saying there are none — so a gap
+ * with no marker is named as unexplained, not guessed at.
+ *
+ * @param {object[]} periods
+ * @param {string} today
+ * @returns {string[]}
+ */
+export function offPeriodLines(periods, today) {
+  var shown = periodsSince(periods, addDays(today, -180))
+  if (shown.length === 0) {
+    return ['OFF PERIODS: none marked. A gap in the log has no known reason: call it a gap, do not guess why.']
+  }
+  return ['OFF PERIODS (marked by the athlete; they explain gaps and lighter sessions):']
+    .concat(shown.map(function (p) {
+      return '- ' + offKindLabel(p.kind) + ' ' + p.start + (p.end ? ' to ' + p.end : ' to now, still going') +
+        (p.note ? ' — "' + capNote(p.note) + '"' : '')
+    }))
+}
+
+/** Fewer training sessions than this in 30 days and the log is called thin. */
+export var THIN_LOG_SESSIONS = 4
+
 /**
  * Build the training context sent to the model.
  *
@@ -223,16 +411,40 @@ var TERMINOLOGY = 'TERMINOLOGY: "gym" = strength training (pullups, weights, etc
  * @param {object}   profile
  * @param {object[]} goals
  * @param {object[]} weightLog
- * @param {{detail?: 'full'|'summary', routines?: object[]}} [opts] - 'summary'
- *   drops the per-session detail and returns the aggregate picture only.
- *   Roughly a quarter of the tokens, and all a one-line tip needs. `routines`
- *   lets the full context say what each hang routine used is for.
+ * @param {{detail?: 'full'|'summary', routines?: object[], drinkLog?: object[], offPeriods?: object[], today?: string}} [opts]
+ *   'summary' drops the per-session detail and the six-month view and returns
+ *   the aggregate picture only — all a one-line tip needs. `routines` lets the
+ *   full context say what each hang routine used is for. `drinkLog` and
+ *   `offPeriods` add alcohol per week and the athlete's marked breaks.
+ *   `today` (YYYY-MM-DD) is for tests.
  * @returns {string}
  */
 export function buildContext(sessions, profile, goals, weightLog, opts) {
-  var summaryOnly = !!(opts && opts.detail === 'summary')
-  var lines = []
-  sessions = sessions || []
+  opts = opts || {}
+  var summaryOnly = opts.detail === 'summary'
+  var today = opts.today || iso(0)
+  var lines = ['TODAY: ' + today]
+  sessions = (sessions || []).filter(function (s) { return s && s.date && s.date <= today })
+
+  // The picture beyond the 30-day window: when each kind of training last
+  // happened, the longest gap, the athlete's own explanation for it, weight
+  // and alcohol. The tip gets the short version.
+  var background = ['']
+  if (!summaryOnly) {
+    background.push('LONGER VIEW — sessions per month (use it to read the last 30 days: a return after a gap, a change of focus):')
+    background = background.concat(monthlyLines(sessions, today, 6))
+  }
+  var lastLine = lastLoggedLine(sessions, today)
+  if (lastLine) background.push(lastLine)
+  var gap = longestGap(sessions, today, 90)
+  if (gap) {
+    background.push('LONGEST GAP IN THE LAST 90 DAYS: ' + gap.days + ' days between sessions, ' + gap.from + ' to ' +
+      (gap.to || 'today — still going'))
+  }
+  background = background.concat(offPeriodLines(opts.offPeriods, today))
+  var weightLine = weightTrendLine(weightLog, today)
+  if (weightLine) background.push(weightLine)
+  if (opts.drinkLog) background.push(alcoholLine(opts.drinkLog, today, summaryOnly ? 1 : 4))
 
   if (profile) {
     var parts = []
@@ -246,15 +458,15 @@ export function buildContext(sessions, profile, goals, weightLog, opts) {
     if (parts.length) lines.push('ATHLETE: ' + parts.join(', '))
   }
 
-  var cutoffStr = iso(30)
+  var cutoffStr = addDays(today, -30)
   var recent = sessions.filter(function (s) { return s.date >= cutoffStr })
 
   if (recent.length === 0) {
     lines.push('RECENT ACTIVITY: No sessions in the last 30 days.')
-    return lines.join('\n')
+    return lines.concat(background).concat(goalLines(sessions, goals, weightLog)).concat(terminology(recent)).join('\n')
   }
 
-  var cutoff14Str = iso(14)
+  var cutoff14Str = addDays(today, -14)
   var primary = recent.filter(function (s) { return s.date >= cutoff14Str })
   var older   = recent.filter(function (s) { return s.date <  cutoff14Str })
 
@@ -289,7 +501,14 @@ export function buildContext(sessions, profile, goals, weightLog, opts) {
     if (trainingDates.indexOf(s.date) === -1) trainingDates.push(s.date)
   })
   trainingDates.sort()
-  if (trainingDates.length >= 2) {
+  // Thin data must read as thin (data-honesty spec §3.5). An average rest
+  // worked out from two sessions also hid the month before them.
+  var trainingCount = recent.filter(function (s) { return s.type !== 'cardio' && !isBackgroundHang(s) }).length
+  if (trainingCount < THIN_LOG_SESSIONS) {
+    lines.push('THIN LOG: only ' + trainingCount + ' training session' + (trainingCount === 1 ? '' : 's') +
+      ' in the last 30 days. Say so plainly, and do not read patterns, trends or rest habits into so few sessions.')
+  }
+  if (trainingDates.length >= THIN_LOG_SESSIONS) {
     var gaps = []
     for (var i = 1; i < trainingDates.length; i++) {
       gaps.push(Math.round((new Date(trainingDates[i]) - new Date(trainingDates[i - 1])) / 86400000))
@@ -312,11 +531,12 @@ export function buildContext(sessions, profile, goals, weightLog, opts) {
         lines.push('- ' + p.join(' | '))
       })
     }
-    return lines.concat(goalLines(sessions, goals, weightLog)).concat(terminology(recent)).join('\n')
+    return lines.concat(background).concat(goalLines(sessions, goals, weightLog)).concat(terminology(recent)).join('\n')
   }
 
+  lines = lines.concat(background)
   lines.push('')
-  lines.push('NOTE: Base your analysis primarily on the last 14 days. Prior history (15-30 days ago) is for trend context only — do not flag old behaviour as a current issue.')
+  lines.push('NOTE: Base your analysis primarily on the last 14 days. Prior history (15-30 days ago) and the longer view are context — do not flag old behaviour as a current issue.')
   lines.push('')
   lines.push('LAST 14 DAYS — PRIMARY FOCUS:')
   if (primary.length === 0) lines.push('(no sessions)')
@@ -562,9 +782,24 @@ export function groqBody(apiMessages, maxTokens) {
  */
 export function coachSystemPrompt(persona, context) {
   return persona.system +
-    '\n\nIMPORTANT: You are ' + persona.name + '. Every single text field in your response MUST be written in your distinct voice and personality. Do not lapse into neutral assistant language under any circumstances.' +
-    '\n\nHere is the athlete\'s recent training data:\n\n' + context
+    '\n\nWrite everything in ' + persona.name + '\'s voice — the personality is the point, so keep it throughout rather than sliding into neutral assistant language.' +
+    '\n\n' + READING_THE_LOG +
+    '\n\nHere is the athlete\'s training log:\n\n' + context
 }
+
+/**
+ * How to read a log — the data-honesty spec, in the coach's own instructions.
+ * Shared by both providers. It used to be three capitalised voice commands and
+ * nothing at all about what the data can and cannot support.
+ */
+export var READING_THE_LOG = [
+  'How to read the log: it is a record of what was logged, not the whole of the athlete\'s life.',
+  '- Describe what the log shows. Do not make claims about the person that the log cannot support ("you\'re not training hard enough", "you lack motivation").',
+  '- A gap is a gap. If an off period or a note explains it, use that; if nothing does, name the gap without guessing why.',
+  '- Ill, injured or away: the advice is about coming back well, not about what was missed.',
+  '- If the log is thin, say so and keep conclusions small. Two sessions are not a pattern.',
+  '- Use numbers from the log when they make a point; do not invent any.',
+].join('\n')
 
 /**
  * @param {string} key

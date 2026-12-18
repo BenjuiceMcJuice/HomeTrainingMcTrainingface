@@ -103,11 +103,14 @@ the single consistent grade.
 The honest fix for "deliberately limiting myself" is not to infer it — it is to let the
 athlete say it, and to carry what they said alongside the numbers.
 
-**Sketch, not yet specced as a feature:** a period marker the athlete sets — *returning
-from injury*, *deloading*, *not logging warm-ups* — that travels with the data and
-appears on any readout a coach sees. It needs no modelling at all: nothing has to score
+**The period marker** — *Log › Health › Off periods* (`lib/offPeriods.js`): the athlete
+marks a stretch as **ill**, **injured**, **away** or **deload**, with dates (an open end
+while it is still going on) and a note. It travels with the data and appears on any readout
+a coach sees — today, the AI coach's context, where a gap with no marker is named as
+unexplained rather than guessed at. It needs no modelling at all: nothing scores
 differently, the note simply has to be *visible* next to the figure it explains. That is
-the cheap 90% of the problem.
+the cheap 90% of the problem. *Not logging warm-ups* and other habits of logging, as
+opposed to stretches of time, are not covered by it.
 
 ---
 
@@ -144,7 +147,7 @@ is deliberately left as a sketch until a coach-facing view actually exists.
 | Surface | State |
 |---|---|
 | Grade pyramid | §5 of its spec states the rule; wording follows it |
-| AI coach context | Already labels an all-time grade as stale (`lib/coach.js`) |
+| AI coach context | Labels an all-time grade as stale; calls a thin log thin (§3.5); shows the off periods, and says when there are none (§3.3, §3.6); its instructions carry these rules (`READING_THE_LOG`, `lib/coach.js`) |
 | Shameometer | Already avoids scoring the unscoreable — today, and pre-`remindFrom` weeks |
 | Plan › Goals | Labels `(all time)` when the 90-day window could not be read |
 | Friends / public profile | Publishes the window's readings with their basis (session count, window) and the pyramid behind them; the all-time best is labelled as such (2026-09-18). Was a bare grade with no basis until then |

@@ -23,6 +23,7 @@ Last updated: 2026-05-27
 | `il_claude_key` | string | User-supplied Anthropic (Claude) API key (raw string, device-local) |
 | `il_coach_provider` | string | `groq` or `claude` — which AI answers the coach (device-local) |
 | `il_claude_model` | string | Claude model id the coach uses (device-local) |
+| `il_offPeriods` | OffPeriod[] | Ill / injured / away / deload stretches the athlete marked — `{id, kind, start, end \| null, note \| null, createdAt}`; synced with the log |
 
 In Firestore (Phase 2), all collections live under `users/{userId}/` except gym/route
 data which is shared under `gyms/{gymId}/`.

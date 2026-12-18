@@ -16,6 +16,7 @@
  *   il_claude_key     string           (raw; device-local like the Groq key)
  *   il_coach_provider 'groq' | 'claude' (raw; which AI answers the coach)
  *   il_claude_model   string           (raw; Claude model id for the coach)
+ *   il_offPeriods     OffPeriod[]      (ill / injured / away / deload, athlete-marked)
  *   il_pushSub        PushSub | null   (device-local, deliberately NOT synced)
  *   il_locationOn     "1" once a position fix has succeeded on this device (device-local)
  *   il_compEntries    CompEntryRef[]   (competitions entered or organised)
@@ -354,6 +355,7 @@ var Storage = {
     var coachAI      = Storage.loadCoachAI()
     var goals        = readJson('il_goals', [])
     var drinkLog     = readJson('il_drinkLog', [])
+    var offPeriods   = readJson('il_offPeriods', [])
     var pushSub      = readJson('il_pushSub', null)
 
     // The calendar feed route is gone (2026-10-11). A feed this device had
@@ -394,6 +396,7 @@ var Storage = {
       claudeModel:    coachAI.claudeModel,
       goals:          goals,
       drinkLog:       drinkLog,
+      offPeriods:     offPeriods,
       pushSub:        pushSub,
       weekScores:     weekScores,
       compEntries:    compEntries,
@@ -474,6 +477,11 @@ var Storage = {
     writeJson('il_drinkLog', entries)
   },
 
+  /** @param {import('./types').OffPeriod[]} periods */
+  saveOffPeriods: function (periods) {
+    writeJson('il_offPeriods', periods)
+  },
+
   /** @param {import('./types').WeekScore[]} records */
   saveWeekScores: function (records) {
     writeJson('il_weekScores', records)
@@ -516,7 +524,7 @@ var Storage = {
 // Firestore sync — write to cloud alongside localStorage
 // ---------------------------------------------------------------------------
 
-var SYNC_KEYS = ['sessions', 'exercises', 'routines', 'schedule', 'weightLog', 'athleteProfile', 'goals', 'drinkLog', 'weekScores', 'compEntries']
+var SYNC_KEYS = ['sessions', 'exercises', 'routines', 'schedule', 'weightLog', 'athleteProfile', 'goals', 'drinkLog', 'offPeriods', 'weekScores', 'compEntries']
 
 /**
  * Write all syncable data to Firestore for the given user.
@@ -633,6 +641,7 @@ Storage.mergeFromCloud = function (cloudData) {
   if (cloudData.athleteProfile) Storage.saveAthleteProfile(migrateProfile(cloudData.athleteProfile))
   if (cloudData.goals)          Storage.saveGoals(cloudData.goals)
   if (cloudData.drinkLog)       Storage.saveDrinkLog(cloudData.drinkLog)
+  if (cloudData.offPeriods)     Storage.saveOffPeriods(cloudData.offPeriods)
   if (cloudData.compEntries)    Storage.saveCompEntries(cloudData.compEntries)
 
   // Week scores are unioned by week, not replaced. A sealed week is a record of

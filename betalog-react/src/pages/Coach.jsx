@@ -16,23 +16,27 @@ var labelCls = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-wide'
 // Analysis prompt
 // ---------------------------------------------------------------------------
 
-function buildAnalysisPrompt(personaName) {
-  return [
-    'VOICE: You are ' + personaName + '. Every text field in the JSON below must be written in your distinct voice and personality. Do not write in neutral assistant language under any circumstances.',
+function buildAnalysisPrompt(personaName, provider) {
+  var lines = [
+    'Analyse my training log and fill in the analysis below, every text field in ' + personaName + '\'s voice.',
     '',
-    'Analyse my recent training data and respond with ONLY valid JSON (no markdown, no text before/after):',
     '{',
-    '  "summary": "3-4 sentences in your voice. Overall trajectory, the single most important finding, and one specific observation.",',
-    '  "recovery": "1 sentence in your voice on rest patterns or effort trend. null if no issue.",',
-    '  "pyramid": "1 sentence in your voice on climbing send rate distribution and projecting level. null if no climbing data.",',
-    '  "plateau": "1 sentence in your voice if genuinely plateaued. null if progressing or insufficient data.",',
+    '  "summary": "3-4 sentences. Where I am now and how I got here (use the longer view), the single most important finding, and one specific observation.",',
+    '  "recovery": "1 sentence on rest, effort, illness or injury, or alcohol where it bears on recovery. null if there is nothing worth saying.",',
+    '  "pyramid": "1 sentence on the grades I am sending and where the next grade is. null if no climbing data.",',
+    '  "plateau": "1 sentence only if grades have genuinely stalled while training continued. A break (illness, injury, time away) is not a plateau. null otherwise.",',
     '  "actions": [',
-    '    {"what": "action title max 7 words", "why": "2 sentences in your voice — specific prescription based on the data", "type": "performance|recovery|hangboard|structure|health"}',
+    '    {"what": "action title, max 7 words", "why": "2 sentences — a specific prescription that follows from the log", "type": "performance|recovery|hangboard|structure|health"}',
     '  ]',
     '}',
-    'Include 2-4 actions. Each must be distinct and specific to the data. No generic advice.',
-    'CRITICAL: Valid JSON only. No trailing commas. Escape quotes inside strings.',
-  ].join('\n')
+    'Include 2-4 actions, each distinct and specific to this log. No generic advice.',
+  ]
+  // Claude's answer is held to a schema (lib/coach.js ANALYSIS_SCHEMA); Groq's
+  // is not, so it still needs telling.
+  if (provider !== 'claude') {
+    lines.push('Respond with ONLY valid JSON in that shape — no markdown, no text before or after, no trailing commas, quotes inside strings escaped.')
+  }
+  return lines.join('\n')
 }
 
 // ---------------------------------------------------------------------------
@@ -177,8 +181,10 @@ export default function Coach() {
     // Re-read the coach settings fresh in case the data context is stale
     var fresh = coachConfig(Storage.loadCoachAI())
     if (!fresh.key) fresh = config
-    var context = buildContext(sessions, profile, data.goals, data.weightLog, { routines: data.routines })
-    var prompt  = buildAnalysisPrompt(persona.name)
+    var context = buildContext(sessions, profile, data.goals, data.weightLog, {
+      routines: data.routines, drinkLog: data.drinkLog, offPeriods: data.offPeriods,
+    })
+    var prompt  = buildAnalysisPrompt(persona.name, fresh.provider)
     var key     = personaKey
 
     askCoach(fresh, persona, [{ role: 'user', content: prompt }], context, {
