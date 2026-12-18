@@ -94,13 +94,13 @@
   <div class="hero">
     <div class="eyebrow">Privacy &amp; your data</div>
     <h1>Your data, plainly explained</h1>
-    <span class="reviewed">Last reviewed 29 September 2026</span>
+    <span class="reviewed">Last reviewed 18 December 2026</span>
     <p class="lede">BetaLog is a training app. Here is exactly what it does and doesn't do with your data. The plain-English part comes first; the full policy is underneath.</p>
     <div class="toc">
       <a href="#stores"><b>What is stored</b><small>And who can read it</small></a>
       <a href="#friends"><b>Friends</b><small>What they see</small></a>
       <a href="#location"><b>Your location</b><small>The venue pin</small></a>
-      <a href="#coach"><b>The AI coach</b><small>What goes to Groq</small></a>
+      <a href="#coach"><b>The AI coach</b><small>What goes to Groq or Anthropic</small></a>
       <a href="#reminders"><b>Reminders</b><small>Notifications</small></a>
       <a href="#feedback"><b>Feedback &amp; counting</b><small>The two small extras</small></a>
       <a href="#rights"><b>Your rights</b><small>Export and delete</small></a>
@@ -155,16 +155,16 @@
   <!-- ================================================================ -->
   <section id="coach">
     <div class="eyebrow">4</div>
-    <h2>The AI coach and Groq <a class="to-top" href="#top">↑ top</a></h2>
-    <p>The AI coach is powered by Groq, a third-party AI service. To use it, you supply your own Groq API key, which is stored on your device only. It is never sent to Firebase or anywhere we can see it.</p>
-    <p>When you ask the coach for an analysis, or the daily tip refreshes, BetaLog sends Groq:</p>
+    <h2>The AI coach, Groq and Anthropic <a class="to-top" href="#top">↑ top</a></h2>
+    <p>The AI coach is powered by a third-party AI service of your choosing: Groq, or Anthropic (Claude). To use it, you supply your own API key for that service, which is stored on your device only. It is never sent to Firebase or anywhere we can see it.</p>
+    <p>When you ask the coach for an analysis, or the daily tip refreshes, BetaLog sends the service you chose:</p>
     <ul>
       <li>A summary of your training sessions: dates, types, grades, exercises, and your session notes</li>
       <li>Your profile: name, height and weight if you have entered them</li>
       <li>Your goals and how far along them you are</li>
       <li>Your question</li>
     </ul>
-    <p>Your email address and account ID are never sent. <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">Groq's own privacy policy</a> governs what it does with the request. If you do not want any training data sent to Groq, do not add a key; the coach is entirely optional.</p>
+    <p>Your email address and account ID are never sent. <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">Groq's own privacy policy</a> or <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic's</a> governs what it does with the request. If you do not want any training data sent to either, do not add a key; the coach is entirely optional.</p>
   </section>
 
   <!-- ================================================================ -->
@@ -188,7 +188,7 @@
     <ul>
       <li>We do not sell your data</li>
       <li>We do not show you ads</li>
-      <li>We do not share your data with third parties except as described on this page (Firebase for storage and sign-in, Groq for the AI coach if you use it, Cloudflare for reminders and page counts, Resend for feedback emails)</li>
+      <li>We do not share your data with third parties except as described on this page (Firebase for storage and sign-in, Groq or Anthropic for the AI coach if you use it, Cloudflare for reminders and page counts, Resend for feedback emails)</li>
       <li>We do not use your training data to train AI models</li>
       <li>We do not track your behaviour across other websites</li>
     </ul>
@@ -213,7 +213,7 @@
     <h2>Privacy policy <a class="to-top" href="#top">↑ top</a></h2>
     <div class="kv" style="margin-bottom:14px">
       <b>Effective</b><span>26 September 2026</span>
-      <b>Last reviewed</b><span>29 September 2026</span>
+      <b>Last reviewed</b><span>18 December 2026</span>
       <b>Controller</b><span>Ben Phipps, operating as BetaLog at betalog.co.uk</span>
       <b>Contact</b><span><a href="mailto:benjuice.apps@gmail.com">benjuice.apps@gmail.com</a></span>
     </div>
@@ -247,8 +247,8 @@
     <p class="basis"><b>Legal basis:</b> contract performance (friends are a feature you choose to use by exchanging a code).</p>
 
     <h4>2.4 AI coaching data</h4>
-    <p>When you use the AI coach, the following is sent to Groq (a third-party AI provider), from your browser, using your own API key: a structured summary of your training sessions including session notes; your athlete profile fields (name, height, weight if entered); your goals and progress towards them; and your coaching query. Your email address and user ID are never sent to Groq. Your Groq API key is stored in your browser's localStorage only and is never transmitted to Firebase or to us.</p>
-    <p>Groq processes this data under its own terms, available at <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">groq.com/privacy-policy</a>. We recommend reviewing them if you intend to use the AI coach feature.</p>
+    <p>When you use the AI coach, the following is sent to Groq or Anthropic (third-party AI providers; whichever you chose), from your browser, using your own API key: a structured summary of your training sessions including session notes; your athlete profile fields (name, height, weight if entered); your goals and progress towards them; and your coaching query. Your email address and user ID are never sent to either. Your API key is stored in your browser's localStorage only and is never transmitted to Firebase or to us.</p>
+    <p>Each provider processes this data under its own terms, available at <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">groq.com/privacy-policy</a> and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">anthropic.com/legal/privacy</a>. We recommend reviewing them if you intend to use the AI coach feature.</p>
     <p class="basis"><b>Legal basis:</b> consent (the AI coach is an optional feature requiring you to supply your own API key).</p>
 
     <h4>2.5 Reminder data</h4>
@@ -269,6 +269,7 @@
       <tr><th>Service</th><th>Purpose</th><th>Data sent</th><th>Privacy policy</th></tr>
       <tr><td>Firebase (Google)</td><td>Sign-in and data storage</td><td>Account data, training data, friend profile</td><td><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">firebase.google.com/support/privacy</a></td></tr>
       <tr><td>Groq</td><td>AI coaching responses (only with your own key)</td><td>Training summary, athlete profile, goals, coaching query</td><td><a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">groq.com/privacy-policy</a></td></tr>
+      <tr><td>Anthropic</td><td>AI coaching responses with Claude (only with your own key)</td><td>Training summary, athlete profile, goals, coaching query</td><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">anthropic.com/legal/privacy</a></td></tr>
       <tr><td>Cloudflare Workers</td><td>Push reminders, feedback form</td><td>Routine names and times, push endpoint, feedback submission</td><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">cloudflare.com/privacypolicy</a></td></tr>
       <tr><td>Cloudflare Web Analytics</td><td>Aggregate page-view statistics</td><td>Page URL, referrer, browser and country; no cookies, no identifiers</td><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">cloudflare.com/privacypolicy</a></td></tr>
       <tr><td>Resend</td><td>Feedback emails</td><td>Your name and email address, only when you give them in feedback</td><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">resend.com/legal/privacy-policy</a></td></tr>
@@ -294,7 +295,7 @@
 
     <h3>6. Data security</h3>
     <p>Training data in Firebase is protected by Firebase security rules restricting access to the authenticated user's own data, with two exceptions: friends can read the friend-visible profile (§2.3), and the developer's admin account can read account documents (§2.2). Google encrypts the data at rest and in transit, and all transmission is over HTTPS.</p>
-    <p>Push tokens are 128-bit random values. Your Groq API key is stored in your browser's localStorage only; do not share it with others or enter it on untrusted devices.</p>
+    <p>Push tokens are 128-bit random values. Your Groq or Claude API key is stored in your browser's localStorage only; do not share it with others or enter it on untrusted devices.</p>
 
     <h3>7. Children</h3>
     <p>BetaLog is not directed at children under 13. We do not knowingly collect data from children under 13. If you believe a child has provided us with personal data, contact us and we will delete it.</p>

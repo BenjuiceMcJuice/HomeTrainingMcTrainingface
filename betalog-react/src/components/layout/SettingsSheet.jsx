@@ -13,7 +13,7 @@ import { DEFAULT_ROUTINES } from '../../lib/defaultRoutines'
 import { barlow } from '../../lib/utils'
 import { buildLines, runningCacheName } from '../../lib/buildInfo'
 import { climbsToCsv, csvFilename } from '../../lib/climbCsv'
-import { GROQ_MODEL, GROQ_ENDPOINT } from '../../lib/coach'
+import { GROQ_MODEL, GROQ_ENDPOINT, CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, CLAUDE_KEY_PREFIX, testClaudeKey, isClaudeModel } from '../../lib/coach'
 import Layer from '../ui/Layer'
 
 const labelCls = 'text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-1'
@@ -104,6 +104,101 @@ function GroqKeyInput({ apiKey, setApiKey }) {
   )
 }
 
+// The paid option: the reader's own Anthropic key, billed to their account.
+function ClaudeKeyInput({ apiKey, setApiKey, model, setModel }) {
+  const [testing,    setTesting]    = useState(false)
+  const [testResult, setTestResult] = useState(null) // 'ok' | error text | null
+
+  const testKey = () => {
+    if (!apiKey || testing) return
+    setTesting(true)
+    setTestResult(null)
+    // Reads the chosen model's record: proves the key and the model without
+    // spending anything.
+    testClaudeKey(apiKey, model)
+      .then(() => setTestResult('ok'))
+      .catch(e => setTestResult(e.message || 'Failed'))
+      .finally(() => setTesting(false))
+  }
+
+  const goodPrefix = apiKey.indexOf(CLAUDE_KEY_PREFIX) === 0
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div>
+        <p className={labelCls} style={barlow}>Claude model</p>
+        <div className="flex gap-1.5">
+          {CLAUDE_MODELS.map(m => {
+            const on = model === m.id
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => { setModel(m.id); setTestResult(null) }}
+                className="flex-1 px-2 py-1.5 rounded-lg border text-left transition-colors"
+                style={on ? { borderColor: '#c0622a', background: '#c0622a10' } : { borderColor: '#e5e7ef', background: '#fff' }}
+              >
+                <span className="block text-[12px] font-bold text-[#1a1d2e]" style={barlow}>{m.label}</span>
+                <span className="block text-[10px] text-[#6b7189] leading-tight">{m.desc}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div>
+        <p className={labelCls} style={barlow}>Claude API Key</p>
+        <div className="flex gap-1.5">
+          <input
+            className={inputCls + ' flex-1 text-xs'}
+            type="password"
+            value={apiKey}
+            onChange={e => { setApiKey(e.target.value.trim()); setTestResult(null) }}
+            placeholder="sk-ant-..."
+          />
+          {apiKey && (
+            <button
+              onClick={testKey}
+              disabled={testing}
+              className="px-2 py-1 rounded-lg text-[12px] font-bold border transition-colors shrink-0"
+              style={
+                testResult === 'ok' ? { background: '#edfaf2', borderColor: '#2a9d5c', color: '#2a9d5c', ...barlow }
+                : testResult ? { background: '#fef2f2', borderColor: '#ef4444', color: '#ef4444', ...barlow }
+                : { background: '#fff', borderColor: '#e5e7ef', color: '#6b7189', ...barlow }
+              }
+            >
+              {testing ? '...' : testResult === 'ok' ? 'Valid' : testResult ? 'Error' : 'Test'}
+            </button>
+          )}
+          {apiKey && (
+            <button
+              onClick={() => { setApiKey(''); setTestResult(null) }}
+              className="px-2 py-1 rounded-lg text-[12px] font-bold text-[#ef4444] border border-[#fee2e2] hover:bg-[#fff5f5] transition-colors shrink-0"
+              style={barlow}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        {!apiKey && (
+          <p className="text-[11px] text-[#7a8299] mt-1 leading-relaxed">
+            Paid, billed to your own Anthropic account. Create a key at{' '}
+            <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer" className="underline text-[#4f7ef8]">platform.claude.com</a>
+          </p>
+        )}
+        {apiKey && !goodPrefix && (
+          <p className="text-[11px] text-[#ef4444] mt-0.5" style={barlow}>Key should start with {CLAUDE_KEY_PREFIX}</p>
+        )}
+        {apiKey && goodPrefix && !testResult && (
+          <p className="text-[11px] text-[#6b7189] mt-0.5" style={barlow}>Hit Test to verify your key works</p>
+        )}
+        {testResult && testResult !== 'ok' && (
+          <p className="text-[11px] text-[#ef4444] mt-0.5 leading-relaxed">{testResult}</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function SettingsSheet({ open, onClose, data, setData, user, onSignOut, isAdmin }) {
   // Which build is this? Read from the running service worker, not from source
   // -- a device serving a stale bundle has the stale worker too (BTL-B14).
@@ -117,8 +212,11 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
   const [heightCm,  setHeightCm]  = useState(170)
   const [aiEnabled, setAiEnabled] = useState(false)
   const [apiKey,    setApiKey]    = useState('')
+  const [provider,  setProvider]  = useState('groq')
+  const [claudeKey, setClaudeKey] = useState('')
+  const [claudeModel, setClaudeModel] = useState(CLAUDE_DEFAULT_MODEL)
   const [saved,     setSaved]     = useState(false)
-  const [orig,      setOrig]      = useState({ name: '', heightCm: 170, aiEnabled: false, apiKey: '' })
+  const [orig,      setOrig]      = useState({ name: '', heightCm: 170, aiEnabled: false, apiKey: '', provider: 'groq', claudeKey: '', claudeModel: CLAUDE_DEFAULT_MODEL })
 
   const [nameError,   setNameError]   = useState(false)
   const [confirmEx,   setConfirmEx]   = useState(false)
@@ -133,27 +231,35 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
     const n  = p.name || ''
     const h  = p.heightCm != null ? p.heightCm : 170
     const k  = data.groqKey || ''
-    const ai = !!k
+    const ck = data.claudeKey || ''
+    const pv = data.coachProvider === 'claude' ? 'claude' : 'groq'
+    const cm = isClaudeModel(data.claudeModel) ? data.claudeModel : CLAUDE_DEFAULT_MODEL
+    const ai = !!(k || ck)
     setName(n); setHeightCm(h); setAiEnabled(ai); setApiKey(k) // eslint-disable-line react-hooks/set-state-in-effect -- syncing form fields from props when sheet opens
-    setOrig({ name: n, heightCm: h, aiEnabled: ai, apiKey: k })
+    setProvider(pv); setClaudeKey(ck); setClaudeModel(cm)
+    setOrig({ name: n, heightCm: h, aiEnabled: ai, apiKey: k, provider: pv, claudeKey: ck, claudeModel: cm })
     setSaved(false); setNameError(false); setConfirmEx(false); setConfirmHang(false)
   }, [open, data])
 
   const hasChanges = name !== orig.name || heightCm !== orig.heightCm ||
-    aiEnabled !== orig.aiEnabled || apiKey !== orig.apiKey
+    aiEnabled !== orig.aiEnabled || apiKey !== orig.apiKey ||
+    provider !== orig.provider || claudeKey !== orig.claudeKey || claudeModel !== orig.claudeModel
 
   const handleSave = () => {
     if (!name.trim()) { setNameError(true); return }
     setNameError(false)
     const effectiveKey = aiEnabled && apiKey && apiKey.indexOf('gsk_') === 0 ? apiKey : ''
+    const effectiveClaude = aiEnabled && claudeKey && claudeKey.indexOf(CLAUDE_KEY_PREFIX) === 0 ? claudeKey : ''
+    const ai = { groqKey: effectiveKey, claudeKey: effectiveClaude, coachProvider: provider, claudeModel: claudeModel }
     const profile = Object.assign({}, data.athleteProfile || {}, {
       name, heightCm: heightCm || null, updatedAt: new Date().toISOString(),
     })
     Storage.saveAthleteProfile(profile)
-    Storage.saveGroqKey(effectiveKey)
-    setData(prev => Object.assign({}, prev, { athleteProfile: profile, groqKey: effectiveKey }))
+    Storage.saveCoachAI(ai)
+    setData(prev => Object.assign({}, prev, { athleteProfile: profile }, ai))
     setApiKey(effectiveKey)
-    setOrig({ name, heightCm, aiEnabled, apiKey: effectiveKey })
+    setClaudeKey(effectiveClaude)
+    setOrig({ name, heightCm, aiEnabled, apiKey: effectiveKey, provider, claudeKey: effectiveClaude, claudeModel })
     setSaved(true)
     setTimeout(() => { setSaved(false); onClose() }, 800)
   }
@@ -205,10 +311,11 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
 
   const exportJson = () => {
     const dump = Storage.load()
-    // Device secrets stay on the device: the Groq key, the calendar feed (its
+    // Device secrets stay on the device: the AI keys, the calendar feed (its
     // token is the URL, a bearer secret) and the push subscription. Import never
     // read them, so the round trip loses nothing (review of 2026-10-11).
     delete dump.groqKey
+    delete dump.claudeKey
     delete dump.calendarFeed
     delete dump.pushSub
     const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' })
@@ -271,13 +378,39 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
             <input
               type="checkbox"
               checked={aiEnabled}
-              onChange={e => { setAiEnabled(e.target.checked); if (!e.target.checked) setApiKey('') }}
+              onChange={e => { setAiEnabled(e.target.checked); if (!e.target.checked) { setApiKey(''); setClaudeKey('') } }}
               className="w-4 h-4 rounded accent-[#c0622a]"
             />
             <span className="text-xs text-[#1a1d2e] font-semibold" style={barlow}>AI Coach</span>
           </label>
 
-          {aiEnabled && <GroqKeyInput apiKey={apiKey} setApiKey={setApiKey} />}
+          {aiEnabled && (
+            <div>
+              <p className={labelCls} style={barlow}>Coach AI</p>
+              <div className="flex gap-1.5">
+                {[{ id: 'groq', label: 'Groq', desc: 'Free' }, { id: 'claude', label: 'Claude', desc: 'Paid, your own key' }].map(o => {
+                  const on = provider === o.id
+                  return (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => setProvider(o.id)}
+                      className="flex-1 px-2 py-1.5 rounded-lg border text-left transition-colors"
+                      style={on ? { borderColor: '#c0622a', background: '#c0622a10' } : { borderColor: '#e5e7ef', background: '#fff' }}
+                    >
+                      <span className="block text-[12px] font-bold text-[#1a1d2e]" style={barlow}>{o.label}</span>
+                      <span className="block text-[10px] text-[#6b7189] leading-tight">{o.desc}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {aiEnabled && provider === 'groq' && <GroqKeyInput apiKey={apiKey} setApiKey={setApiKey} />}
+          {aiEnabled && provider === 'claude' && (
+            <ClaudeKeyInput apiKey={claudeKey} setApiKey={setClaudeKey} model={claudeModel} setModel={setClaudeModel} />
+          )}
 
           {/* Settings › Locations — the tidy-up list (betalog_venue_manager_spec.md) */}
           <button

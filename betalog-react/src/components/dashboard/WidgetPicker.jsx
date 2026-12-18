@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import useProfile from '../../hooks/useProfile'
 import { useData } from '../../App'
 import { barlow } from '../../lib/utils'
+import { coachConfig } from '../../lib/coach'
 
 /**
  * Which dashboard widgets are shown.
@@ -35,7 +36,7 @@ export default function WidgetPicker() {
   var [widgets, setWidgets] = useState({})
   // The coach tip needs the same key the Coach tab does; offering it without
   // one was a chip that switched on nothing (2026-10-11).
-  var hasKey = !!(ctx && ctx.data && ctx.data.groqKey)
+  var hasKey = !!(ctx && ctx.data && coachConfig(ctx.data).key)
   var opts = WIDGET_OPTS.filter(function (o) { return o.key !== 'coachTip' || hasKey })
 
   useEffect(function () {

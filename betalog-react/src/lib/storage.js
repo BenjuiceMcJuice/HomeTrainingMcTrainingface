@@ -13,6 +13,9 @@
  *   il_athleteProfile AthleteProfile | null
  *   il_badges         string[]
  *   il_groq_key       string           (raw, not JSON)
+ *   il_claude_key     string           (raw; device-local like the Groq key)
+ *   il_coach_provider 'groq' | 'claude' (raw; which AI answers the coach)
+ *   il_claude_model   string           (raw; Claude model id for the coach)
  *   il_pushSub        PushSub | null   (device-local, deliberately NOT synced)
  *   il_locationOn     "1" once a position fix has succeeded on this device (device-local)
  *   il_compEntries    CompEntryRef[]   (competitions entered or organised)
@@ -348,7 +351,7 @@ var Storage = {
     }
     var profile      = migrateProfile(readJson('il_athleteProfile', null))
     var badges       = readJson('il_badges',    [])
-    var groqKey      = localStorage.getItem('il_groq_key') || ''
+    var coachAI      = Storage.loadCoachAI()
     var goals        = readJson('il_goals', [])
     var drinkLog     = readJson('il_drinkLog', [])
     var pushSub      = readJson('il_pushSub', null)
@@ -385,7 +388,10 @@ var Storage = {
       weightLog:      weightLog,
       athleteProfile: profile,
       badges:         badges,
-      groqKey:        groqKey,
+      groqKey:        coachAI.groqKey,
+      claudeKey:      coachAI.claudeKey,
+      coachProvider:  coachAI.coachProvider,
+      claudeModel:    coachAI.claudeModel,
       goals:          goals,
       drinkLog:       drinkLog,
       pushSub:        pushSub,
@@ -476,6 +482,28 @@ var Storage = {
   /** @param {string} key */
   saveGroqKey: function (key) {
     localStorage.setItem('il_groq_key', key)
+  },
+
+  /**
+   * The AI coach settings, read fresh — the Coach page re-reads them before a
+   * call in case the data context is stale. All device-local, never synced.
+   * @returns {{groqKey: string, claudeKey: string, coachProvider: string, claudeModel: string}}
+   */
+  loadCoachAI: function () {
+    return {
+      groqKey:       localStorage.getItem('il_groq_key') || '',
+      claudeKey:     localStorage.getItem('il_claude_key') || '',
+      coachProvider: localStorage.getItem('il_coach_provider') || 'groq',
+      claudeModel:   localStorage.getItem('il_claude_model') || '',
+    }
+  },
+
+  /** @param {{groqKey: string, claudeKey: string, coachProvider: string, claudeModel: string}} ai */
+  saveCoachAI: function (ai) {
+    localStorage.setItem('il_groq_key', ai.groqKey || '')
+    localStorage.setItem('il_claude_key', ai.claudeKey || '')
+    localStorage.setItem('il_coach_provider', ai.coachProvider === 'claude' ? 'claude' : 'groq')
+    localStorage.setItem('il_claude_model', ai.claudeModel || '')
   },
 
   /** Returns true if il_exercises has never been written (new user / fresh install) */

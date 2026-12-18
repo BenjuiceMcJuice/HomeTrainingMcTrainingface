@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom'
 import { useData } from '../../App'
+import { coachConfig } from '../../lib/coach'
 import { LayoutDashboard, PlusCircle, History, CalendarDays, MessageCircle, Settings, Users, HelpCircle, Trophy } from 'lucide-react'
 
 var ALL_LINKS = [
@@ -10,12 +11,12 @@ var ALL_LINKS = [
   { to: '/coach',   label: 'Coach',     icon: MessageCircle,   accent: '#c0622a' },
 ]
 
-// The Coach tab shows one sentence without a Groq key (Coach.jsx), so without
+// The Coach tab shows one sentence without a coach key (Coach.jsx), so without
 // one it was a fifth of the navigation pointing at nothing. It joins the tabs
 // once a key is saved in Settings (2026-10-11); the route itself stays.
 function useLinks() {
   var ctx = useData()
-  var hasKey = !!(ctx && ctx.data && ctx.data.groqKey)
+  var hasKey = !!(ctx && ctx.data && coachConfig(ctx.data).key)
   return ALL_LINKS.filter(function (l) { return l.to !== '/coach' || hasKey })
 }
 

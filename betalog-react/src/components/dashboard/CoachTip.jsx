@@ -3,11 +3,12 @@ import { MessageCircle } from 'lucide-react'
 import { todayStr } from '../../lib/stats'
 import { barlow } from '../../lib/utils'
 import WidgetMark, { WidgetEdge } from './WidgetMark'
-import { getPersona, buildContext, callGroq, coachErrorMessage, TIP_MAX_TOKENS } from '../../lib/coach'
+import { getPersona, buildContext, askCoach, coachErrorMessage } from '../../lib/coach'
 
 const TIP_CACHE_KEY = 'il_coach_tip'
 
-export default function CoachTip({ sessions, profile, apiKey, goals, weightLog }) {
+export default function CoachTip({ sessions, profile, config, goals, weightLog }) {
+  const apiKey = config ? config.key : ''
   // The tip carries the persona it was written in, not whichever persona is
   // selected now — the voice is baked into the sentence, so labelling a cached
   // Jonas line as Geoff would just be a lie.
@@ -38,9 +39,9 @@ export default function CoachTip({ sessions, profile, apiKey, goals, weightLog }
     const context = buildContext(sessions, profile, goals, weightLog, { detail: 'summary' })
     setFailed('')
     setLoading(true)
-    callGroq(apiKey, persona, [
+    askCoach(config, persona, [
       { role: 'user', content: 'You are ' + persona.name + '. Write ONE sentence — a specific training observation or tip based on my recent data. Must sound unmistakably like ' + persona.name + '. Max 20 words. No greeting, no preamble. Stay fully in character.' }
-    ], context, { maxTokens: TIP_MAX_TOKENS })
+    ], context, { kind: 'tip' })
       .then(reply => {
         setTip({ text: reply, personaKey: currentKey })
         localStorage.setItem(TIP_CACHE_KEY, JSON.stringify({ date: todayStr(), persona: currentKey, tip: reply }))
@@ -59,7 +60,7 @@ export default function CoachTip({ sessions, profile, apiKey, goals, weightLog }
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { fetchTip(false) }, [apiKey, sessions.length]) // eslint-disable-line react-hooks/exhaustive-deps,react-hooks/set-state-in-effect
+  useEffect(() => { fetchTip(false) }, [apiKey, config && config.provider, config && config.model, sessions.length]) // eslint-disable-line react-hooks/exhaustive-deps,react-hooks/set-state-in-effect
 
   if (!apiKey || (!tip && !loading && !failed)) return null
 

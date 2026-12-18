@@ -12,6 +12,7 @@
     "test:rules": "firebase emulators:exec --only firestore --project betalog-rules-test \"vitest run --config vitest.rules.config.js\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
