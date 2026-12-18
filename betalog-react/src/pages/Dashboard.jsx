@@ -34,6 +34,7 @@ import AlcoholFreeCard   from '../components/dashboard/AlcoholFreeCard'
 import CardioStatsCard   from '../components/dashboard/CardioStatsCard'
 import ShameometerCard   from '../components/dashboard/ShameometerCard'
 import WidgetPicker from '../components/dashboard/WidgetPicker'
+import { coachConfig } from '../lib/coach'
 
 const DEFAULT_ORDER = ['shameometer', 'cardioStats', 'boulderLevel', 'ropeLevel', 'alcoholFree', 'coachTip', 'weight', 'activityCalendar']
 
@@ -45,7 +46,7 @@ function SortableWidget({ id, editMode, children }) {
   } = useSortable({ id })
 
   // Several widgets render nothing when they have no data to show — no gym
-  // sessions, no Groq key, no logged weight, no climbs at a grade. The sortable
+  // sessions, no coach key, no logged weight, no climbs at a grade. The sortable
   // chrome around them doesn't know that, so it used to leave a blank card in
   // edit mode carrying a drag handle and nothing else. Measure the rendered
   // output instead of predicting it: CoachTip can also come back empty after an
@@ -161,7 +162,7 @@ export default function Dashboard() {
   const { goals }    = useGoals()
   const { entries: drinkEntries } = useDrinkLog()
   const { entries: weekScores }   = useWeekScores()
-  const apiKey   = data.groqKey || ''
+  const coach    = coachConfig(data)
   const [editMode, setEditMode] = useState(false)
 
   const prefs      = (profile && profile.dashWidgets) || {}
@@ -294,7 +295,7 @@ export default function Dashboard() {
       )
       case 'shameometer': return logEmpty ? null : <ShameometerCard sessions={sessions} scheduleEntries={scheduleEntries} drinkEntries={drinkEntries} editMode={editMode} />
       case 'alcoholFree': return drinkEntries.length === 0 ? null : <AlcoholFreeCard drinkEntries={drinkEntries} editMode={editMode} />
-      case 'coachTip':    return <CoachTip sessions={sessions} profile={profile} apiKey={apiKey} goals={goals} weightLog={weightEntries} />
+      case 'coachTip':    return <CoachTip sessions={sessions} profile={profile} config={coach} goals={goals} weightLog={weightEntries} />
       case 'weight':      return <WeightCard profile={profile} weightEntries={weightEntries} goals={goals} sessionsPerWeek={sessionsPerWeek} editMode={editMode} />
       case 'activityCalendar': return (
         <ActivityCalendar sessions={sessions} scheduleEntries={scheduleEntries} drinkLog={drinkEntries} editMode={editMode} />

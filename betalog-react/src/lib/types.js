@@ -490,6 +490,9 @@
  * @property {AthleteProfile | null} athleteProfile
  * @property {string[]} badges
  * @property {string} groqKey
+ * @property {string} claudeKey       Device-local Anthropic key, like groqKey
+ * @property {string} coachProvider   'groq' | 'claude' — which AI answers the coach
+ * @property {string} claudeModel     Claude model id the coach uses
  * @property {Goal[]} goals
  * @property {DrinkEntry[]} drinkLog
  * @property {CompEntryRef[]} compEntries   Competitions this account has entered or organises

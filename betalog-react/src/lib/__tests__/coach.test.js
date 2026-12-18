@@ -7,6 +7,8 @@ import {
   groqBody, TRUNCATED_MAX_TOKENS, GROQ_MODEL,
   getPersona, parseAnalysis,
   TIP_MAX_TOKENS, ANALYSIS_MAX_TOKENS,
+  coachConfig, coachModelLabel, claudeBody, claudeText, claudeErrorText, coachSystemPrompt,
+  CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, ANALYSIS_SCHEMA, isClaudeModel,
 } from '../coach'
 
 // Groq's 429 body, verbatim shape, for the tests below.
@@ -435,6 +437,114 @@ describe('groqBody', () => {
     expect(body.max_tokens).toBe(1400)
     expect(GROQ_MODEL.startsWith('openai/gpt-oss')).toBe(true)
     expect(body.reasoning_effort).toBe('low')
+  })
+})
+
+describe('coachConfig', () => {
+  it('defaults to Groq with the Groq key', () => {
+    expect(coachConfig({ groqKey: 'gsk_a' })).toEqual({ provider: 'groq', key: 'gsk_a', model: GROQ_MODEL })
+    expect(coachConfig(undefined).provider).toBe('groq')
+  })
+
+  it('uses the Claude key and model once Claude is chosen', () => {
+    const c = coachConfig({ groqKey: 'gsk_a', claudeKey: 'sk-ant-b', coachProvider: 'claude', claudeModel: 'claude-sonnet-5-5' })
+    expect(c).toEqual({ provider: 'claude', key: 'sk-ant-b', model: 'claude-sonnet-5-5' })
+  })
+
+  it('has no key when Claude is chosen without one — the Groq key is not borrowed', () => {
+    expect(coachConfig({ groqKey: 'gsk_a', coachProvider: 'claude' }).key).toBe('')
+  })
+
+  it('falls back to the default model for an unknown or missing id', () => {
+    expect(coachConfig({ coachProvider: 'claude', claudeKey: 'k', claudeModel: 'claude-sonnet-3-7' }).model).toBe(CLAUDE_DEFAULT_MODEL)
+    expect(coachConfig({ coachProvider: 'claude', claudeKey: 'k' }).model).toBe(CLAUDE_DEFAULT_MODEL)
+  })
+
+  it('labels the model for the Coach page', () => {
+    expect(coachModelLabel({ provider: 'claude', model: 'claude-opus-5-5' })).toBe('Claude Opus 5.5')
+    expect(coachModelLabel({ provider: 'groq', model: GROQ_MODEL })).toContain('Groq')
+  })
+})
+
+describe('claudeBody', () => {
+  const persona = getPersona('marina')
+  const msgs = [{ role: 'user', content: 'Analyse' }]
+
+  it('sends the same system prompt Groq gets, and no sampling parameters', () => {
+    const body = claudeBody('claude-opus-5-5', persona, msgs, 'CTX')
+    expect(body.system).toBe(coachSystemPrompt(persona, 'CTX'))
+    expect(body.messages).toEqual(msgs)
+    expect(body.temperature).toBeUndefined()
+    expect(body.thinking).toBeUndefined()
+  })
+
+  it('asks for the analysis as JSON against the schema, at medium effort', () => {
+    const body = claudeBody('claude-opus-5-5', persona, msgs, 'CTX', { kind: 'analysis' })
+    expect(body.output_config.effort).toBe('medium')
+    expect(body.output_config.format).toEqual({ type: 'json_schema', schema: ANALYSIS_SCHEMA })
+    expect(body.max_tokens).toBeGreaterThanOrEqual(8000)
+  })
+
+  it('keeps the tip plain text, low effort, small budget', () => {
+    const body = claudeBody('claude-opus-5-5', persona, msgs, 'CTX', { kind: 'tip' })
+    expect(body.output_config).toEqual({ effort: 'low' })
+    expect(body.max_tokens).toBeLessThan(claudeBody('claude-opus-5-5', persona, msgs, 'CTX').max_tokens)
+  })
+
+  it('turns on the refusal fallback for Opus and Sonnet, not Haiku', () => {
+    expect(claudeBody('claude-opus-5-5', persona, msgs, '').fallbacks).toBe('default')
+    expect(claudeBody('claude-sonnet-5-5', persona, msgs, '').betas).toEqual(['server-side-fallback-2026-07-01'])
+    const haiku = claudeBody('claude-haiku-5-5', persona, msgs, '')
+    expect(haiku.fallbacks).toBeUndefined()
+    expect(haiku.betas).toBeUndefined()
+  })
+
+  it('offers only exact model ids, with no date suffix', () => {
+    CLAUDE_MODELS.forEach(m => {
+      expect(m.id).toMatch(/^claude-(opus|sonnet|haiku)-\d-\d$/)
+      expect(isClaudeModel(m.id)).toBe(true)
+    })
+  })
+})
+
+describe('ANALYSIS_SCHEMA', () => {
+  it('requires every field, so a null flag is sent as null rather than left out', () => {
+    expect(ANALYSIS_SCHEMA.required).toEqual(['summary', 'recovery', 'pyramid', 'plateau', 'actions'])
+    expect(ANALYSIS_SCHEMA.additionalProperties).toBe(false)
+    expect(ANALYSIS_SCHEMA.properties.actions.items.additionalProperties).toBe(false)
+  })
+
+  it('produces something parseAnalysis reads', () => {
+    const json = JSON.stringify({ summary: 's', recovery: null, pyramid: 'p', plateau: null, actions: [{ what: 'w', why: 'y', type: 'recovery' }] })
+    expect(parseAnalysis(json).actions[0].type).toBe('recovery')
+  })
+})
+
+describe('claudeText', () => {
+  it('joins the text blocks and ignores thinking and fallback blocks', () => {
+    const res = { stop_reason: 'end_turn', content: [
+      { type: 'thinking', thinking: '' }, { type: 'fallback' }, { type: 'text', text: ' Hello ' }, { type: 'text', text: 'there' },
+    ] }
+    expect(claudeText(res)).toBe('Hello there')
+  })
+
+  it('reports a refusal instead of reading content', () => {
+    expect(() => claudeText({ stop_reason: 'refusal', content: [{ type: 'text', text: '{' }] })).toThrow(/declined/)
+  })
+
+  it('marks an empty answer cut off by max_tokens as truncated', () => {
+    let err
+    try { claudeText({ stop_reason: 'max_tokens', content: [{ type: 'thinking', thinking: '' }] }) } catch (e) { err = e }
+    expect(err.truncated).toBe(true)
+    expect(coachErrorMessage(err, 'Geoff')).toContain('ran out of room')
+  })
+})
+
+describe('claudeErrorText', () => {
+  it("prefers Anthropic's own sentence over the SDK's status line", () => {
+    const err = { message: '400 {"type":"error"}', error: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low' } } }
+    expect(claudeErrorText(err)).toBe('Your credit balance is too low')
+    expect(claudeErrorText({ message: 'Network down' })).toBe('Network down')
   })
 })
 

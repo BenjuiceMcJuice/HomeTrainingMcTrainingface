@@ -3,8 +3,9 @@ import { Loader2, Activity, AlertTriangle, Target, Zap } from 'lucide-react'
 import { useData } from '../App'
 import useSessions from '../hooks/useSessions'
 import useProfile from '../hooks/useProfile'
+import Storage from '../lib/storage'
 import {
-  PERSONA_KEYS, getPersona, buildContext, callGroqWithRetry,
+  PERSONA_KEYS, getPersona, buildContext, askCoach, coachConfig, coachModelLabel,
   parseAnalysis, coachErrorMessage, formatWait,
 } from '../lib/coach'
 
@@ -134,7 +135,8 @@ export default function Coach() {
   var waitUntil = useRef(0)
 
   var persona  = getPersona(personaKey)
-  var apiKey   = data.groqKey || ''
+  var config   = coachConfig(data)
+  var apiKey   = config.key
   var analysis = analyses[personaKey] || null
 
   useEffect(function () {
@@ -172,13 +174,15 @@ export default function Coach() {
     setError(null)
     setAnalyses(function (prev) { var next = Object.assign({}, prev); delete next[personaKey]; return next })
 
-    // Re-read key fresh from localStorage in case data context is stale
-    var freshKey = localStorage.getItem('il_groq_key') || apiKey
+    // Re-read the coach settings fresh in case the data context is stale
+    var fresh = coachConfig(Storage.loadCoachAI())
+    if (!fresh.key) fresh = config
     var context = buildContext(sessions, profile, data.goals, data.weightLog, { routines: data.routines })
     var prompt  = buildAnalysisPrompt(persona.name)
     var key     = personaKey
 
-    callGroqWithRetry(freshKey, persona, [{ role: 'user', content: prompt }], context, {
+    askCoach(fresh, persona, [{ role: 'user', content: prompt }], context, {
+      kind: 'analysis',
       onWait: function (sec) { setRetrying(true); startWait(sec) },
     })
       .then(function (text) {
@@ -282,6 +286,9 @@ export default function Coach() {
         </button>
         {sessions.length === 0 && !loading && (
           <p className="text-[12px] text-[#7a8299] text-center mt-1">Log some sessions first</p>
+        )}
+        {sessions.length > 0 && (
+          <p className="text-[11px] text-[#7a8299] text-center mt-1">{coachModelLabel(config)} · change it in Settings</p>
         )}
       </div>
 

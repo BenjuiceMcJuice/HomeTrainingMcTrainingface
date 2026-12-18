@@ -1,5 +1,5 @@
 /**
- * BetaLog — AI coach personas, prompt context and the Groq call.
+ * BetaLog — AI coach personas, prompt context, and the Groq and Claude calls.
  *
  * No React imports: the Coach page and the Dashboard tip widget both build
  * their prompt from here, and the pure parts are unit-tested in
@@ -553,6 +553,20 @@ export function groqBody(apiMessages, maxTokens) {
 }
 
 /**
+ * The persona plus the athlete's data — the same system prompt whichever
+ * provider answers, so a Groq answer and a Claude answer are a fair comparison.
+ *
+ * @param {object} persona
+ * @param {string} context
+ * @returns {string}
+ */
+export function coachSystemPrompt(persona, context) {
+  return persona.system +
+    '\n\nIMPORTANT: You are ' + persona.name + '. Every single text field in your response MUST be written in your distinct voice and personality. Do not lapse into neutral assistant language under any circumstances.' +
+    '\n\nHere is the athlete\'s recent training data:\n\n' + context
+}
+
+/**
  * @param {string} key
  * @param {object} persona
  * @param {{role: string, content: string}[]} messages
@@ -563,11 +577,7 @@ export function groqBody(apiMessages, maxTokens) {
 export function callGroq(key, persona, messages, context, opts) {
   var maxTokens = (opts && opts.maxTokens) || ANALYSIS_MAX_TOKENS
 
-  var systemMsg = persona.system +
-    '\n\nIMPORTANT: You are ' + persona.name + '. Every single text field in your response MUST be written in your distinct voice and personality. Do not lapse into neutral assistant language under any circumstances.' +
-    '\n\nHere is the athlete\'s recent training data:\n\n' + context
-
-  var apiMessages = [{ role: 'system', content: systemMsg }]
+  var apiMessages = [{ role: 'system', content: coachSystemPrompt(persona, context) }]
   messages.forEach(function (m) {
     apiMessages.push({ role: m.role, content: m.content })
   })
@@ -668,6 +678,267 @@ export function callGroqWithRetry(key, persona, messages, context, opts) {
     })
   }
   return attempt()
+}
+
+// ---------------------------------------------------------------------------
+// Claude (Anthropic) — the paid option, the reader's own key
+// ---------------------------------------------------------------------------
+
+/**
+ * The Claude models the Settings picker offers. Ids are Anthropic's exact
+ * strings — never add a date suffix.
+ */
+export var CLAUDE_MODELS = [
+  { id: 'claude-opus-5-5',   label: 'Opus 5.5',   desc: 'Most thorough, slowest' },
+  { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5', desc: 'Sharp and quicker' },
+  { id: 'claude-haiku-5-5',  label: 'Haiku 5.5',  desc: 'Fastest, cheapest' },
+]
+
+export var CLAUDE_DEFAULT_MODEL = 'claude-opus-5-5'
+
+/** A key from platform.claude.com starts with this. */
+export var CLAUDE_KEY_PREFIX = 'sk-ant-'
+
+/**
+ * Room for the answer and the model's own thinking, which comes out of the same
+ * budget. Unlike Groq, Anthropic bills what is used, not what is reserved, so
+ * these are ceilings, not costs.
+ */
+export var CLAUDE_ANALYSIS_MAX_TOKENS = 16000
+export var CLAUDE_TIP_MAX_TOKENS      = 2000
+
+/**
+ * The analysis as a schema, so Claude's answer is valid JSON by construction —
+ * the same shape buildAnalysisPrompt (pages/Coach.jsx) describes in words.
+ */
+var NULLABLE_STRING = { anyOf: [{ type: 'string' }, { type: 'null' }] }
+export var ANALYSIS_SCHEMA = {
+  type: 'object',
+  properties: {
+    summary:  { type: 'string' },
+    recovery: NULLABLE_STRING,
+    pyramid:  NULLABLE_STRING,
+    plateau:  NULLABLE_STRING,
+    actions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          what: { type: 'string' },
+          why:  { type: 'string' },
+          type: { type: 'string', enum: ['performance', 'recovery', 'hangboard', 'structure', 'health'] },
+        },
+        required: ['what', 'why', 'type'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['summary', 'recovery', 'pyramid', 'plateau', 'actions'],
+  additionalProperties: false,
+}
+
+/** @param {string} id @returns {boolean} */
+export function isClaudeModel(id) {
+  return CLAUDE_MODELS.some(function (m) { return m.id === id })
+}
+
+/** @param {string} id @returns {string} e.g. "Claude Opus 5.5" */
+export function claudeModelLabel(id) {
+  var m = CLAUDE_MODELS.filter(function (x) { return x.id === id })[0]
+  return 'Claude ' + (m ? m.label : id)
+}
+
+/**
+ * Which coach this device is set up for. Groq stays the default: Claude is
+ * chosen in Settings, and only counts once there is a key for it.
+ *
+ * @param {{groqKey?: string, claudeKey?: string, coachProvider?: string, claudeModel?: string}} data
+ * @returns {{provider: 'groq'|'claude', key: string, model: string}}
+ */
+export function coachConfig(data) {
+  data = data || {}
+  if (data.coachProvider === 'claude') {
+    return {
+      provider: 'claude',
+      key:      data.claudeKey || '',
+      model:    isClaudeModel(data.claudeModel) ? data.claudeModel : CLAUDE_DEFAULT_MODEL,
+    }
+  }
+  return { provider: 'groq', key: data.groqKey || '', model: GROQ_MODEL }
+}
+
+/** @param {{provider: string, model: string}} config @returns {string} */
+export function coachModelLabel(config) {
+  return config.provider === 'claude' ? claudeModelLabel(config.model) : 'Groq · ' + GROQ_MODEL
+}
+
+/**
+ * The Messages API request. Exported so the shape is tested, not just the call.
+ *
+ * - No temperature: current Claude models reject sampling parameters.
+ * - No `thinking` field: these models think adaptively by default; effort is
+ *   the dial. The analysis gets `medium`, the one-line tip `low`.
+ * - Opus and Sonnet get the server-side refusal fallback (`fallbacks:
+ *   'default'`) so a misfiring safety classifier re-runs the request on another
+ *   model rather than returning nothing. Haiku has no server-side fallback.
+ *
+ * @param {string} model
+ * @param {object} persona
+ * @param {{role: string, content: string}[]} messages
+ * @param {string} context
+ * @param {{kind?: 'analysis'|'tip'}} [opts]
+ * @returns {object}
+ */
+export function claudeBody(model, persona, messages, context, opts) {
+  var tip = opts && opts.kind === 'tip'
+  var outputConfig = { effort: tip ? 'low' : 'medium' }
+  if (!tip) outputConfig.format = { type: 'json_schema', schema: ANALYSIS_SCHEMA }
+
+  var body = {
+    model:         model,
+    max_tokens:    tip ? CLAUDE_TIP_MAX_TOKENS : CLAUDE_ANALYSIS_MAX_TOKENS,
+    system:        coachSystemPrompt(persona, context),
+    messages:      messages.map(function (m) { return { role: m.role, content: m.content } }),
+    output_config: outputConfig,
+  }
+  if (model !== 'claude-haiku-5-5') {
+    body.betas     = ['server-side-fallback-2026-07-01']
+    body.fallbacks = 'default'
+  }
+  return body
+}
+
+/**
+ * The reply's text, or an error worth showing. Checks stop_reason before
+ * reading content: a refusal is an HTTP 200 whose content may not be an answer.
+ *
+ * @param {{stop_reason: string, content: {type: string, text?: string}[]}} response
+ * @returns {string}
+ */
+export function claudeText(response) {
+  if (!response) throw new Error('No response from Claude. Try again.')
+  if (response.stop_reason === 'refusal') {
+    throw new Error('Claude declined to answer that one. Try again, or switch model in Settings.')
+  }
+  var text = (response.content || [])
+    .filter(function (b) { return b.type === 'text' })
+    .map(function (b) { return b.text })
+    .join('')
+    .trim()
+  if (!text) {
+    var err = new Error('The coach ran out of tokens before answering — try again')
+    err.truncated = response.stop_reason === 'max_tokens'
+    throw err
+  }
+  return text
+}
+
+/**
+ * Anthropic's own sentence out of an SDK error ("invalid x-api-key", "Your
+ * credit balance is too low…"), not the SDK's status-and-JSON message.
+ *
+ * @param {object} err
+ * @returns {string}
+ */
+export function claudeErrorText(err) {
+  var inner = err && err.error && err.error.error
+  if (inner && inner.message) return inner.message
+  return (err && err.message) || 'Something went wrong'
+}
+
+// Loaded on first use, so friends on Groq never download it.
+var anthropicModule = null
+function loadAnthropic() {
+  if (!anthropicModule) anthropicModule = import('@anthropic-ai/sdk').then(function (m) { return m.default })
+  return anthropicModule
+}
+
+/**
+ * The SDK client for the reader's own key. The key is theirs and lives on
+ * their device, so calling from the browser exposes nothing that is not
+ * already in their localStorage — hence `dangerouslyAllowBrowser`.
+ *
+ * @param {string} key
+ * @returns {Promise<{client: object, Anthropic: object}>}
+ */
+function claudeClient(key) {
+  return loadAnthropic().then(function (Anthropic) {
+    return { Anthropic: Anthropic, client: new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true }) }
+  })
+}
+
+/**
+ * Translate an SDK error into one the coach screens already know how to show.
+ * The SDK has already retried rate limits and dropped connections twice.
+ */
+function claudeError(err, Anthropic) {
+  if (Anthropic && err instanceof Anthropic.AuthenticationError) {
+    return new Error('Claude rejected the API key. Check it in Settings.')
+  }
+  if (Anthropic && err instanceof Anthropic.RateLimitError) {
+    return new Error('Claude is rate limiting this key. Give it a minute and try again.')
+  }
+  if (Anthropic && err instanceof Anthropic.APIConnectionError) {
+    return new Error('Could not reach Claude. Check your connection.')
+  }
+  return new Error(claudeErrorText(err))
+}
+
+/**
+ * @param {string} key
+ * @param {string} model
+ * @param {object} persona
+ * @param {{role: string, content: string}[]} messages
+ * @param {string} context
+ * @param {{kind?: 'analysis'|'tip'}} [opts]
+ * @returns {Promise<string>}
+ */
+export function callClaude(key, model, persona, messages, context, opts) {
+  return claudeClient(key).then(function (c) {
+    return c.client.beta.messages.create(claudeBody(model, persona, messages, context, opts))
+      .then(claudeText, function (err) { throw claudeError(err, c.Anthropic) })
+  })
+}
+
+/**
+ * Settings' Test button: is this key good for this model? Reads the model's
+ * record, which costs nothing.
+ *
+ * @param {string} key
+ * @param {string} model
+ * @returns {Promise<void>}
+ */
+export function testClaudeKey(key, model) {
+  return claudeClient(key).then(function (c) {
+    return c.client.models.retrieve(model)
+      .then(function () {}, function (err) { throw claudeError(err, c.Anthropic) })
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Either provider
+// ---------------------------------------------------------------------------
+
+/**
+ * One call for both screens, whichever coach this device uses.
+ *
+ * @param {{provider: string, key: string, model: string}} config  from coachConfig
+ * @param {object} persona
+ * @param {{role: string, content: string}[]} messages
+ * @param {string} context
+ * @param {{kind?: 'analysis'|'tip', onWait?: function(number): void}} [opts]
+ *   kind picks the budget; onWait (Groq only) counts down a rate-limit wait.
+ * @returns {Promise<string>}
+ */
+export function askCoach(config, persona, messages, context, opts) {
+  opts = opts || {}
+  if (config.provider === 'claude') {
+    return callClaude(config.key, config.model, persona, messages, context, opts)
+  }
+  if (opts.kind === 'tip') {
+    return callGroq(config.key, persona, messages, context, { maxTokens: TIP_MAX_TOKENS })
+  }
+  return callGroqWithRetry(config.key, persona, messages, context, { onWait: opts.onWait })
 }
 
 // ---------------------------------------------------------------------------

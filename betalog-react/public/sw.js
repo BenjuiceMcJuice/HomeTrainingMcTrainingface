@@ -55,7 +55,8 @@
 // v95 -> v96: Lock-off Hold's note says where the bar is at 90 degrees (BTL-B160).
 // v96 -> v97: two built-in training routines — Pull Strength, Climber's Prehab (BTL-B161).
 // v101 -> v102: built-in exercise Prone Band Pull-Down (BTL-B171).
-var CACHE_NAME = 'betalog-v102'
+// v102 -> v103: Claude as an optional coach AI beside Groq (BTL-B172).
+var CACHE_NAME = 'betalog-v103'
 
 // Cache app shell on install
 self.addEventListener('install', function (e) {

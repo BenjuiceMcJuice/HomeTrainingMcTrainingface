@@ -20,6 +20,9 @@ Last updated: 2026-05-27
 | `il_athleteProfile` | AthleteProfile | User profile |
 | `il_badges` | string[] | Earned badge IDs |
 | `il_groq_key` | string | User-supplied Groq API key (raw string) |
+| `il_claude_key` | string | User-supplied Anthropic (Claude) API key (raw string, device-local) |
+| `il_coach_provider` | string | `groq` or `claude` — which AI answers the coach (device-local) |
+| `il_claude_model` | string | Claude model id the coach uses (device-local) |
 
 In Firestore (Phase 2), all collections live under `users/{userId}/` except gym/route
 data which is shared under `gyms/{gymId}/`.

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-**BetaLog** is a climbing training PWA — logs boulder, lead, top rope, gym, and hangboard sessions; tracks grade progression; runs hangboard timers; provides an AI coach via Groq API; syncs data via Firebase; and has a friends system with climbing level comparison. Live at `betalog.co.uk` (Cloudflare Pages).
+**BetaLog** is a climbing training PWA — logs boulder, lead, top rope, gym, and hangboard sessions; tracks grade progression; runs hangboard timers; provides an AI coach via Groq or Claude (the user's choice and key); syncs data via Firebase; and has a friends system with climbing level comparison. Live at `betalog.co.uk` (Cloudflare Pages).
 
 ## Active Codebase
 
@@ -16,7 +16,7 @@ The vanilla `index.html` in the repo root is legacy — it was the original app 
 
 - **React 18** + **Vite** + **Tailwind v4**
 - **Firebase** — Auth (Google + email/password) + Firestore (cloud sync, friends)
-- **Groq API** — AI coach (user-supplied key)
+- **Groq API** or **Claude API** (`@anthropic-ai/sdk`, loaded on first use) — AI coach, the user's choice in Settings and their own key
 - **Cloudflare Pages** — hosting, auto-deploys from `main`
 - **Vitest** — unit tests for the pure functions in `src/lib` (`npm test`). ESLint is configured (`npm run lint`). No CI pipeline — run them locally before merging.
 
