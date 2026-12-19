@@ -94,7 +94,7 @@
   <div class="hero">
     <div class="eyebrow">Privacy &amp; your data</div>
     <h1>Your data, plainly explained</h1>
-    <span class="reviewed">Last reviewed 18 December 2026</span>
+    <span class="reviewed">Last reviewed 19 December 2026</span>
     <p class="lede">BetaLog is a training app. Here is exactly what it does and doesn't do with your data. The plain-English part comes first; the full policy is underneath.</p>
     <div class="toc">
       <a href="#stores"><b>What is stored</b><small>And who can read it</small></a>
@@ -118,9 +118,10 @@
       <li>Your session logs: climbing, gym, hangboard and cardio sessions, with any notes you write</li>
       <li>Your exercise library, routines and training schedule</li>
       <li>Your goals and your weekly scores</li>
-      <li>Your health log: bodyweight, drinks if you log them, and off periods (ill, injured, away, deload) if you mark them</li>
+      <li>Your health log: bodyweight, drinks if you log them, and off periods (ill, injured, away, deload) if you mark them: the kind and the dates</li>
       <li>Your profile: the name you choose and your height</li>
     </ul>
+    <p>What an illness was, how it hit you, and the note on an ill or injured period stay on the device you entered them on. They are never sent to Firebase, so your other devices see only <em>Ill</em> or <em>Injured</em> and the dates.</p>
     <p>We use this data to run the app and nothing else. We do not sell it, share it with advertisers, or use it for anything other than showing it back to you and to the friends you add.</p>
     <p>The developer can read account data through an admin view, to fix problems and answer your questions. It is not used for anything else.</p>
   </section>
@@ -162,7 +163,7 @@
       <li>A summary of your training sessions: dates, types, grades, exercises, and your session notes</li>
       <li>Your profile: name, height and weight if you have entered them</li>
       <li>Your goals and how far along them you are</li>
-      <li>From your health log: your weight now, a month and three months back; the alcohol units you logged per week over the last five weeks; and your off periods, with their notes</li>
+      <li>From your health log: your weight now, a month and three months back; the alcohol units you logged per week over the last five weeks; and your off periods, with their notes (on the device that holds an illness's details, those too: what it was and how it hit)</li>
       <li>Today's date and a six-month count of sessions per month</li>
       <li>Your question</li>
     </ul>
@@ -215,7 +216,7 @@
     <h2>Privacy policy <a class="to-top" href="#top">↑ top</a></h2>
     <div class="kv" style="margin-bottom:14px">
       <b>Effective</b><span>26 September 2026</span>
-      <b>Last reviewed</b><span>18 December 2026</span>
+      <b>Last reviewed</b><span>19 December 2026</span>
       <b>Controller</b><span>Ben Phipps, operating as BetaLog at betalog.co.uk</span>
       <b>Contact</b><span><a href="mailto:benjuice.apps@gmail.com">benjuice.apps@gmail.com</a></span>
     </div>
@@ -235,7 +236,7 @@
       <li>Session logs (type, date, grades, climbs, exercises, hangboard grips, cardio, effort, notes)</li>
       <li>Exercise library, routines and training schedule</li>
       <li>Goals and sealed weekly scores</li>
-      <li>Health log: bodyweight entries and, if you log them, drinks and off periods</li>
+      <li>Health log: bodyweight entries and, if you log them, drinks and off periods (kind and dates; the details of an ill or injured period, its note included, are kept in localStorage on the device you entered them on and never in Firestore)</li>
       <li>Athlete profile (name, height; only fields you choose to complete)</li>
       <li>Where you climbed, as you typed it or picked it from the wall list (your own position is never stored)</li>
       <li>Your friends list and your current friend code</li>
@@ -249,7 +250,7 @@
     <p class="basis"><b>Legal basis:</b> contract performance (friends are a feature you choose to use by exchanging a code).</p>
 
     <h4>2.4 AI coaching data</h4>
-    <p>When you use the AI coach, the following is sent to Groq or Anthropic (third-party AI providers; whichever you chose), from your browser, using your own API key: a structured summary of your training sessions including session notes; your athlete profile fields (name, height, weight if entered); your goals and progress towards them; from your health log, your weight trend, weekly alcohol units and off periods; and your coaching query. Your email address and user ID are never sent to either. Your API key is stored in your browser's localStorage only and is never transmitted to Firebase or to us.</p>
+    <p>When you use the AI coach, the following is sent to Groq or Anthropic (third-party AI providers; whichever you chose), from your browser, using your own API key: a structured summary of your training sessions including session notes; your athlete profile fields (name, height, weight if entered); your goals and progress towards them; from your health log, your weight trend, weekly alcohol units and off periods, with the illness details held on that device; and your coaching query. Your email address and user ID are never sent to either. Your API key is stored in your browser's localStorage only and is never transmitted to Firebase or to us.</p>
     <p>Each provider processes this data under its own terms, available at <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">groq.com/privacy-policy</a> and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">anthropic.com/legal/privacy</a>. We recommend reviewing them if you intend to use the AI coach feature.</p>
     <p class="basis"><b>Legal basis:</b> consent (the AI coach is an optional feature requiring you to supply your own API key).</p>
 

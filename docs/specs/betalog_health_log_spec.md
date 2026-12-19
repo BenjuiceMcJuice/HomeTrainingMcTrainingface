@@ -256,8 +256,14 @@ or **Deload**: a start date, an end date or *Still going on*, and an optional no
 characters). An open period shows *End today*; any period can be deleted (tap the bin twice).
 The card lists the last year's periods, newest first.
 
+An **Ill** period can also say what it was (Cold · Flu / fever · COVID · Stomach · Chest · Other)
+and how it hit (Trained through it · Couldn't train), both optional; an Ill or Injured row can be
+tapped to add or change these and the note later. Those details, and the note of an Ill or Injured
+period, stay on the device: the illness detail spec.
+
 **Data:** `offPeriods: OffPeriod[]` on the user document, synced like the drink log —
-`{ id, kind, start, end | null, note | null, createdAt }`. Pure helpers in
+`{ id, kind, start, end | null, note | null, createdAt }`, with `note` always null on Ill and
+Injured. Their detail is `il_offPeriodDetails`, device-local, keyed by period id. Pure helpers in
 `lib/offPeriods.js`, CRUD in `hooks/useOffPeriods.js`.
 
 **What reads it:** the AI coach's context (`lib/coach.js` `offPeriodLines`), periods

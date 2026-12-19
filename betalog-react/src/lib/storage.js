@@ -17,6 +17,7 @@
  *   il_coach_provider 'groq' | 'claude' (raw; which AI answers the coach)
  *   il_claude_model   string           (raw; Claude model id for the coach)
  *   il_offPeriods     OffPeriod[]      (ill / injured / away / deload, athlete-marked)
+ *   il_offPeriodDetails {id: OffPeriodDetail} (device-local — never synced; illness detail spec)
  *   il_pushSub        PushSub | null   (device-local, deliberately NOT synced)
  *   il_locationOn     "1" once a position fix has succeeded on this device (device-local)
  *   il_compEntries    CompEntryRef[]   (competitions entered or organised)
@@ -32,6 +33,7 @@ import { migrateSessionVenue } from './venues'
 import { revokeFeed } from './calendarFeed'
 import { buildPublicProfileWithBase, PUBLIC_PROFILE_VERSION } from './goals'
 import { COMP_SCHEMA_VERSION, makeCode, revealGrades, splitHiddenGrades, applyAmend, emptyResult, normaliseResult, compClockFields } from './competition'
+import { splitLocalNotes, pruneDetails, hasLocalNotes } from './offPeriods'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -355,7 +357,14 @@ var Storage = {
     var coachAI      = Storage.loadCoachAI()
     var goals        = readJson('il_goals', [])
     var drinkLog     = readJson('il_drinkLog', [])
-    var offPeriods   = readJson('il_offPeriods', [])
+    // An Ill or Injured period's note is health data and lives on the device
+    // (illness detail spec §4): one still on a period moves to its detail here.
+    var offSplit     = splitLocalNotes(readJson('il_offPeriods', []), readJson('il_offPeriodDetails', {}))
+    if (offSplit.changed) {
+      writeJson('il_offPeriods', offSplit.periods)
+      writeJson('il_offPeriodDetails', offSplit.details)
+    }
+    var offPeriods   = offSplit.periods
     var pushSub      = readJson('il_pushSub', null)
 
     // The calendar feed route is gone (2026-10-11). A feed this device had
@@ -397,6 +406,7 @@ var Storage = {
       goals:          goals,
       drinkLog:       drinkLog,
       offPeriods:     offPeriods,
+      offPeriodDetails: offSplit.details,
       pushSub:        pushSub,
       weekScores:     weekScores,
       compEntries:    compEntries,
@@ -480,6 +490,15 @@ var Storage = {
   /** @param {import('./types').OffPeriod[]} periods */
   saveOffPeriods: function (periods) {
     writeJson('il_offPeriods', periods)
+  },
+
+  /**
+   * Illness detail by period id. Deliberately absent from SYNC_KEYS: health
+   * detail stays on the device; the cloud has the kind and the dates.
+   * @param {Object<string, import('./types').OffPeriodDetail>} details
+   */
+  saveOffPeriodDetails: function (details) {
+    writeJson('il_offPeriodDetails', details)
   },
 
   /** @param {import('./types').WeekScore[]} records */
@@ -630,6 +649,16 @@ Storage.pullFromFirestore = function (userId) {
  * Merge cloud data into localStorage. Cloud wins if updatedAt is newer,
  * otherwise local wins. For arrays (sessions, exercises, etc), cloud replaces local.
  */
+/**
+ * Does the cloud copy still hold an Ill or Injured note? Then this device
+ * syncs once after loading, which writes the periods without it.
+ * @param {object|null} cloudData
+ * @returns {boolean}
+ */
+Storage.cloudHasLocalNotes = function (cloudData) {
+  return !!(cloudData && hasLocalNotes(cloudData.offPeriods))
+}
+
 Storage.mergeFromCloud = function (cloudData) {
   if (!cloudData) return
 
@@ -641,7 +670,14 @@ Storage.mergeFromCloud = function (cloudData) {
   if (cloudData.athleteProfile) Storage.saveAthleteProfile(migrateProfile(cloudData.athleteProfile))
   if (cloudData.goals)          Storage.saveGoals(cloudData.goals)
   if (cloudData.drinkLog)       Storage.saveDrinkLog(cloudData.drinkLog)
-  if (cloudData.offPeriods)     Storage.saveOffPeriods(cloudData.offPeriods)
+  if (cloudData.offPeriods) {
+    // The cloud copy may still carry an Ill or Injured note (saved before the
+    // illness detail spec): it moves to this device like on load, and details
+    // whose period was deleted elsewhere go.
+    var split = splitLocalNotes(cloudData.offPeriods, readJson('il_offPeriodDetails', {}))
+    Storage.saveOffPeriods(split.periods)
+    Storage.saveOffPeriodDetails(pruneDetails(split.periods, split.details))
+  }
   if (cloudData.compEntries)    Storage.saveCompEntries(cloudData.compEntries)
 
   // Week scores are unioned by week, not replaced. A sealed week is a record of

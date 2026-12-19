@@ -7,7 +7,7 @@ import { getPersona, buildContext, askCoach, coachErrorMessage } from '../../lib
 
 const TIP_CACHE_KEY = 'il_coach_tip'
 
-export default function CoachTip({ sessions, profile, config, goals, weightLog, drinkLog, offPeriods }) {
+export default function CoachTip({ sessions, profile, config, goals, weightLog, drinkLog, offPeriods, offPeriodDetails }) {
   const apiKey = config ? config.key : ''
   // The tip carries the persona it was written in, not whichever persona is
   // selected now — the voice is baked into the sentence, so labelling a cached
@@ -36,7 +36,7 @@ export default function CoachTip({ sessions, profile, config, goals, weightLog, 
 
     const persona = getPersona(currentKey)
     // A one-sentence tip does not need fourteen days of per-session detail.
-    const context = buildContext(sessions, profile, goals, weightLog, { detail: 'summary', drinkLog, offPeriods })
+    const context = buildContext(sessions, profile, goals, weightLog, { detail: 'summary', drinkLog, offPeriods, offPeriodDetails })
     setFailed('')
     setLoading(true)
     askCoach(config, persona, [

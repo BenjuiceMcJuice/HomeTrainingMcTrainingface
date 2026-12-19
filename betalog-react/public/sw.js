@@ -57,7 +57,8 @@
 // v101 -> v102: built-in exercise Prone Band Pull-Down (BTL-B171).
 // v102 -> v103: Claude as an optional coach AI beside Groq (BTL-B172).
 // v103 -> v104: the coach's longer view, off periods on Log › Health (BTL-B173).
-var CACHE_NAME = 'betalog-v104'
+// v104 -> v105: illness detail on Ill periods, kept on the device (BTL-B174).
+var CACHE_NAME = 'betalog-v105'
 
 // Cache app shell on install
 self.addEventListener('install', function (e) {

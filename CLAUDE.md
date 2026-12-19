@@ -80,7 +80,7 @@ betalog-react/                 The active React app
       sessions.js              Readings of a session — History's climb summary line, today's session to continue (pure)
       venues.js                Where you climbed — the walls table (walls.json), the athlete's own places from the log, what the picker offers, the tidy-up list (pure)
       walls.json               The walls table: id, name, city, position, other spellings — curated by hand
-      offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks (pure)
+      offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks; illness detail kept on the device (pure)
       coach.js                 AI coach — personas, the context sent (incl. the longer view), Groq and Claude calls
       types.js                 JSDoc typedefs for all data shapes
       defaultExercises.js      100 seeded exercises

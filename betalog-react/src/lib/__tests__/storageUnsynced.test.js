@@ -3,11 +3,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('../firebase', () => ({ auth: {}, db: {}, googleProvider: {}, browserPopupRedirectResolver: {} }))
 
 var resolveWrite
+var lastPayload
 vi.mock('firebase/firestore', async (importOriginal) => {
   var real = await importOriginal()
   return Object.assign({}, real, {
     doc: function () { return {} },
-    setDoc: function () { return new Promise(function (r) { resolveWrite = r }) },
+    setDoc: function (ref, payload) { lastPayload = payload; return new Promise(function (r) { resolveWrite = r }) },
   })
 })
 
@@ -85,5 +86,33 @@ describe('where a session was, against the walls table (2026-09-29)', function (
     expect(out[1].venueId).toBe(null)
     expect(out[1].location).toBe('My loft wall')
     expect(out[2].venueId).toBeUndefined()   // only climb sessions are looked at
+  })
+})
+
+describe('illness detail stays on the device (illness detail spec)', function () {
+  beforeEach(function () { mem = {} })
+
+  it('moves an Ill note off the synced period on load, and never syncs the detail', async function () {
+    mem.il_offPeriods = JSON.stringify([{ id: 'a', kind: 'ill', start: '2026-12-01', end: null, note: 'flu' }])
+    var d = Storage.load()
+    expect(d.offPeriods[0].note).toBeNull()
+    expect(d.offPeriodDetails).toEqual({ a: { what: null, hit: null, note: 'flu' } })
+    expect(JSON.parse(mem.il_offPeriods)[0].note).toBeNull()
+    expect(JSON.parse(mem.il_offPeriodDetails).a.note).toBe('flu')
+    Storage.updatePublicProfile = function () { return Promise.resolve() }
+    Storage.syncToFirestore('u1')
+    expect(lastPayload.offPeriods[0]).toEqual({ id: 'a', kind: 'ill', start: '2026-12-01', end: null, note: null })
+    expect('offPeriodDetails' in lastPayload).toBe(false)
+    expect(JSON.stringify(lastPayload)).not.toContain('flu')
+  })
+
+  it('splits a cloud copy that still carries a note, and prunes details of deleted periods', function () {
+    mem.il_offPeriodDetails = JSON.stringify({ gone: { what: 'cold', hit: null, note: null } })
+    var cloud = { offPeriods: [{ id: 'a', kind: 'injured', start: '2026-12-01', end: null, note: 'ankle' }] }
+    expect(Storage.cloudHasLocalNotes(cloud)).toBe(true)
+    Storage.mergeFromCloud(cloud)
+    expect(JSON.parse(mem.il_offPeriods)[0].note).toBeNull()
+    expect(JSON.parse(mem.il_offPeriodDetails)).toEqual({ a: { what: null, hit: null, note: 'ankle' } })
+    expect(Storage.cloudHasLocalNotes({ offPeriods: JSON.parse(mem.il_offPeriods) })).toBe(false)
   })
 })
