@@ -271,27 +271,18 @@ chart it was indenting. That diagnosis still stands; only the replacement change
 ### The mark
 
 `WidgetMark.jsx` is the only place the shape is decided — nine cards, one component, so "same in
-style" is enforced by construction rather than by remembering. It has two halves because the mark
-does:
+style" is enforced by construction rather than by remembering. The icon sits **inline at the head of
+the headline row**. Inline, not in a column, is the whole point: it costs the width of an icon and
+nothing below the headline is indented at all.
 
-- `WidgetMark` — the icon, **inline at the head of the headline row**. Inline, not in a column, is
-  the whole point: it costs the width of an icon and nothing below the headline is indented at all.
-- `WidgetEdge` — an optional card-level flourish, absolutely positioned. The card supplies
-  `position: relative` and nothing else.
+The look is the **chip**: the icon in a 22px rounded tile of its own accent at 12% alpha. Identical
+geometry on every card; only the icon and the colour change.
 
-A `VARIANT` switch at the top of the file chooses the look. **Current: `chip`** — the icon sits in a
-22px rounded tile of its own accent at 12% alpha. Identical geometry on every card; only the icon and
-the colour change.
-
-The three alternatives are kept live in the same file, one word apart, because the choice is taste
-and taste changes:
-
-| `VARIANT` | Look |
-|---|---|
-| `chip` | icon in a rounded tile of accent tint *(current)* |
-| `spine` | bare icon, plus a 3px accent bar down the card's left edge |
-| `rule` | bare icon, plus a 3px accent bar across the card's top edge |
-| `bare` | the accent-coloured icon and nothing else |
+Three alternatives used to sit in the same file behind a `VARIANT` switch — `spine` (a 3px accent bar
+down the card's left edge), `rule` (the same across the top) and `bare` (the icon alone) — with a
+`WidgetEdge` component on every card that drew the bars. The switch stayed on `chip`, so they never
+drew, and they were deleted as dead code on 2026-12-19 (BTL-B143). The stripe is in git history
+(`WidgetMark.jsx` at 6d77b69) if an accent edge on each card (BTL-B165) is taken up.
 
 ### What was tried and rejected
 

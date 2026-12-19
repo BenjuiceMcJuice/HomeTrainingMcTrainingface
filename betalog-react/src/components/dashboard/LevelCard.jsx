@@ -3,7 +3,7 @@ import { LEVEL_COLOR, gradeColor, gradeLevel } from '../../lib/stats'
 import { GRADE_WINDOW_DAYS, describeDaysAgo } from '../../lib/goals'
 import { barlow } from '../../lib/utils'
 import WidgetShell from './WidgetShell'
-import WidgetMark, { WidgetEdge } from './WidgetMark'
+import WidgetMark from './WidgetMark'
 import useWidgetWindow from '../../hooks/useWidgetWindow'
 import { GradeChart, Legend } from './GradeChart'
 import ScoreDots from '../ui/ScoreDots'
@@ -88,7 +88,6 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
             for rope, matching the icon inside it, so the two climbing cards
             read apart at a glance. The level colour would fight the icon and
             is already spelled out in the word beside it. */}
-        <WidgetEdge accent={accent} />
         <WidgetShell widgetKey={widgetKey} editMode={editMode} header={
           <>
           {/* The headline is the level as a badge and the grade it comes from

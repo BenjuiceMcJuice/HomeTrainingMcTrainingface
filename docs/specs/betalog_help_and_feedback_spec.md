@@ -71,7 +71,7 @@ obvious in a second.
 ### 3.3 The Help sheet
 
 A slide-up sheet in the house pattern (fixed overlay, white rounded panel from the bottom, as
-`SettingsSheet` and `FriendsSheet`). Contents, top to bottom:
+`SettingsSheet`). Contents, top to bottom:
 
 | Row | Copy | Action |
 |---|---|---|

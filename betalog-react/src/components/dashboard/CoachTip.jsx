@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { MessageCircle } from 'lucide-react'
 import { todayStr } from '../../lib/stats'
 import { barlow } from '../../lib/utils'
-import WidgetMark, { WidgetEdge } from './WidgetMark'
+import WidgetMark from './WidgetMark'
 import { getPersona, buildContext, askCoach, coachErrorMessage } from '../../lib/coach'
 
 const TIP_CACHE_KEY = 'il_coach_tip'
@@ -71,7 +71,6 @@ export default function CoachTip({ sessions, profile, config, goals, weightLog, 
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-2.5 flex items-start gap-2 relative">
         {/* The persona's colour is the mark; the tip itself no longer wraps
             against a 26px gutter it was never using. */}
-        <WidgetEdge accent={shown.color} />
         <div className="flex-1 min-w-0">
           <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#6b7189] mb-0.5" style={barlow}>
             <WidgetMark icon={MessageCircle} accent={shown.color} size={13} />

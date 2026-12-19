@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import WidgetShell from './WidgetShell'
-import WidgetMark, { WidgetEdge } from './WidgetMark'
+import WidgetMark from './WidgetMark'
 import BarTimeline from './BarTimeline'
 import { HeartPulse } from 'lucide-react'
 import { filterSessionsByDays, buildValueTimeline, WINDOW_BUCKET_MODE, estimateSessionKcalMid, sortWeightsDesc } from '../../lib/stats'
@@ -97,7 +97,6 @@ export default function CardioStatsCard({ sessions, weightEntries, profileWeight
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
-        <WidgetEdge accent="#0d9488" />
         <WidgetShell widgetKey="cardioStats" editMode={editMode} header={
           <div className="flex items-baseline gap-1.5">
             <WidgetMark icon={HeartPulse} accent="#0d9488" />

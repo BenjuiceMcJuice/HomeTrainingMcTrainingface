@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { Wine, ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import WidgetShell from './WidgetShell'
-import WidgetMark, { WidgetEdge } from './WidgetMark'
+import WidgetMark from './WidgetMark'
 import { calcAlcoholFreeStreak, buildAlcoholTimeline, WINDOW_BUCKET_MODE } from '../../lib/stats'
 import { barlow } from '../../lib/utils'
 import useWidgetWindow from '../../hooks/useWidgetWindow'
@@ -150,7 +150,6 @@ export default function AlcoholFreeCard({ drinkEntries, editMode }) {
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
-        <WidgetEdge accent={ACCENT} />
         <WidgetShell widgetKey="alcoholFree" editMode={editMode} header={
           <div className="flex items-baseline gap-1.5">
             <WidgetMark icon={Wine} accent={ACCENT} />

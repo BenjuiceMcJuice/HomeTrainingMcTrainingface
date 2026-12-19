@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Gauge } from 'lucide-react'
 import WidgetShell from './WidgetShell'
-import WidgetMark, { WidgetEdge } from './WidgetMark'
+import WidgetMark from './WidgetMark'
 import ScoreDial from './ScoreDial'
 import { buildWeeklyScore, biggestGain } from '../../lib/weeklyScore'
 import { todayStr } from '../../lib/stats'
@@ -130,7 +130,6 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
-        <WidgetEdge accent={band.color} />
         <WidgetShell widgetKey="shameometer" editMode={editMode} preview={
           <Preview week={week} prevScore={prev.score} band={band} />
         } header={function (collapsed) { return (

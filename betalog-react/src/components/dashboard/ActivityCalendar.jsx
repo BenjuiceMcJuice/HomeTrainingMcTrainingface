@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import WidgetShell from './WidgetShell'
-import WidgetMark, { WidgetEdge } from './WidgetMark'
+import WidgetMark from './WidgetMark'
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 import { todayStr, describeDay } from '../../lib/stats'
 import { barlow, jsToScheduleDay } from '../../lib/utils'
@@ -142,7 +142,6 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] overflow-hidden relative">
-        <WidgetEdge accent="#6b7189" />
 
         <WidgetShell
           widgetKey="activityCalendar"

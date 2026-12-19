@@ -117,7 +117,7 @@ betalog-react/                 The active React app
       layout/Nav.jsx           Bottom nav (mobile) + top nav (desktop)
       dashboard/               Widget cards, WidgetShell (collapse), WidgetPicker (edit mode)
       layout/HelpSheet.jsx     Help sheet — the guide and the feedback widget, from the HELP chip
-      friends/FriendsSheet.jsx LEGACY — unused since 2026-05-19, FriendsScreen replaced it; deleting it is BTL-B143
+      friends/FriendsScreen.jsx Friends — the boards, a friend's page, Manage (code, add)
       log/                     GymLogSheet, ClimbLogger, VenuePicker (the location field, both loggers and the comp editor), HangboardTimer, etc.
       routines/                RoutineModal, HangRoutineModal, ScheduleCard
         schedule/PushReminders.jsx      Web push setup (Plan > Schedule)
