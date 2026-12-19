@@ -13,6 +13,7 @@ import { SessionFeel, SessionDateRow } from './SessionFooter'
 import { FEEL_NEEDED, saveLabel } from '../../lib/sessionFeel'
 import useDiscardGuard from '../../hooks/useDiscardGuard'
 import ConfirmDialog from '../ui/ConfirmDialog'
+import { localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -71,7 +72,7 @@ var SHOWS_QUANTITY = { swim: true, run: true, cycle: true, walk: true }
 // ---------------------------------------------------------------------------
 
 function todayISO() {
-  return new Date().toISOString().slice(0, 10)
+  return localToday()
 }
 
 // ---------------------------------------------------------------------------

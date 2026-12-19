@@ -195,13 +195,6 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
 
       {/* Ranked list */}
       <div className="flex-1 overflow-y-auto px-4 pb-6">
-        {ranked.length <= 1 && !ranked[0] && (
-          <div className="text-center py-16">
-            <p className="text-sm text-[#7a8299]">No friends yet</p>
-            <p className="text-[12px] text-[#7a8299] mt-1">Tap the settings icon to add friends</p>
-          </div>
-        )}
-
         <div className="flex flex-col gap-2">
           {ranked.map(function (person, idx) {
             var stats = discipline === 'boulder' ? person.boulderLevel : person.ropeLevel
@@ -325,6 +318,23 @@ function LeaderboardView({ entries, discipline, onDisciplineChange, board, onBoa
             )
           })}
         </div>
+
+        {/* Only you on the board. `ranked` always holds your own row, so the
+            old `ranked.length <= 1 && !ranked[0]` test never fired and a new
+            account got no hint how to add anyone (BTL-B140). */}
+        {!entries.some(function (e) { return !e.isMe }) && (
+          <div className="text-center py-10">
+            <p className="text-sm text-[#6b7189]">No friends yet</p>
+            <p className="text-[12px] text-[#6b7189] mt-1">Swap friend codes to see each other here.</p>
+            <button
+              onClick={onManage}
+              className="mt-3 px-4 py-2 rounded-xl text-sm font-bold text-white bg-[#4f7ef8]"
+              style={barlow}
+            >
+              Add a friend
+            </button>
+          </div>
+        )}
       </div>
     </>
   )
@@ -743,8 +753,8 @@ export default function FriendsScreen({ open, onClose, userId, data }) {
   function handleAdd() {
     if (!codeInput.trim() || adding) return
     setAdding(true); setAddSuccess(false)
-    addFriend(codeInput).then(function () {
-      if (!error) { setCodeInput(''); setAddSuccess(true); setTimeout(function () { setAddSuccess(false) }, 2000) }
+    addFriend(codeInput).then(function (added) {
+      if (added) { setCodeInput(''); setAddSuccess(true); setTimeout(function () { setAddSuccess(false) }, 2000) }
       setAdding(false)
     }).catch(function () { setAdding(false) })
   }

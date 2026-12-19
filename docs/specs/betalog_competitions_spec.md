@@ -307,6 +307,10 @@ the card is open, for voids.
 - Tapping a **closed** one shows the card read-only with the placing and the voids, plus the
   session's notes editable. Delete is allowed and removes the session from the log only; the
   result stands in the comp. The climb editor never opens on a comp session.
+- Delete also comes back when the comp can no longer close: once History finds its document gone
+  (the organiser deleted it — the session is marked `gone`, closed, and shows *The organiser deleted
+  this comp* instead of the card link), or a week after its date if nobody ever tapped *Close*.
+  `sessionDeletable` in `lib/competition.js` (BTL-B138).
 - The CSV export gains `compCode` on each climb row.
 
 ---

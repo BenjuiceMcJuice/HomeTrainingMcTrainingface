@@ -11,6 +11,7 @@ import GripDiagram from './GripDiagram'
 import Layer from '../ui/Layer'
 import { SessionFeel, SessionDateRow } from './SessionFooter'
 import { FEEL_NEEDED } from '../../lib/sessionFeel'
+import { localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Audio — Web Audio API synthesis, no files needed
@@ -206,7 +207,7 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
   const [paused,      setPaused]      = useState(false)
   const [difficulty,  setDifficulty]  = useState(null)
   const [notes,       setNotes]       = useState('')
-  const [date,        setDate]        = useState(() => new Date().toISOString().slice(0, 10))
+  const [date,        setDate]        = useState(() => localToday())
   const [error,       setError]       = useState(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
 
@@ -250,7 +251,7 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
     setPaused(false)
     setDifficulty(null)
     setNotes('')
-    setDate(new Date().toISOString().slice(0, 10))
+    setDate(localToday())
     setError(null)
     setConfirmOpen(false)
     return cleanup  // cleanup if routine/open changes mid-session

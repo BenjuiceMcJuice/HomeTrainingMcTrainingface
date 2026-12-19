@@ -16,6 +16,7 @@ import ScoreDots from '../ui/ScoreDots'
 import PyramidChart from '../ui/PyramidChart'
 import GradeTargetPicker from './GradeTargetPicker'
 import Layer from '../ui/Layer'
+import { localIso, localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Config
@@ -463,7 +464,7 @@ function GoalSheet({ open, onClose, editGoal, preset, onSave, currentWeight, hei
       setTarget(preset ? preset.target : '')
       setKind(preset && preset.kind ? preset.kind : 'send')
       var d = new Date(); d.setMonth(d.getMonth() + 3)
-      setTargetDate(d.toISOString().slice(0, 10))
+      setTargetDate(localIso(d))
     }
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -709,7 +710,7 @@ function GoalSheet({ open, onClose, editGoal, preset, onSave, currentWeight, hei
               className="w-full px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white focus:outline-none focus:border-[#4f7ef8] transition-colors"
               value={targetDate}
               onChange={function (e) { setTargetDate(e.target.value) }}
-              min={new Date().toISOString().slice(0, 10)}
+              min={localToday()}
             />
           </div>
 

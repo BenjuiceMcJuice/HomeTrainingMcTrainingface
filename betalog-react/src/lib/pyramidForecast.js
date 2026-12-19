@@ -46,6 +46,7 @@
 
 import { paceReference, gradeTimeline } from './gradeGoalScore'
 import { OWN_SENDS } from './pyramid'
+import { localIso, localToday } from './dates'
 
 /** Days in an average month, for turning a rate into a readable one. */
 var DAYS_PER_MONTH = 30.44
@@ -56,7 +57,7 @@ var MAX_PROJECTION_DAYS = 365 * 3
 function shiftDate(iso, days) {
   var d = new Date(iso + 'T12:00:00')
   d.setDate(d.getDate() + days)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 function daysBetween(fromIso, toIso) {
@@ -146,7 +147,7 @@ export function fillRate(opts) {
 
   var span = win
   if (o.firstDate) {
-    var today = o.todayIso || new Date().toISOString().slice(0, 10)
+    var today = o.todayIso || localToday()
     span = Math.min(win, Math.max(MIN_RATE_DAYS, daysBetween(o.firstDate, today)))
   }
   return {
@@ -203,7 +204,7 @@ export function forecastReady(opts) {
   var o = opts || {}
   if (!o.readiness) return null
 
-  var today     = o.todayIso || new Date().toISOString().slice(0, 10)
+  var today     = o.todayIso || localToday()
   var shortfall = baseShortfall(o.readiness)
   var pyr       = o.pyramid || {}
   var rate      = fillRate({
@@ -359,7 +360,7 @@ export function looseDate(iso, todayIso) {
   var d     = new Date(iso + 'T12:00:00')
   var day   = d.getDate()
   var part  = day <= 10 ? 'early ' : day <= 20 ? 'mid-' : 'late '
-  var today = todayIso || new Date().toISOString().slice(0, 10)
+  var today = todayIso || localToday()
   var year  = d.getFullYear() === new Date(today + 'T12:00:00').getFullYear() ? '' : ' ' + d.getFullYear()
   return part + MONTHS[d.getMonth()] + year
 }
@@ -516,7 +517,7 @@ export function forecastAtPlannedRate(opts) {
   if (!o.readiness) return null
   if (o.measuredPerDay >= perDay) return null
 
-  var today     = o.todayIso || new Date().toISOString().slice(0, 10)
+  var today     = o.todayIso || localToday()
   // An own goal's target row rides the same plan: the planned sessions fill
   // the base and then the row, at the same assumed sends per session.
   var shortfall = baseShortfall(o.readiness) + (o.ownShortfall || 0)
@@ -651,7 +652,7 @@ export function readGradeGoal(opts) {
     return { forecast: null, forecastLine: null, stepsLine: null, basisLine: null, planLine: null, mark: null }
   }
 
-  var today    = o.todayIso || new Date().toISOString().slice(0, 10)
+  var today    = o.todayIso || localToday()
   var deadline = o.deadlineIso || null
   var forecast = forecastReady({
     pyramid:     o.pyramid,

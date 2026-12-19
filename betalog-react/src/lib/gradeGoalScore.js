@@ -40,6 +40,7 @@ import {
   V_GRADES, FRENCH_GRADES, calcDisciplineStats, gradeLevel, shiftDate, daysBetween,
   countDisciplineSessions, MIN_WINDOW_SESSIONS,
 } from './stats'
+import { localToday } from './dates'
 
 /** Window used to read a consistent grade — matches the Dashboard's 90d view. */
 var WINDOW_DAYS = 90
@@ -172,7 +173,7 @@ function consistentGradeAt(sessions, disciplines, system, asOfIso, windowDays) {
  * }}
  */
 function gradeTimeline(sessions, disciplines, system, todayIso) {
-  var today = todayIso || new Date().toISOString().slice(0, 10)
+  var today = todayIso || localToday()
   var list  = (sessions || []).filter(function (s) { return s && s.type === 'climb' && s.date })
   var blank = { points: [], runs: [], jumps: [], medianDaysPerStep: null, fastestDaysPerStep: null }
   if (!list.length) return blank

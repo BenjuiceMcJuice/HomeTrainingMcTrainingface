@@ -5,6 +5,7 @@ import {
   getCurrentValue, getCurrentValueDetail, calcGoalProgress, goalMet, goalEvidence,
   goalKind, goalKindLabel, describeAchievedBy,
 } from '../lib/goals'
+import { localToday } from '../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Pure helpers — the maths lives in lib/goals.js so non-React callers (the AI
@@ -32,7 +33,7 @@ export default function useGoals() {
   // against a send already in the log sat unachieved until the next session
   // was saved. Safe to include — a pass that ticks nothing off sets nothing.
   useEffect(function () {
-    var today   = new Date().toISOString().slice(0, 10)
+    var today   = localToday()
     var changed = false
     var next = goals.map(function (g) {
       if (g.achieved) return g

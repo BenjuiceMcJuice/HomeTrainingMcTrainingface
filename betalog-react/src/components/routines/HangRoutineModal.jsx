@@ -29,6 +29,10 @@ export const GRIP_TYPE_OPTS = [
   { value: 'drag',       label: 'Drag' },
 ]
 
+// The edge a new grip starts on — one value for the routine editor, the hang
+// logger and the session edit sheet (BTL-B142: they had 30mm and 20mm).
+export const DEFAULT_EDGE = '20mm'
+
 export const EDGE_OPTS = [
   { value: '',             label: '—' },
   { value: '8mm',          label: '8mm' },
@@ -38,6 +42,7 @@ export const EDGE_OPTS = [
   { value: '18mm',         label: '18mm' },
   { value: '20mm',         label: '20mm' },
   { value: '25mm',         label: '25mm' },
+  { value: '30mm',         label: '30mm' },
   { value: '35mm',         label: '35mm' },
   { value: '40mm',         label: '40mm' },
   { value: 'Sloper',       label: 'Sloper' },
@@ -73,8 +78,8 @@ export function defaultGrip() {
     fingers:    '4 Finger',
     gripType:   'half-crimp',
     grip:       'half-crimp',           // legacy field — kept for storage compat
-    edgeSize:   '30mm',
-    gripName:   '4 Finger · Half Crimp · 30mm',
+    edgeSize:   DEFAULT_EDGE,
+    gripName:   '4 Finger · Half Crimp · ' + DEFAULT_EDGE,
     activeSecs: 7,
     restSecs:   3,
     setRest:    180,

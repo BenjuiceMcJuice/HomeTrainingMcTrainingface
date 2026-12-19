@@ -51,6 +51,7 @@ import {
   pyramidShapeFor, buildPyramid, baseGrade, pyramidReadiness, describePyramidBasis,
   PYRAMID_WINDOW_DAYS,
 } from './pyramid'
+import { localToday } from './dates'
 
 /**
  * The window a grade goal measures "currently" over.
@@ -422,7 +423,7 @@ export function goalEvidence(goal, sessions, weightLog, todayIso) {
   var none = { met: false, by: null }
   if (!goal) return none
   var shape = pyramidShapeFor(goal.type)
-  var today = todayIso || new Date().toISOString().slice(0, 10)
+  var today = todayIso || localToday()
 
   if (shape) {
     var ladder = shape.system === 'v' ? V_GRADES : FRENCH_GRADES

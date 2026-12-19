@@ -15,6 +15,7 @@ import { buildLines, runningCacheName } from '../../lib/buildInfo'
 import { climbsToCsv, csvFilename } from '../../lib/climbCsv'
 import { GROQ_MODEL, GROQ_ENDPOINT, CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, CLAUDE_KEY_PREFIX, testClaudeKey, isClaudeModel } from '../../lib/coach'
 import Layer from '../ui/Layer'
+import { localToday } from '../../lib/dates'
 
 const labelCls = 'text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-1'
 const inputCls = 'w-full px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors'
@@ -321,7 +322,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
     const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' })
     const url  = URL.createObjectURL(blob)
     const a    = document.createElement('a')
-    a.href = url; a.download = 'betalog-export-' + new Date().toISOString().slice(0, 10) + '.json'
+    a.href = url; a.download = 'betalog-export-' + localToday() + '.json'
     a.click(); URL.revokeObjectURL(url)
   }
 

@@ -6,6 +6,7 @@ import { SessionDateRow } from './SessionFooter'
 import { saveLabel } from '../../lib/sessionFeel'
 import useDiscardGuard from '../../hooks/useDiscardGuard'
 import ConfirmDialog from '../ui/ConfirmDialog'
+import { localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -32,7 +33,7 @@ var accent = '#2a9d5c'
 // ---------------------------------------------------------------------------
 
 function todayISO() {
-  return new Date().toISOString().slice(0, 10)
+  return localToday()
 }
 
 function calcUnits(volumeMl, abv, quantity) {

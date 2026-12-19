@@ -247,8 +247,8 @@ function DetailsSection({ comp, set, frozen, phase }) {
             <p className="text-sm font-bold text-[#1a1d2e]" style={barlow}>End scoring automatically</p>
             <p className="text-[12px] text-[#6b7189]">
               {comp.autoClose === false
-                ? 'Off — scoring runs until you close the comp.'
-                : comp.endAt ? 'Cards stop taking goes at ' + comp.endAt + ' and the comp closes. Change the end time to extend it.' : 'Set an end time to use this.'}
+                ? 'Off — scoring runs until you tap End scoring now on Manage.'
+                : comp.endAt ? 'Cards stop taking goes at ' + comp.endAt + ' and the comp moves to judging. Results go out when you close it from Manage. Change the end time to extend it.' : 'Set an end time to use this.'}
             </p>
           </div>
           <Toggle on={comp.autoClose !== false} disabled={endLocked} onChange={function (on) { set({ autoClose: on }) }} label="End scoring automatically" />

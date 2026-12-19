@@ -9,7 +9,8 @@ import GymLogSheet from './GymLogSheet'
 import ClimbEditSheet from './ClimbEditSheet'
 import HangboardEditSheet from './HangboardEditSheet'
 import CardioLogSheet from './CardioLogSheet'
-import { placingText } from '../../lib/competition'
+import { placingText, sessionDeletable } from '../../lib/competition'
+import { localToday } from '../../lib/dates'
 import Layer from '../ui/Layer'
 
 // ---------------------------------------------------------------------------
@@ -467,9 +468,11 @@ export default function SessionDetailSheet({ session, open, onClose }) {
 
   // A competition scorecard is edited on the scorecard, never in the climb
   // editor (its climbs are derived from the card), and cannot be deleted
-  // while the comp is live — the card is the entry (spec §7).
+  // while the comp is live — the card is the entry (spec §7). Free once it
+  // closes, its organiser deletes it, or a week after (BTL-B138).
   var isComp  = !!session.comp
-  var compLive = isComp && session.comp.status !== 'closed'
+  var compGone = isComp && !!session.comp.gone
+  var compLive = isComp && !sessionDeletable(session, localToday())
   // An open session goes back to the logger it is still being logged in,
   // where Done closes it with a feel (BTL-B109) — not to the edit sheet.
   var isOpen  = isOpenSession(session)
@@ -526,7 +529,9 @@ export default function SessionDetailSheet({ session, open, onClose }) {
           {/* Footer */}
           <div className="shrink-0 border-t border-[#e5e7ef] bg-white px-4 pt-3 pb-6 flex gap-2">
             {/* Edit — or, for a comp session, the scorecard */}
-            {isComp ? (
+            {compGone ? (
+              <span className="text-[12px] text-[#6b7189] self-center" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>The organiser deleted this comp</span>
+            ) : isComp ? (
               <Link
                 to={'/comp/' + session.comp.code + '/card'}
                 onClick={onClose}

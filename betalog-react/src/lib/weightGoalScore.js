@@ -52,6 +52,7 @@
 
 import { assessWeightGoalRate, weeklyLossLimit } from './weightRate'
 import { SCORE_LABEL, SCORE_COLOR, scoreFromPenalty, topReasons } from './goalScore'
+import { localIso, localToday } from './dates'
 
 /** Energy in a kg of body fat. The 3,500 kcal/lb rule, in metric. */
 var KCAL_PER_KG_FAT = 7700
@@ -176,7 +177,7 @@ function demonstratedLossRate(entries, windowDays, historyDays) {
   var limit = historyDays === undefined ? MAX_HISTORY_DAYS : historyDays
   if (limit !== null && list.length > 0) {
     var newest = list[list.length - 1].date
-    var floor  = new Date(new Date(newest + 'T00:00:00') - limit * 86400000).toISOString().slice(0, 10)
+    var floor  = localIso(new Date(newest + 'T12:00:00') - limit * 86400000)
     list = list.filter(function (e) { return e.date >= floor })
   }
 
@@ -209,8 +210,8 @@ function demonstratedLossRate(entries, windowDays, historyDays) {
  */
 function recentTrend(entries, days, todayIso) {
   var span  = days || 30
-  var today = todayIso || new Date().toISOString().slice(0, 10)
-  var cutoff = new Date(new Date(today + 'T00:00:00') - span * 86400000).toISOString().slice(0, 10)
+  var today = todayIso || localToday()
+  var cutoff = localIso(new Date(today + 'T12:00:00') - span * 86400000)
 
   var list = (entries || [])
     .filter(function (e) { return e && e.date && e.date >= cutoff && e.date <= today && num(e.weight) !== null })
@@ -261,7 +262,7 @@ function scoreWeightGoal(opts) {
   var goal    = o.goal || {}
   var current = num(o.currentKg)
   var target  = num(goal.target)
-  var today   = o.todayIso || new Date().toISOString().slice(0, 10)
+  var today   = o.todayIso || localToday()
 
   var rate = assessWeightGoalRate({
     currentKg: current, targetKg: target, targetDate: goal.targetDate, todayIso: today,

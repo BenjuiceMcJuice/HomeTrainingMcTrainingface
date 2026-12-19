@@ -1,3 +1,4 @@
+import { localToday } from './dates'
 /**
  * Pure helpers for schedule reminders.
  *
@@ -126,7 +127,7 @@ export function withReminderTimes(entry, times, tz, todayIso) {
   next.tz = tz === undefined ? localTimeZone() : tz
   if (!next.tz) delete next.tz
   if (!next.remindFrom) {
-    next.remindFrom = firstMatchingDay(next.days, todayIso || new Date().toISOString().slice(0, 10))
+    next.remindFrom = firstMatchingDay(next.days, todayIso || localToday())
   }
   return next
 }

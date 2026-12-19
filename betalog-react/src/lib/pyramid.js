@@ -52,6 +52,7 @@
  */
 
 import { V_GRADES, FRENCH_GRADES, shiftDate } from './stats'
+import { localToday } from './dates'
 
 /**
  * Sends wanted at the target grade and each grade below it, from the coaching
@@ -230,7 +231,7 @@ function pyramidShapeFor(type) {
 function buildPyramid(opts) {
   var o      = opts || {}
   var order  = ladderFor(o.system)
-  var today  = o.todayIso || new Date().toISOString().slice(0, 10)
+  var today  = o.todayIso || localToday()
   var days   = o.windowDays === undefined ? PYRAMID_WINDOW_DAYS : o.windowDays
   var cap    = o.capPerSession === undefined ? MAX_SENDS_PER_SESSION : o.capPerSession
   var from   = shiftDate(today, -days)

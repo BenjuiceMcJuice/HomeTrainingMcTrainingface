@@ -1,3 +1,4 @@
+import { localIso, localToday } from './dates'
 /**
  * BetaLog — Shared stats utilities
  *
@@ -72,7 +73,7 @@ function gradeColor(grade, system) {
 function filterSessionsByDays(sessions, days) {
   var cutoff = new Date()
   cutoff.setDate(cutoff.getDate() - days)
-  var cutoffStr = cutoff.toISOString().slice(0, 10)
+  var cutoffStr = localIso(cutoff)
   return sessions.filter(function (s) { return s.date >= cutoffStr })
 }
 
@@ -191,7 +192,7 @@ function calcDisciplineStats(sessions, disciplines, gradeOrder, system) {
 // ---------------------------------------------------------------------------
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localToday()
 }
 
 /**
@@ -202,7 +203,7 @@ function mondayOf(dateStr) {
   var day = d.getDay()
   var diff = day === 0 ? 6 : day - 1
   d.setDate(d.getDate() - diff)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 /**
@@ -211,7 +212,7 @@ function mondayOf(dateStr) {
 function shiftDate(dateStr, days) {
   var d = new Date(dateStr + 'T12:00:00')
   d.setDate(d.getDate() + days)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 /**
@@ -220,7 +221,7 @@ function shiftDate(dateStr, days) {
 function shiftMonth(dateStr, months) {
   var d = new Date(dateStr.slice(0, 7) + '-01T12:00:00')
   d.setMonth(d.getMonth() + months)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 /**
@@ -244,7 +245,7 @@ function calcBestWeekStreak(weekSet) {
   for (var i = 1; i < mondays.length; i++) {
     var prev = new Date(mondays[i - 1] + 'T12:00:00')
     prev.setDate(prev.getDate() + 7)
-    if (prev.toISOString().slice(0, 10) === mondays[i]) {
+    if (localIso(prev) === mondays[i]) {
       run++
       if (run > best) best = run
     } else {
@@ -273,7 +274,7 @@ function calcWeeklyStreak(sessions) {
   if (!weekSet[check]) {
     var d = new Date(check + 'T12:00:00')
     d.setDate(d.getDate() - 7)
-    check = d.toISOString().slice(0, 10)
+    check = localIso(d)
     if (!weekSet[check]) return { current: 0, best: calcBestWeekStreak(weekSet) }
   }
 
@@ -281,7 +282,7 @@ function calcWeeklyStreak(sessions) {
     current++
     var prev = new Date(check + 'T12:00:00')
     prev.setDate(prev.getDate() - 7)
-    check = prev.toISOString().slice(0, 10)
+    check = localIso(prev)
   }
 
   return { current: current, best: Math.max(current, calcBestWeekStreak(weekSet)) }
@@ -682,10 +683,10 @@ function calcAlcoholFreeStreak(drinkLog) {
 
   var streak = 0
   var d = new Date()
-  if (!drinkDates[d.toISOString().slice(0, 10)]) {
+  if (!drinkDates[localIso(d)]) {
     d.setDate(d.getDate() - 1)
     while (true) {
-      var dateStr = d.toISOString().slice(0, 10)
+      var dateStr = localIso(d)
       if (drinkDates[dateStr]) break
       streak++
       d.setDate(d.getDate() - 1)

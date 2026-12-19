@@ -13,6 +13,7 @@ import { GOAL_META } from '../components/goals/GoalsSection'
 import { Scale, Droplets, Check, X } from 'lucide-react'
 import { getMETRange, estimateCalories, getPaceMET, getSwimKcalRange, deriveSessionMetres } from '../lib/stats'
 import { goalKindLabel, describeAchievedBy } from '../lib/goals'
+import { localIso, localToday } from '../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Date grouping helpers
@@ -49,13 +50,13 @@ function enrichCardioKcal(session, weightEntries, profileWeight) {
 }
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localToday()
 }
 
 function yesterdayStr() {
   var d = new Date()
   d.setDate(d.getDate() - 1)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 function groupLabel(dateStr) {

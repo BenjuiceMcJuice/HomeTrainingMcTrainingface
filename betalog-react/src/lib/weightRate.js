@@ -1,3 +1,4 @@
+import { localToday } from './dates'
 /**
  * BetaLog — how fast a weight goal asks you to move, and whether that is sane.
  *
@@ -84,7 +85,7 @@ function weeklyLossLimit(bodyKg) {
 function daysUntil(isoDate, todayIso) {
   if (!isoDate) return null
   var end   = new Date(isoDate + 'T00:00:00')
-  var start = new Date((todayIso || new Date().toISOString().slice(0, 10)) + 'T00:00:00')
+  var start = new Date((todayIso || localToday()) + 'T00:00:00')
   if (isNaN(end.getTime()) || isNaN(start.getTime())) return null
   return Math.round((end - start) / 86400000)
 }
