@@ -14,6 +14,7 @@
 
 import { getCurrentValueDetail as getGoalCurrentValueDetail, calcGoalProgress } from './goals'
 import { periodsSince, offKindLabel, detailLabels, periodNote } from './offPeriods'
+import { localIso, localToday } from './dates'
 
 // ---------------------------------------------------------------------------
 // Personas
@@ -75,7 +76,7 @@ export function capNote(note) {
 function iso(daysBack) {
   var d = new Date()
   d.setDate(d.getDate() - daysBack)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 // A repeat says what it is in the line itself — "2x V4 repeat (already sent)"
@@ -105,7 +106,7 @@ function goalLines(sessions, goals, weightLog) {
   var active = (goals || []).filter(function (g) { return !g.achieved })
   if (active.length === 0) return []
 
-  var today = new Date().toISOString().slice(0, 10)
+  var today = localToday()
   var lines = ['', 'GOALS:']
   active.forEach(function (g) {
     var detail   = getGoalCurrentValueDetail(g.type, sessions, weightLog || [])

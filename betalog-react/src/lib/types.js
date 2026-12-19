@@ -373,6 +373,7 @@
  * @property {CompScoring} scoring
  * @property {"live" | "closed"} status
  * @property {CompVoid[]} voids
+ * @property {boolean} [gone] - the comp document was deleted by its organiser; status is then "closed" (BTL-B138)
  */
 
 /**

@@ -4,7 +4,7 @@ import useSessions from '../../hooks/useSessions'
 import { uuid } from '../../lib/storage'
 import NumericStepper from '../ui/NumericStepper'
 import {
-  FINGERS_OPTS, GRIP_TYPE_OPTS, EDGE_OPTS,
+  FINGERS_OPTS, GRIP_TYPE_OPTS, EDGE_OPTS, DEFAULT_EDGE,
   gripDisplayName, HANG_WEIGHT,
 } from '../routines/HangRoutineModal'
 import Layer from '../ui/Layer'
@@ -12,6 +12,7 @@ import { SessionFeel, SessionDateRow } from './SessionFooter'
 import { FEEL_NEEDED } from '../../lib/sessionFeel'
 import useDiscardGuard from '../../hooks/useDiscardGuard'
 import ConfirmDialog from '../ui/ConfirmDialog'
+import { localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -70,7 +71,7 @@ function GripRow({ grip, onUpdate, onRemove }) {
         <div className="flex-1 min-w-0">
           <p className={labelCls} style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>Edge</p>
           <select
-            value={grip.edgeSize || '20mm'}
+            value={grip.edgeSize || DEFAULT_EDGE}
             onChange={function (e) {
               var es = e.target.value
               onUpdate({ edgeSize: es, gripName: gripDisplayName(grip.fingers || '4 Finger', grip.gripType || grip.grip, es) })
@@ -153,7 +154,7 @@ export default function HangboardEditSheet({ session, open, onClose, onSaved }) 
     }))
     setDifficulty(session.difficulty || null)
     setNotes(session.notes || '')
-    setDate(session.date || new Date().toISOString().slice(0, 10))
+    setDate(session.date || localToday())
     setError(null)
   }, [open, session])
 
@@ -178,8 +179,8 @@ export default function HangboardEditSheet({ session, open, onClose, onSaved }) 
         fingers:    '4 Finger',
         gripType:   'half-crimp',
         grip:       'half-crimp',
-        edgeSize:   '20mm',
-        gripName:   gripDisplayName('4 Finger', 'half-crimp', '20mm'),
+        edgeSize:   DEFAULT_EDGE,
+        gripName:   gripDisplayName('4 Finger', 'half-crimp', DEFAULT_EDGE),
         activeSecs: 10,
         restSecs:   5,
         sets:       3,

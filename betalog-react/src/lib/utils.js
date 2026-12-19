@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge"
+import { localIso } from './dates'
 
 export function cn(...inputs) {
   return twMerge(clsx(inputs));
@@ -10,7 +11,7 @@ export const barlow = { fontFamily: "'Barlow Condensed', sans-serif" }
 export const daysAgo = (n) => {
   const d = new Date()
   d.setDate(d.getDate() - n)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 export const capitalise = (str) => {

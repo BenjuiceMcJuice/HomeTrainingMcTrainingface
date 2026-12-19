@@ -1,13 +1,14 @@
 import { Flame, Dumbbell, TrendingUp } from 'lucide-react'
 import { calcWeeklyStreak } from '../../lib/stats'
 import { barlow } from '../../lib/utils'
+import { localIso } from '../../lib/dates'
 
 const weekStart = () => {
   const d = new Date()
   const day = d.getDay()
   const diff = day === 0 ? 6 : day - 1
   d.setDate(d.getDate() - diff)
-  return d.toISOString().slice(0, 10)
+  return localIso(d)
 }
 
 const calcWeekSessions = (sessions) => {

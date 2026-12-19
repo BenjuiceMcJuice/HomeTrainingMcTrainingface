@@ -10,6 +10,7 @@ import { SessionFeel, SessionDateRow } from './SessionFooter'
 import { FEEL_NEEDED, saveLabel } from '../../lib/sessionFeel'
 import useDiscardGuard from '../../hooks/useDiscardGuard'
 import ConfirmDialog from '../ui/ConfirmDialog'
+import { localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -223,7 +224,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
       )
       setDifficulty(initialSession.difficulty || null)
       setNotes(initialSession.notes || '')
-      setDate(initialSession.date || new Date().toISOString().slice(0, 10))
+      setDate(initialSession.date || localToday())
 
       var exerciseMap = {}
       data.exercises.forEach(function (e) { exerciseMap[e.id] = e })
@@ -247,7 +248,7 @@ export default function GymLogSheet({ source, open, onClose, onSaved, initialSes
 
     setDifficulty(null)
     setNotes('')
-    setDate(new Date().toISOString().slice(0, 10))
+    setDate(localToday())
 
     if (source.type === 'routine') {
       const routine = data.routines.find(function (r) { return r.id === source.id })

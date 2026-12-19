@@ -5,6 +5,7 @@ import {
   OFF_KINDS, ILL_WHAT, ILL_HIT, describePeriod, isOngoing, isLocalKind, offKindLabel,
   periodNote, periodProblem, periodsSince,
 } from '../../lib/offPeriods'
+import { localIso, localToday } from '../../lib/dates'
 
 var barlow   = { fontFamily: "'Barlow Condensed', sans-serif" }
 var inputCls = 'px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white focus:outline-none transition-colors'
@@ -87,7 +88,7 @@ export default function OffPeriodsCard({ accent }) {
 
   var labelCls = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-widest'
 
-  var today = new Date().toISOString().slice(0, 10)
+  var today = localToday()
 
   var [adding,     setAdding]     = useState(false)
   var [kind,       setKind]       = useState('')
@@ -103,7 +104,7 @@ export default function OffPeriodsCard({ accent }) {
 
   // A year back is plenty on screen; older periods stay in the log.
   var yearAgo = new Date(); yearAgo.setDate(yearAgo.getDate() - 365)
-  var shown = periodsSince(periods, yearAgo.toISOString().slice(0, 10))
+  var shown = periodsSince(periods, localIso(yearAgo))
 
   function openForm() {
     setKind(''); setStart(today); setOngoing(true); setEnd(today)

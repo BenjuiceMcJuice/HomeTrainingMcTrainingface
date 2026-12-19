@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Play } from 'lucide-react'
 import useSessions from '../../hooks/useSessions'
 import { openClimbSession, openGymSession, finishPatch, sessionVenue, sessionDayLabel, sessionAccent, gymSessionName, gymProgressLine } from '../../lib/sessions'
+import { localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // ContinueNotice — the open sessions, at the top of the Dashboard
@@ -34,7 +35,7 @@ function ContinueRow({ session }) {
   var navigate = useNavigate()
   var { updateSession } = useSessions()
 
-  var today = new Date().toISOString().slice(0, 10)
+  var today = localToday()
   // A session left open from another day says which day in place of the
   // venue — both do not fit on a phone.
   var gym    = session.type === 'gym'

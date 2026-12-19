@@ -117,9 +117,20 @@ describe('demonstratedLossRate — the history bound', () => {
     // against whatever the machine and its current load happen to be, and
     // still catches the regression the test is here for: unbounded is ~7x
     // slower, so anything under 3x means the bound has gone.
-    const elapsed = (fn) => { const t = Date.now(); fn(); return Date.now() - t }
-    const bounded   = elapsed(() => expect(demonstratedLossRate(log)).not.toBe(null))
-    const unbounded = elapsed(() => demonstratedLossRate(log, 28, null))
+    //
+    // BTL-B107: the bounded call used to run first and cold (JIT, first
+    // allocation), so on a loaded container it could take longer than the
+    // warm unbounded one — 678 ms vs 427 ms once. Both are warmed, then each
+    // is the best of three, so one stall on either side cannot decide it.
+    expect(demonstratedLossRate(log)).not.toBe(null)
+    demonstratedLossRate(log, 28, null)
+    const best = (fn) => {
+      let min = Infinity
+      for (let k = 0; k < 3; k++) { const t = performance.now(); fn(); min = Math.min(min, performance.now() - t) }
+      return min
+    }
+    const bounded   = best(() => demonstratedLossRate(log))
+    const unbounded = best(() => demonstratedLossRate(log, 28, null))
     expect(bounded * 3).toBeLessThan(unbounded)
   })
 })

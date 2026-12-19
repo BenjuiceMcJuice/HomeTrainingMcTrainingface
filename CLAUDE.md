@@ -73,6 +73,7 @@ betalog-react/                 The active React app
       googleSignIn.js          Google sign-in: which authDomain, popup or redirect, the redirect note (pure)
       storage.js               All localStorage + Firestore access
       stats.js                 Shared pure functions: grade stats, streaks, levels, public profile
+      dates.js                 localIso / localToday — an ISO day is the device's local day, never toISOString's UTC one (pure)
       pyramid.js               Grade pyramid model — tiers, readiness, base/working/project
       goals.js                 The one reader for "what grade you are" (currentReading) + goal progress
       hangTimer.js             Hangboard timer state machine + which cue sounds at which second (pure)

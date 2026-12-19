@@ -17,8 +17,9 @@ import HangboardTimer from '../components/log/HangboardTimer'
 import CardioLogSheet from '../components/log/CardioLogSheet'
 import DrinkLogSheet from '../components/log/DrinkLogSheet'
 import OffPeriodsCard from '../components/log/OffPeriodsCard'
-import { FINGERS_OPTS, GRIP_TYPE_OPTS, EDGE_OPTS, gripDisplayName, defaultGrip, HANG_WEIGHT } from '../components/routines/HangRoutineModal'
+import { FINGERS_OPTS, GRIP_TYPE_OPTS, EDGE_OPTS, DEFAULT_EDGE, gripDisplayName, defaultGrip, HANG_WEIGHT } from '../components/routines/HangRoutineModal'
 import NumericStepper from '../components/ui/NumericStepper'
+import { localToday } from '../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -293,7 +294,7 @@ const HANG_TABS = [
 function FreeHangSetup({ onStart }) {
   const [fingers,    setFingers]    = useState('4 Finger')
   const [gripType,   setGripType]   = useState('half-crimp')
-  const [edgeSize,   setEdgeSize]   = useState('20mm')
+  const [edgeSize,   setEdgeSize]   = useState(DEFAULT_EDGE)
   const [activeSecs, setActiveSecs] = useState(10)
   const [restSecs,   setRestSecs]   = useState(5)
   const [sets,       setSets]       = useState(3)
@@ -533,7 +534,7 @@ function HealthMode({ onDrinkSheetOpen }) {
   var labelCls    = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2'
   var inputCls    = 'px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white focus:outline-none focus:border-[' + HEALTH_ACCENT + '] transition-colors'
 
-  var today      = new Date().toISOString().slice(0, 10)
+  var today      = localToday()
   var lastEntry  = entries.length > 0 ? entries[0] : null
   var todayEntry = lastEntry && lastEntry.date === today ? lastEntry : null
 
@@ -792,7 +793,7 @@ export default function Log() {
     if (location.state && location.state.continueSession) navigate('/log', { replace: true, state: null })
   }, [location.state, navigate])
 
-  var today = new Date().toISOString().slice(0, 10)
+  var today = localToday()
   var continuingSession = continuing
     ? sessions.filter(function (s) { return s.id === continuing })[0] || null
     : null

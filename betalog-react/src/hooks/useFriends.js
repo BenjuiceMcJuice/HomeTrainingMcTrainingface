@@ -83,9 +83,12 @@ export default function useFriends(userId, open) {
     })
   }, [userId])
 
+  // Resolves true once the friend is added, false when it was refused —
+  // the caller cannot read `error` for that: it is the value from its own
+  // render, before this call set it (BTL-B140).
   var addFriend = useCallback(function (code) {
     setError(null)
-    if (!userId) { setError('Not signed in'); return Promise.resolve() }
+    if (!userId) { setError('Not signed in'); return Promise.resolve(false) }
 
     var normalised = code.trim().toUpperCase()
     if (normalised.indexOf('BL-') !== 0) normalised = 'BL-' + normalised
@@ -93,32 +96,33 @@ export default function useFriends(userId, open) {
     // Validate format: BL-XXXXX-DDMMYY
     if (!/^BL-[A-Z0-9]{5}-[0-9]{6}$/.test(normalised)) {
       setError('Invalid code format')
-      return Promise.resolve()
+      return Promise.resolve(false)
     }
 
     return Storage.lookupFriendCode(normalised).then(function (result) {
       if (!result) {
         setError('Code not found')
-        return
+        return false
       }
       if (result.expired) {
         setError('Code has expired')
-        return
+        return false
       }
       if (result.uid === userId) {
         setError("That's your own code!")
-        return
+        return false
       }
       var alreadyFriend = uids.indexOf(result.uid) !== -1
       if (alreadyFriend) {
         setError('Already friends!')
-        return
+        return false
       }
       return Storage.addFriend(userId, result.uid).then(function () {
         return loadFriends()
-      })
+      }).then(function () { return true })
     }).catch(function (err) {
       setError(err.message || 'Failed to add friend')
+      return false
     })
   }, [userId, uids, loadFriends])
 

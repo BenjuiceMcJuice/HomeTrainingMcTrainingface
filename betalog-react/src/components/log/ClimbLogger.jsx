@@ -8,6 +8,7 @@ import { gradeLevel, gradeColor, LEVEL_COLOR, climbGradeSystem } from '../../lib
 import { scrollToTop } from '../../lib/utils'
 import { SessionFeel, SessionDateRow } from './SessionFooter'
 import { FEEL_NEEDED as FEEL_TO_SAVE, saveLabel } from '../../lib/sessionFeel'
+import { localToday } from '../../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -118,7 +119,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
   // — near enough that the phone's position says which wall. The picker may
   // ask for a fix on open then; an edit of an older session was somewhere
   // else, so it waits for the pin.
-  var today = new Date().toISOString().slice(0, 10)
+  var today = localToday()
   var sameDayEdit = editing && initialSession.date === today
 
   const [climbs,     setClimbs]     = useState(function () { return seedClimbs(initialSession) })
@@ -131,7 +132,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
   const [location,   setLocation]   = useState(function () { return seedLocation(initialSession) })
   const [venue,      setVenue]      = useState(function () { return seedVenue(initialSession) })
   const [date,       setDate]       = useState(function () {
-    return (initialSession && initialSession.date) || new Date().toISOString().slice(0, 10)
+    return (initialSession && initialSession.date) || localToday()
   })
   const [error,      setError]      = useState(function () {
     return askFeel && !(initialSession && initialSession.difficulty) ? FEEL_NEEDED : null
@@ -230,7 +231,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
     setGrade(null)      // the discipline stays: the next session is most likely the same one
     setDifficulty(null)
     setNotes('')
-    setDate(new Date().toISOString().slice(0, 10))
+    setDate(localToday())
     setError(null)
     scrollToTop()
     onSaved()
@@ -283,7 +284,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
     setGrade(null)      // the discipline stays: the next session is most likely the same one
     setDifficulty(null)
     setNotes('')
-    setDate(new Date().toISOString().slice(0, 10))
+    setDate(localToday())
     setError(null)
     scrollToTop()
     onSaved()

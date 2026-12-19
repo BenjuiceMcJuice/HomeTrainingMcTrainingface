@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useData } from '../App'
 import Storage, { now } from '../lib/storage'
-import { revealGrades, sessionForComp, compSessionId, applyCardAction, withCard, applyEntryVoids, refreshSession, compEndMs, compStartMs, catchUpStatus, placingFor, withPlacing } from '../lib/competition'
+import { revealGrades, sessionForComp, compSessionId, applyCardAction, withCard, applyEntryVoids, refreshSession, compEndMs, compStartMs, catchUpStatus, placingFor, withPlacing, markCompGone } from '../lib/competition'
+import { localIso } from '../lib/dates'
 
 /**
  * Competitions — the account's list, the one draft on this device, and the
@@ -190,13 +191,18 @@ export default function useCompetitions(uid) {
    */
   var catchUpClosed = useCallback(function () {
     if (!uid) return
-    var cutoff = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10)
+    var cutoff = localIso(Date.now() - 60 * 86400000)
     ;(dataRef.current.sessions || []).forEach(function (s) {
-      if (!s.comp || !s.comp.code || s.comp.placing || (s.date || '') < cutoff) return
+      if (!s.comp || !s.comp.code || s.comp.placing || s.comp.gone || (s.date || '') < cutoff) return
       Storage.getComp(s.comp.code).then(function (comp) {
-        if (!comp) return
         var cur = currentSession(s.comp.code)
         if (!cur) return
+        // Deleted by its organiser: free the session to be deleted (BTL-B138).
+        if (!comp) {
+          var gone = markCompGone(cur, now())
+          if (gone !== cur) upsertSession(gone)
+          return
+        }
         if (comp.status !== 'closed') {
           var next = refreshSession(cur, comp, now())
           if (next !== cur) upsertSession(next)

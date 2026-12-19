@@ -1,3 +1,4 @@
+import { localToday } from './dates'
 /**
  * BetaLog — climbing log as CSV.
  *
@@ -103,7 +104,7 @@ export function climbsToCsv(sessions) {
 
 /** `betalog-climbs-2026-09-13.csv` */
 export function csvFilename(todayIso) {
-  var d = todayIso || new Date().toISOString().slice(0, 10)
+  var d = todayIso || localToday()
   return 'betalog-climbs-' + d + '.csv'
 }
 

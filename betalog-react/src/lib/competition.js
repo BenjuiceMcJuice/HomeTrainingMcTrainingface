@@ -951,6 +951,41 @@ export function refreshSession(session, comp, nowIso) {
   return sessionForComp(comp, { category: session.comp.category, card: session.comp.card, voids: session.comp.voids }, session, nowIso)
 }
 
+/**
+ * The comp document no longer exists — the organiser deleted it. The session
+ * stays in the log as it last was, marked closed and gone, so the entrant can
+ * delete it like any other session (BTL-B138). Returns the same session when
+ * it is already marked.
+ */
+export function markCompGone(session, nowIso) {
+  if (!session || !session.comp || session.comp.gone) return session
+  return Object.assign({}, session, {
+    comp: Object.assign({}, session.comp, { status: 'closed', gone: true }),
+    updatedAt: nowIso,
+  })
+}
+
+/** Days after the comp's date when its session can be deleted even though the organiser never closed it. */
+export var COMP_SESSION_LOCK_DAYS = 7
+
+/**
+ * Whether a session may be deleted. A comp session is locked while the comp
+ * runs — the card is the entry (spec §7) — and free once the comp is closed,
+ * once its document is gone, or a week after its date, so an organiser who
+ * never taps Close cannot leave it in the log for good (BTL-B138).
+ * @param {import('./types').Session} session
+ * @param {string} todayIso
+ * @returns {boolean}
+ */
+export function sessionDeletable(session, todayIso) {
+  if (!session || !session.comp) return true
+  if (session.comp.status === 'closed' || session.comp.gone) return true
+  if (!session.date || !todayIso) return false
+  var a = session.date.split('-'), b = todayIso.split('-')
+  var days = (Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000
+  return days > COMP_SESSION_LOCK_DAYS
+}
+
 /** The line History shows: "12 tops · 9 zones · 41 goes". */
 export function summariseCard(comp) {
   if (!comp) return null

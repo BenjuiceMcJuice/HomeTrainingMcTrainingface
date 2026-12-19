@@ -1,6 +1,7 @@
 import { useData } from '../App'
 import Storage, { uuid } from '../lib/storage'
 import { withReminder, withReminderTimes, entryTimes, firstMatchingDay } from '../lib/reminders'
+import { localToday } from '../lib/dates'
 
 var MAX_ENTRIES = 3
 
@@ -37,7 +38,7 @@ export default function useSchedule() {
       routineId: routineId,
       routineName: routineName,
       days: days,
-      remindFrom: firstMatchingDay(days, new Date().toISOString().slice(0, 10)),
+      remindFrom: firstMatchingDay(days, localToday()),
     }
     save(entries.concat([withReminder(entry, remindAt)]))
   }

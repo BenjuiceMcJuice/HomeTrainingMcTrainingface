@@ -3,11 +3,12 @@ import { X, Trash2 } from 'lucide-react'
 import useWeightLog from '../../hooks/useWeightLog'
 import NumericStepper from '../ui/NumericStepper'
 import Layer from '../ui/Layer'
+import { localToday } from '../../lib/dates'
 
 var accent = '#4f7ef8'
 
 function todayISO() {
-  return new Date().toISOString().slice(0, 10)
+  return localToday()
 }
 
 /**
