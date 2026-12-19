@@ -6,75 +6,36 @@
  * on all nine cards and only the icon and the accent change. This file is the
  * only place that shape is decided.
  *
- * It comes in two halves because the mark has two halves:
+ * The icon sits inline at the head of the headline row, in a rounded-square
+ * tile of its accent tint. Inline rather than in a column of its own: a 40px
+ * circle in its own flex column used to cost 52px off the whole card (see the
+ * widget system spec).
  *
- * - `WidgetMark` — the icon, inline at the head of the headline row. Inline
- *   rather than in a column of its own: a 40px circle in its own flex column
- *   used to cost 52px off the whole card (see the widget system spec).
- * - `WidgetEdge` — an optional card-level flourish, absolutely positioned. The
- *   card supplies `position: relative` and nothing else.
- *
- * `VARIANT` picks the style. Kept as a switch rather than inlined so the look
- * can be changed in one line instead of nine files.
+ * Until 2026-12-19 this file also held `WidgetEdge` and three other looks —
+ * an accent bar down the left edge ('spine'), across the top ('rule'), or a
+ * bare icon — behind a VARIANT switch set to 'chip', so they never drew. Removed as dead
+ * code (BTL-B143); the stripe is in git history (6d77b69) if BTL-B165, an
+ * accent edge on each card, is taken up.
  */
-
-// 'chip'  — icon in a rounded-square tile of accent tint
-// 'spine' — bare icon, plus a full-height accent bar down the card's left edge
-// 'rule'  — bare icon, plus an accent bar across the card's top edge
-// 'bare'  — the icon in the accent colour, and nothing else
-var VARIANT = 'chip'
-
-export function WidgetEdge({ accent, radius }) {
-  if (VARIANT === 'spine') {
-    return (
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute', top: 10, bottom: 10, left: 0, width: 3,
-          borderTopRightRadius: 3, borderBottomRightRadius: 3,
-          background: accent, opacity: 0.85, pointerEvents: 'none',
-        }}
-      />
-    )
-  }
-  if (VARIANT === 'rule') {
-    return (
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: 3,
-          borderTopLeftRadius: radius || 16, borderTopRightRadius: radius || 16,
-          background: accent, opacity: 0.85, pointerEvents: 'none',
-        }}
-      />
-    )
-  }
-  return null
-}
-
 export default function WidgetMark({ icon, accent, size }) {
   var Icon = icon
   var s = size || 14
 
-  if (VARIANT === 'chip') {
-    // Padding on the SVG itself rather than a wrapping div: it keeps the mark a
-    // single inline box, so it sits on the headline's own line without the
-    // flex row having to reason about a nested container.
-    return (
-      <Icon
-        size={s}
-        className="shrink-0"
-        style={{
-          color: accent,
-          alignSelf: 'center',
-          background: accent + '1f',
-          padding: 4,
-          borderRadius: 7,
-          boxSizing: 'content-box',
-        }}
-      />
-    )
-  }
-
-  return <Icon size={s} className="shrink-0" style={{ color: accent, alignSelf: 'center' }} />
+  // Padding on the SVG itself rather than a wrapping div: it keeps the mark a
+  // single inline box, so it sits on the headline's own line without the
+  // flex row having to reason about a nested container.
+  return (
+    <Icon
+      size={s}
+      className="shrink-0"
+      style={{
+        color: accent,
+        alignSelf: 'center',
+        background: accent + '1f',
+        padding: 4,
+        borderRadius: 7,
+        boxSizing: 'content-box',
+      }}
+    />
+  )
 }

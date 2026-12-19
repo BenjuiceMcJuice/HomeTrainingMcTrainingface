@@ -301,9 +301,6 @@ function calcWeeklyStreak(sessions) {
 function buildPublicProfile(sessions, profile) {
   var boulderPeak    = calcDisciplineStats(sessions, ['boulder'], V_GRADES, 'v')
   var ropePeak       = calcDisciplineStats(sessions, ['lead', 'toprope'], FRENCH_GRADES, 'french')
-  var recent90       = filterSessionsByDays(sessions, 90)
-  var boulderCurrent = calcDisciplineStats(recent90, ['boulder'], V_GRADES, 'v')
-  var ropeCurrent    = calcDisciplineStats(recent90, ['lead', 'toprope'], FRENCH_GRADES, 'french')
   var climbSessions  = sessions.filter(function (s) { return s.type === 'climb' })
   var streak         = calcWeeklyStreak(climbSessions)
 
@@ -346,8 +343,6 @@ function buildPublicProfile(sessions, profile) {
     displayName: (profile && profile.name) || 'Climber',
     boulderLevel: levelSummary(boulderPeak),
     ropeLevel:    levelSummary(ropePeak),
-    boulderCurrent: levelSummary(boulderCurrent),
-    ropeCurrent:    levelSummary(ropeCurrent),
     streak:       streak.current,
     recentSessions: recent,
     updatedAt:    new Date().toISOString(),

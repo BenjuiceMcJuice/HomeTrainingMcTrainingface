@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Scale, ArrowUpRight, ArrowDownRight, Minus, Target } from 'lucide-react'
 import WidgetShell from './WidgetShell'
-import WidgetMark, { WidgetEdge } from './WidgetMark'
+import WidgetMark from './WidgetMark'
 import TrendTimeline from './TrendTimeline'
 import { barlow } from '../../lib/utils'
 import { bmiCategory, calcBMI, buildAverageTimeline, pctOfBodyweight, WINDOW_BUCKET_MODE } from '../../lib/stats'
@@ -84,7 +84,6 @@ export default function WeightCard({ profile, weightEntries, goals, sessionsPerW
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
-        <WidgetEdge accent={ACCENT} />
         <WidgetShell widgetKey="weight" editMode={editMode} header={
           <>
             <div className="flex items-baseline gap-1.5">
