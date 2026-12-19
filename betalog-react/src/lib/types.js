@@ -496,6 +496,7 @@
  * @property {Goal[]} goals
  * @property {DrinkEntry[]} drinkLog
  * @property {OffPeriod[]} offPeriods   Ill / injured / away / deload stretches the athlete marked
+ * @property {Object<string, OffPeriodDetail>} offPeriodDetails   Device-local illness detail, by period id
  * @property {CompEntryRef[]} compEntries   Competitions this account has entered or organises
  */
 
@@ -524,6 +525,18 @@
  * @property {'ill'|'injured'|'away'|'deload'} kind
  * @property {string} start          YYYY-MM-DD
  * @property {string|null} end       YYYY-MM-DD, or null while it is still going on
- * @property {string|null} note      Free text, e.g. "flu", "right ankle"
+ * @property {string|null} note      Free text for Away and Deload. Always null on Ill and
+ *                                   Injured: their note is health data, kept on the device in
+ *                                   OffPeriodDetail
  * @property {string} createdAt      ISO timestamp
+ */
+
+/**
+ * What an Ill or Injured period was, kept on this device only — never synced
+ * (illness detail spec). Keyed by period id in `il_offPeriodDetails`.
+ *
+ * @typedef {Object} OffPeriodDetail
+ * @property {'cold'|'flu'|'covid'|'stomach'|'chest'|'other'|null} what   Ill only
+ * @property {'through'|'stopped'|null} hit   Ill only — trained through it, or couldn't train
+ * @property {string|null} note               80 characters
  */

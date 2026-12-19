@@ -131,12 +131,17 @@ export default function App() {
             // This device has changes the cloud never got (BTL-B37): send
             // them rather than let the older cloud copy replace them.
             Storage.syncToFirestore(user.uid, loaded, () => setSyncFailed(true), { email: user.email, displayName: user.displayName })
-          } else if (localEmpty && cloudData.sessions && cloudData.sessions.length > 0) {
-            mergeCloudAndSeed(cloudData)
-            setData(Storage.load())
-          } else if (cloudUpdated > localUpdated) {
-            mergeCloudAndSeed(cloudData)
-            setData(Storage.load())
+          } else {
+            if (localEmpty && cloudData.sessions && cloudData.sessions.length > 0) {
+              mergeCloudAndSeed(cloudData)
+              setData(Storage.load())
+            } else if (cloudUpdated > localUpdated) {
+              mergeCloudAndSeed(cloudData)
+              setData(Storage.load())
+            }
+            // An Ill or Injured note still in the cloud copy has moved to this
+            // device; one sync writes the periods without it (illness detail spec §4).
+            if (Storage.cloudHasLocalNotes(cloudData)) Storage.syncToFirestore(user.uid)
           }
           // After the merge so it reads the full log: publish the current
           // profile shape once when this device last published an older one,

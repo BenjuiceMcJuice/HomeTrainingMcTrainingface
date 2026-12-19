@@ -182,7 +182,7 @@ export default function Coach() {
     var fresh = coachConfig(Storage.loadCoachAI())
     if (!fresh.key) fresh = config
     var context = buildContext(sessions, profile, data.goals, data.weightLog, {
-      routines: data.routines, drinkLog: data.drinkLog, offPeriods: data.offPeriods,
+      routines: data.routines, drinkLog: data.drinkLog, offPeriods: data.offPeriods, offPeriodDetails: data.offPeriodDetails,
     })
     var prompt  = buildAnalysisPrompt(persona.name, fresh.provider)
     var key     = personaKey

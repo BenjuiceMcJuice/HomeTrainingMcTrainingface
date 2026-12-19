@@ -13,7 +13,7 @@
  */
 
 import { getCurrentValueDetail as getGoalCurrentValueDetail, calcGoalProgress } from './goals'
-import { periodsSince, offKindLabel } from './offPeriods'
+import { periodsSince, offKindLabel, detailLabels, periodNote } from './offPeriods'
 
 // ---------------------------------------------------------------------------
 // Personas
@@ -383,21 +383,28 @@ export function alcoholLine(drinkLog, today, weeks) {
 
 /**
  * The periods the athlete marked, or a line saying there are none — so a gap
- * with no marker is named as unexplained, not guessed at.
+ * with no marker is named as unexplained, not guessed at. On the device that
+ * holds them, an illness's detail and an Ill or Injured note ride along
+ * (illness detail spec §5).
  *
  * @param {object[]} periods
  * @param {string} today
+ * @param {Object<string, object>} [details]  device-local detail by period id
  * @returns {string[]}
  */
-export function offPeriodLines(periods, today) {
+export function offPeriodLines(periods, today, details) {
   var shown = periodsSince(periods, addDays(today, -180))
   if (shown.length === 0) {
     return ['OFF PERIODS: none marked. A gap in the log has no known reason: call it a gap, do not guess why.']
   }
   return ['OFF PERIODS (marked by the athlete; they explain gaps and lighter sessions):']
     .concat(shown.map(function (p) {
+      var d = details && details[p.id]
+      var labels = detailLabels(p, d)
+      var note = periodNote(p, d)
       return '- ' + offKindLabel(p.kind) + ' ' + p.start + (p.end ? ' to ' + p.end : ' to now, still going') +
-        (p.note ? ' — "' + capNote(p.note) + '"' : '')
+        (labels.length ? ' (' + labels.join('; ') + ')' : '') +
+        (note ? ' — "' + capNote(note) + '"' : '')
     }))
 }
 
@@ -411,7 +418,7 @@ export var THIN_LOG_SESSIONS = 4
  * @param {object}   profile
  * @param {object[]} goals
  * @param {object[]} weightLog
- * @param {{detail?: 'full'|'summary', routines?: object[], drinkLog?: object[], offPeriods?: object[], today?: string}} [opts]
+ * @param {{detail?: 'full'|'summary', routines?: object[], drinkLog?: object[], offPeriods?: object[], offPeriodDetails?: object, today?: string}} [opts]
  *   'summary' drops the per-session detail and the six-month view and returns
  *   the aggregate picture only — all a one-line tip needs. `routines` lets the
  *   full context say what each hang routine used is for. `drinkLog` and
@@ -441,7 +448,7 @@ export function buildContext(sessions, profile, goals, weightLog, opts) {
     background.push('LONGEST GAP IN THE LAST 90 DAYS: ' + gap.days + ' days between sessions, ' + gap.from + ' to ' +
       (gap.to || 'today — still going'))
   }
-  background = background.concat(offPeriodLines(opts.offPeriods, today))
+  background = background.concat(offPeriodLines(opts.offPeriods, today, opts.offPeriodDetails))
   var weightLine = weightTrendLine(weightLog, today)
   if (weightLine) background.push(weightLine)
   if (opts.drinkLog) background.push(alcoholLine(opts.drinkLog, today, summaryOnly ? 1 : 4))

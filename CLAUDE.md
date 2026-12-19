@@ -80,7 +80,7 @@ betalog-react/                 The active React app
       sessions.js              Readings of a session — History's climb summary line, today's session to continue (pure)
       venues.js                Where you climbed — the walls table (walls.json), the athlete's own places from the log, what the picker offers, the tidy-up list (pure)
       walls.json               The walls table: id, name, city, position, other spellings — curated by hand
-      offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks (pure)
+      offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks; illness detail kept on the device (pure)
       coach.js                 AI coach — personas, the context sent (incl. the longer view), Groq and Claude calls
       types.js                 JSDoc typedefs for all data shapes
       defaultExercises.js      100 seeded exercises
@@ -218,6 +218,7 @@ Rules:
 | `docs/specs/betalog_data_honesty_spec.md` | **CURRENT** | What the app may claim from a log — describes the log, never the climber. A copy/readout standard, sharpest for coach-facing views. No code |
 | `docs/specs/betalog_grade_pyramid_spec.md` | **CURRENT** | Grade pyramid — the model that replaces the single consistent-grade reading. §9a is the build order, §9b the open questions |
 | `docs/specs/betalog_health_log_spec.md` | **CURRENT** | Health log — built, weight + alcohol on Log > Health |
+| `docs/specs/betalog_illness_detail_spec.md` | **CURRENT** | Illness detail on an Ill off period — what it was, how it hit, the note — kept on the device, never in Firestore |
 | `docs/specs/betalog_cardio_spec.md` | **CURRENT** | Cardio sessions — built, Log > Cardio |
 | `docs/specs/betalog-calorie-tracking-spec.md` | **CURRENT** | MET-based cardio calorie estimates — built |
 | `docs/specs/betalog_reminders_spec.md` | **CURRENT** | Schedule reminders — Route B (web push) and how it deploys; Route A (calendar feed) was built, then removed on 2026-10-11 |

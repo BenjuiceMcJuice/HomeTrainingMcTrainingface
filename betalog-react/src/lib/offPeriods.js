@@ -7,10 +7,16 @@
  * differently because of a period; it is context the coach is shown, so a gap
  * reads as "ill" rather than as dropping off.
  *
+ * Illness detail (illness detail spec): what an illness was, how it hit, and
+ * the note of an Ill or Injured period are kept on the device only, in
+ * `il_offPeriodDetails` keyed by period id. The synced period says there was a
+ * break and when; health details never reach Firestore.
+ *
  * Pure — no React, no storage.
  */
 
 /** @typedef {import('./types').OffPeriod} OffPeriod */
+/** @typedef {import('./types').OffPeriodDetail} OffPeriodDetail */
 
 export var OFF_KINDS = [
   { key: 'ill',     label: 'Ill' },
@@ -63,19 +69,152 @@ export function periodDays(p, today) {
   return Math.max(1, Math.round((new Date(end + 'T00:00:00') - new Date(p.start + 'T00:00:00')) / 86400000) + 1)
 }
 
+/** Kinds whose note is health data, so it is kept on the device, not synced. */
+export var LOCAL_NOTE_KINDS = ['ill', 'injured']
+
+/** @param {string} kind @returns {boolean} */
+export function isLocalKind(kind) {
+  return LOCAL_NOTE_KINDS.indexOf(kind) !== -1
+}
+
+/** What an illness was — one choice, optional. */
+export var ILL_WHAT = [
+  { key: 'cold',    label: 'Cold' },
+  { key: 'flu',     label: 'Flu / fever' },
+  { key: 'covid',   label: 'COVID' },
+  { key: 'stomach', label: 'Stomach' },
+  { key: 'chest',   label: 'Chest' },
+  { key: 'other',   label: 'Other' },
+]
+
+/** How it hit — one choice, optional. Separates a gap from lighter sessions. */
+export var ILL_HIT = [
+  { key: 'through', label: 'Trained through it' },
+  { key: 'stopped', label: "Couldn't train" },
+]
+
+function labelOf(list, key) {
+  var k = list.filter(function (x) { return x.key === key })[0]
+  return k ? k.label : null
+}
+
 /**
- * "Ill 12 Nov – 10 Dec · 29 days", "Injured since 9 Oct · ongoing".
+ * A detail with only known values and a trimmed note, or null when nothing is
+ * left. `what` and `hit` belong to Ill periods only.
+ *
+ * @param {object|null|undefined} d
+ * @param {string} kind
+ * @returns {OffPeriodDetail|null}
+ */
+export function cleanDetail(d, kind) {
+  if (!d) return null
+  var ill  = kind === 'ill'
+  var what = ill && labelOf(ILL_WHAT, d.what) ? d.what : null
+  var hit  = ill && labelOf(ILL_HIT, d.hit) ? d.hit : null
+  var note = d.note ? String(d.note).trim().slice(0, 80) || null : null
+  if (!what && !hit && !note) return null
+  return { what: what, hit: hit, note: note }
+}
+
+/**
+ * The note to show for a period: the device's for an Ill or Injured one, the
+ * period's own otherwise.
+ *
+ * @param {OffPeriod} p
+ * @param {OffPeriodDetail|null|undefined} detail
+ * @returns {string|null}
+ */
+export function periodNote(p, detail) {
+  if (isLocalKind(p.kind)) return (detail && detail.note) || p.note || null
+  return p.note || null
+}
+
+/**
+ * The illness labels a period carries on this device: ["Flu / fever", "Couldn't train"].
+ *
+ * @param {OffPeriod} p
+ * @param {OffPeriodDetail|null|undefined} detail
+ * @returns {string[]}
+ */
+export function detailLabels(p, detail) {
+  if (p.kind !== 'ill' || !detail) return []
+  var out = []
+  var what = labelOf(ILL_WHAT, detail.what)
+  var hit  = labelOf(ILL_HIT, detail.hit)
+  if (what) out.push(what)
+  if (hit)  out.push(hit)
+  return out
+}
+
+/**
+ * "Ill 12 Nov – 10 Dec · 29 days", "Injured since 9 Oct · ongoing",
+ * "Ill · Flu / fever · couldn't train · 12 – 18 Dec · 7 days" with a detail.
  *
  * @param {OffPeriod} p
  * @param {string} today
+ * @param {OffPeriodDetail|null} [detail]
  * @returns {string}
  */
-export function describePeriod(p, today) {
-  var label = offKindLabel(p.kind)
-  if (!p.end || p.end >= today) {
-    return label + ' since ' + shortDate(p.start) + ' · ongoing'
+export function describePeriod(p, today, detail) {
+  var parts = [offKindLabel(p.kind)]
+  if (p.kind === 'ill' && detail) {
+    var what = labelOf(ILL_WHAT, detail.what)
+    var hit  = labelOf(ILL_HIT, detail.hit)
+    if (what) parts.push(what)
+    if (hit)  parts.push(hit.charAt(0).toLowerCase() + hit.slice(1))
   }
-  return label + ' ' + shortDate(p.start) + ' – ' + shortDate(p.end) + ' · ' + periodDays(p, today) + ' days'
+  var head = parts.length > 1 ? parts.join(' · ') + ' ·' : parts[0]
+  if (!p.end || p.end >= today) {
+    return head + ' since ' + shortDate(p.start) + ' · ongoing'
+  }
+  return head + ' ' + shortDate(p.start) + ' – ' + shortDate(p.end) + ' · ' + periodDays(p, today) + ' days'
+}
+
+/**
+ * Moves the note of every Ill or Injured period into the device's details
+ * (unless the detail already has one) and clears it on the period, so the
+ * next sync removes it from the cloud copy. Idempotent.
+ *
+ * @param {OffPeriod[]} periods
+ * @param {Object<string, OffPeriodDetail>} details
+ * @returns {{periods: OffPeriod[], details: Object<string, OffPeriodDetail>, changed: boolean}}
+ */
+export function splitLocalNotes(periods, details) {
+  var nextDetails = Object.assign({}, details || {})
+  var changed = false
+  var nextPeriods = (periods || []).map(function (p) {
+    if (!p || !isLocalKind(p.kind) || !p.note) return p
+    changed = true
+    var had = nextDetails[p.id] || {}
+    nextDetails[p.id] = cleanDetail(Object.assign({}, had, { note: had.note || p.note }), p.kind)
+    return Object.assign({}, p, { note: null })
+  })
+  return { periods: nextPeriods, details: nextDetails, changed: changed }
+}
+
+/**
+ * Does a list of periods (a cloud copy) still carry a note that belongs on the device?
+ * @param {OffPeriod[]} periods
+ * @returns {boolean}
+ */
+export function hasLocalNotes(periods) {
+  return (periods || []).some(function (p) { return p && isLocalKind(p.kind) && !!p.note })
+}
+
+/**
+ * Details whose period is still in the list — a period deleted on another
+ * device drops its detail here. Run only against the full cloud list.
+ *
+ * @param {OffPeriod[]} periods
+ * @param {Object<string, OffPeriodDetail>} details
+ * @returns {Object<string, OffPeriodDetail>}
+ */
+export function pruneDetails(periods, details) {
+  var ids = {}
+  ;(periods || []).forEach(function (p) { if (p && p.id) ids[p.id] = true })
+  var out = {}
+  Object.keys(details || {}).forEach(function (id) { if (ids[id]) out[id] = details[id] })
+  return out
 }
 
 var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

@@ -295,7 +295,7 @@ export default function Dashboard() {
       )
       case 'shameometer': return logEmpty ? null : <ShameometerCard sessions={sessions} scheduleEntries={scheduleEntries} drinkEntries={drinkEntries} editMode={editMode} />
       case 'alcoholFree': return drinkEntries.length === 0 ? null : <AlcoholFreeCard drinkEntries={drinkEntries} editMode={editMode} />
-      case 'coachTip':    return <CoachTip sessions={sessions} profile={profile} config={coach} goals={goals} weightLog={weightEntries} drinkLog={drinkEntries} offPeriods={data.offPeriods} />
+      case 'coachTip':    return <CoachTip sessions={sessions} profile={profile} config={coach} goals={goals} weightLog={weightEntries} drinkLog={drinkEntries} offPeriods={data.offPeriods} offPeriodDetails={data.offPeriodDetails} />
       case 'weight':      return <WeightCard profile={profile} weightEntries={weightEntries} goals={goals} sessionsPerWeek={sessionsPerWeek} editMode={editMode} />
       case 'activityCalendar': return (
         <ActivityCalendar sessions={sessions} scheduleEntries={scheduleEntries} drinkLog={drinkEntries} editMode={editMode} />

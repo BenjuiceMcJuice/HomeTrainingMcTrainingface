@@ -507,6 +507,26 @@ describe('the longer view', () => {
   })
 })
 
+describe('offPeriodLines — illness detail on the device', () => {
+  it('adds what it was, how it hit, and the device note', () => {
+    const out = offPeriodLines(
+      [{ id: 'a', kind: 'ill', start: '2026-12-12', end: '2026-12-18', note: null },
+       { id: 'b', kind: 'injured', start: '2026-12-15', end: null, note: null }],
+      '2026-12-19',
+      { a: { what: 'flu', hit: 'stopped', note: 'whole house had it' }, b: { what: null, hit: null, note: 'sore wrist' } },
+    )
+    expect(out.slice(1)).toEqual([
+      '- Injured 2026-12-15 to now, still going — "sore wrist"',
+      '- Ill 2026-12-12 to 2026-12-18 (Flu / fever; Couldn\'t train) — "whole house had it"',
+    ])
+  })
+
+  it('without the detail (another device) the line is the kind and dates', () => {
+    expect(offPeriodLines([{ id: 'a', kind: 'ill', start: '2026-12-12', end: '2026-12-18', note: null }], '2026-12-19')[1])
+      .toBe('- Ill 2026-12-12 to 2026-12-18')
+  })
+})
+
 describe('buildContext — the longer view in the context', () => {
   const T = '2026-12-18'
   const boulder = (date, notes) => ({ date, type: 'climb', difficulty: 3, notes, climbs: [{ grade: 'V3', outcome: 'sent', discipline: 'boulder' }] })

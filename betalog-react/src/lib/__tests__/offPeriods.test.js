@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { OFF_KINDS, offKindLabel, isOngoing, periodsSince, periodDays, describePeriod, periodProblem, shortDate } from '../offPeriods'
+import {
+  OFF_KINDS, offKindLabel, isOngoing, periodsSince, periodDays, describePeriod, periodProblem, shortDate,
+  isLocalKind, cleanDetail, periodNote, detailLabels, splitLocalNotes, hasLocalNotes, pruneDetails,
+} from '../offPeriods'
 
 const T = '2026-12-18'
 const ill   = { id: 'a', kind: 'ill', start: '2026-11-12', end: '2026-12-10', note: 'a cold' }
@@ -38,5 +41,61 @@ describe('off periods', () => {
     expect(periodProblem({ kind: 'ill' })).toMatch(/start/)
     expect(periodProblem({ kind: 'ill', start: T, end: '2026-12-01' })).toMatch(/before the start/)
     expect(periodProblem({ kind: 'ill', start: '2026-12-01', end: null })).toBeNull()
+  })
+})
+
+describe('illness detail, kept on the device', () => {
+  const flu = { what: 'flu', hit: 'stopped', note: null }
+
+  it('keeps the note of Ill and Injured periods on the device, not Away or Deload', () => {
+    expect(['ill', 'injured', 'away', 'deload'].map(isLocalKind)).toEqual([true, true, false, false])
+  })
+
+  it('cleans a detail: known values only, what and hit on Ill only, empty is null', () => {
+    expect(cleanDetail({ what: 'flu', hit: 'stopped', note: '  ' }, 'ill')).toEqual(flu)
+    expect(cleanDetail({ what: 'plague', hit: 'meh' }, 'ill')).toBeNull()
+    expect(cleanDetail({ what: 'flu', note: 'left knee' }, 'injured')).toEqual({ what: null, hit: null, note: 'left knee' })
+    expect(cleanDetail({}, 'ill')).toBeNull()
+    expect(cleanDetail(null, 'ill')).toBeNull()
+    expect(cleanDetail({ note: 'x'.repeat(100) }, 'ill').note).toHaveLength(80)
+  })
+
+  it('describes an Ill period with what it was and how it hit', () => {
+    const p = { id: 'a', kind: 'ill', start: '2026-12-12', end: '2026-12-18' }
+    expect(describePeriod(p, '2026-12-19', flu)).toBe("Ill · Flu / fever · couldn't train · 12 Dec – 18 Dec · 7 days")
+    expect(describePeriod(p, '2026-12-19', { what: null, hit: 'through', note: null })).toBe('Ill · trained through it · 12 Dec – 18 Dec · 7 days')
+    expect(describePeriod(p, '2026-12-19', { what: null, hit: null, note: 'meh' })).toBe('Ill 12 Dec – 18 Dec · 7 days')
+    expect(describePeriod(Object.assign({}, p, { end: null }), '2026-12-19', { what: 'cold' })).toBe('Ill · Cold · since 12 Dec · ongoing')
+    expect(detailLabels(ankle, flu)).toEqual([])
+  })
+
+  it('reads the note from the device for Ill and Injured, from the period otherwise', () => {
+    expect(periodNote({ kind: 'ill', note: null }, { note: 'flu' })).toBe('flu')
+    expect(periodNote({ kind: 'ill', note: 'old synced' }, null)).toBe('old synced')
+    expect(periodNote({ kind: 'away', note: 'Font' }, { note: 'ignored' })).toBe('Font')
+  })
+
+  it('moves Ill and Injured notes off the period, once, keeping a detail already there', () => {
+    const periods = [
+      { id: 'a', kind: 'ill', start: '2026-12-01', end: null, note: 'a cold' },
+      { id: 'b', kind: 'injured', start: '2026-12-01', end: null, note: 'wrist' },
+      { id: 'c', kind: 'away', start: '2026-12-01', end: null, note: 'Font' },
+    ]
+    const out = splitLocalNotes(periods, { b: { what: null, hit: null, note: 'right wrist' } })
+    expect(out.changed).toBe(true)
+    expect(out.periods.map(p => p.note)).toEqual([null, null, 'Font'])
+    expect(out.details).toEqual({
+      a: { what: null, hit: null, note: 'a cold' },
+      b: { what: null, hit: null, note: 'right wrist' },
+    })
+    expect(hasLocalNotes(periods)).toBe(true)
+    expect(hasLocalNotes(out.periods)).toBe(false)
+    const again = splitLocalNotes(out.periods, out.details)
+    expect(again.changed).toBe(false)
+    expect(again.details).toEqual(out.details)
+  })
+
+  it('drops details whose period is gone', () => {
+    expect(pruneDetails([{ id: 'a' }], { a: flu, z: flu })).toEqual({ a: flu })
   })
 })
