@@ -3,7 +3,7 @@ import { MessageCircle } from 'lucide-react'
 import { todayStr } from '../../lib/stats'
 import { barlow } from '../../lib/utils'
 import WidgetMark from './WidgetMark'
-import { getPersona, buildContext, askCoach, coachErrorMessage } from '../../lib/coach'
+import { getPersona, buildContext, askCoach, coachErrorMessage, tipPrompt, cleanTip } from '../../lib/coach'
 
 const TIP_CACHE_KEY = 'il_coach_tip'
 
@@ -28,7 +28,7 @@ export default function CoachTip({ sessions, profile, config, goals, weightLog, 
         // trying all four personas on the Coach page cost four more tip calls —
         // each one a near-full request against an 8,000/min budget.
         if (cached.date === todayStr() && cached.tip) {
-          setTip({ text: cached.tip, personaKey: cached.persona || 'jonas' })
+          setTip({ text: cleanTip(cached.tip), personaKey: cached.persona || 'jonas' })
           return
         }
       } catch { /* ignore */ }
@@ -40,9 +40,10 @@ export default function CoachTip({ sessions, profile, config, goals, weightLog, 
     setFailed('')
     setLoading(true)
     askCoach(config, persona, [
-      { role: 'user', content: 'You are ' + persona.name + '. Write one sentence, at most 20 words: a specific observation or tip from my log, in your own voice. No greeting or preamble.' }
+      { role: 'user', content: tipPrompt(persona) }
     ], context, { kind: 'tip' })
-      .then(reply => {
+      .then(raw => {
+        const reply = cleanTip(raw)
         setTip({ text: reply, personaKey: currentKey })
         localStorage.setItem(TIP_CACHE_KEY, JSON.stringify({ date: todayStr(), persona: currentKey, tip: reply }))
       })

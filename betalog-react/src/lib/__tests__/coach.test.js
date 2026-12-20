@@ -11,6 +11,7 @@ import {
   monthlyLines, lastLoggedLine, longestGap, weightTrendLine, alcoholLine, offPeriodLines,
   THIN_LOG_SESSIONS, READING_THE_LOG,
   CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, ANALYSIS_SCHEMA, isClaudeModel,
+  tipPrompt, cleanTip,
 } from '../coach'
 
 // Groq's 429 body, verbatim shape, for the tests below.
@@ -732,5 +733,37 @@ describe('parseAnalysis', () => {
 
   it('returns null when there is no JSON at all', () => {
     expect(parseAnalysis('no json here')).toBe(null)
+  })
+})
+
+describe('the dashboard tip', () => {
+  it('keeps only the redraft when the model counts its words out loud', () => {
+    // Verbatim from the Dashboard, 2026-12-20.
+    const raw = 'Two bouldering sessions this month, both at effort 3/5, and the flu explains the gap; V5 needs consistency, so the next block should be steady, not heroic. ' +
+      "Count check: that's about 29 words, over the limit. Shorter version: Your two December sessions were both 3/5 and clean; build from here steadily, since V5 wants repeated volume, not one heroic push."
+    expect(cleanTip(raw)).toBe('Your two December sessions were both 3/5 and clean; build from here steadily, since V5 wants repeated volume, not one heroic push.')
+  })
+
+  it('takes the last of several drafts', () => {
+    expect(cleanTip('Long one here. Revised: Middle one. Final answer: Rest well this week.')).toBe('Rest well this week.')
+  })
+
+  it('drops a word count and wrapping quotes', () => {
+    expect(cleanTip('"Three hang sessions in a row — give the fingers a day." (12 words)')).toBe('Three hang sessions in a row — give the fingers a day.')
+    expect(cleanTip('Three hang sessions in a row. That is 6 words.')).toBe('Three hang sessions in a row.')
+  })
+
+  it('leaves an ordinary tip alone', () => {
+    const t = "Final sets on the 20mm edge looked strong — keep that version of the session: short, sharp, done."
+    expect(cleanTip(t)).toBe(t)
+    expect(cleanTip('  Back on the wall after the flu: keep it easy this week.  ')).toBe('Back on the wall after the flu: keep it easy this week.')
+    expect(cleanTip('')).toBe('')
+  })
+
+  it('asks for the sentence alone, with no number to count against', () => {
+    const p = tipPrompt(getPersona('jonas'))
+    expect(p).toContain('Jonas Ridge')
+    expect(p).toMatch(/no word count/)
+    expect(p).not.toMatch(/\d+ words/)
   })
 })
