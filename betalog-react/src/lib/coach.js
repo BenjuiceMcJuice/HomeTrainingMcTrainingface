@@ -1185,6 +1185,56 @@ export function askCoach(config, persona, messages, context, opts) {
 }
 
 // ---------------------------------------------------------------------------
+// The dashboard tip
+// ---------------------------------------------------------------------------
+
+/**
+ * What the Dashboard's coach card asks for. It used to say "at most 20 words",
+ * and on 2026-12-20 the model counted out loud in the answer — "Count check:
+ * that's about 29 words, over the limit. Shorter version: …" — and the card
+ * showed the lot. No number to count against now, and a plain ask for the
+ * sentence alone; cleanTip catches what still slips through.
+ *
+ * @param {{name: string}} persona
+ * @returns {string}
+ */
+export function tipPrompt(persona) {
+  return 'You are ' + persona.name + '. Write one short sentence, quick to read at a glance: a specific observation or tip from my log, in your own voice. ' +
+    'Reply with that sentence and nothing else — no greeting, no preamble, no word count, no drafts or notes about the answer.'
+}
+
+// "Shorter version:", "Revised tip:", "Final answer:" — a redraft follows.
+var TIP_REDRAFT = /\b(?:(?:shorter|revised|tighter|trimmed|corrected|better|cleaner|final|new)\s+(?:version|draft|answer|tip|sentence|attempt)|final(?:\s+answer)?|revised|rewrite|rewritten)\s*:\s*/gi
+
+// A sentence about the answer rather than the log.
+var TIP_META = /\b\d+\s+words?\b|\bword\s*count\b|\bcount check\b|\b(?:over|under) the (?:word )?limit\b/i
+
+/**
+ * The tip as the card should show it: the last draft only, with no sentence
+ * about its own length, no "(18 words)" and no wrapping quotes. Pure; also run
+ * on the cached tip, so a bad one stored earlier in the day is shown clean.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function cleanTip(text) {
+  var t = String(text || '').trim()
+  var last = null
+  var m
+  TIP_REDRAFT.lastIndex = 0
+  while ((m = TIP_REDRAFT.exec(t)) !== null) last = m
+  if (last) {
+    var after = t.slice(last.index + last[0].length).trim()
+    if (after) t = after
+  }
+  t = t.replace(/\s*\(\s*(?:about\s+|~)?\d+\s+words?\s*\)/gi, '').trim()
+  var kept = t.split(/(?<=[.!?])\s+/).filter(function (s) { return !TIP_META.test(s) })
+  if (kept.length) t = kept.join(' ').trim()
+  if (/^["\u201c]/.test(t) && /["\u201d]$/.test(t)) t = t.slice(1, -1).trim()
+  return t
+}
+
+// ---------------------------------------------------------------------------
 // Analysis JSON
 // ---------------------------------------------------------------------------
 
