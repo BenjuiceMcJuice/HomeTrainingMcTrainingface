@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
-import { X } from 'lucide-react'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react'
 import useSessions from '../../hooks/useSessions'
 import VenuePicker from './VenuePicker'
 import { uuid, now } from '../../lib/storage'
-import { climbSessionFields } from '../../lib/sessions'
+import { climbSessionFields, climbSummaryLine } from '../../lib/sessions'
+import { gradeWindow, gradeLadder } from '../../lib/gradeWindow'
 import { gradeLevel, gradeColor, LEVEL_COLOR, climbGradeSystem } from '../../lib/stats'
 import { scrollToTop } from '../../lib/utils'
 import { SessionFeel, SessionDateRow } from './SessionFooter'
@@ -14,13 +15,10 @@ import { localToday } from '../../lib/dates'
 // Constants
 // ---------------------------------------------------------------------------
 
-const V_GRADES      = ['V0','V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12','V13','V14','V15','V16','V17']
-const FRENCH_GRADES = ['4','5','5+','6a','6a+','6b','6b+','6c','6c+','7a','7a+','7b','7b+','7c','7c+','8a','8a+','8b','8b+','8c','8c+','9a','9a+','9b','9b+','9c']
-
 const DISCIPLINES = [
-  { value: 'boulder', label: 'Boulder',  grades: V_GRADES,      gradeSystem: 'v',      accent: '#c0622a' },
-  { value: 'lead',    label: 'Lead',     grades: FRENCH_GRADES, gradeSystem: 'french', accent: '#4f7ef8' },
-  { value: 'toprope', label: 'Top Rope', grades: FRENCH_GRADES, gradeSystem: 'french', accent: '#2a9d5c' },
+  { value: 'boulder', label: 'Boulder',  gradeSystem: 'v',      accent: '#c0622a' },
+  { value: 'lead',    label: 'Lead',     gradeSystem: 'french', accent: '#4f7ef8' },
+  { value: 'toprope', label: 'Top Rope', gradeSystem: 'french', accent: '#2a9d5c' },
 ]
 
 // Four outcomes, each meaning one thing. Repeat replaced Project on 2026-10-09
@@ -36,6 +34,21 @@ const OUTCOMES = [
 
 
 const DEFAULT_ACCENT = '#c0622a'
+
+const condensed = { fontFamily: "'Barlow Condensed', sans-serif" }
+
+// The outcome buttons stay live after a climb is logged, so a bounced thumb
+// would log it twice. A second tap this soon after the first is ignored.
+const DOUBLE_TAP_MS = 400
+
+// Climbs shown while logging; the rest are behind *Show all*, so Done stays
+// where it was however long the session gets.
+const RECENT_CLIMBS = 3
+
+function outcomeLabel(value) {
+  var o = OUTCOMES.find(function (x) { return x.value === value })
+  return o ? o.label : value
+}
 
 const FEEL_NEEDED = 'Pick a session feel to finish — your climbs are saved'
 
@@ -83,7 +96,11 @@ function seedVenue(session) {
 
 /**
  * Inline climb-session logger.
- * Discipline stays selected between climbs; grade resets after each log.
+ * The discipline and the grade both stay picked between climbs, so another go
+ * at the same grade is one tap (BTL-B181). What covers a wrong one: *Undo*
+ * beside the last climb, and tapping any climb in the list to change it. Only
+ * the grades around the climber's own are offered until *All* is tapped
+ * (`lib/gradeWindow.js`), and the list shows the last three.
  *
  * With `initialSession` it is the same form seeded from an existing session:
  * the climbs already logged, the discipline of the last one picked, the feel,
@@ -112,7 +129,7 @@ function seedVenue(session) {
  * }} props
  */
 export default function ClimbLogger({ onSaved, initialSession, onClimbCount, live, askFeel, defaultDiscipline }) {
-  const { addSession, updateSession, deleteSession } = useSessions()
+  const { sessions, addSession, updateSession, deleteSession } = useSessions()
   var editing = !!initialSession
 
   // A session dated today is being logged, or edited, from where it happened
@@ -127,6 +144,13 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
   // used to start unselected, one tap every session for the same answer.
   const [discipline, setDiscipline] = useState(function () { return seedDiscipline(initialSession) || defaultDiscipline || null })
   const [grade,      setGrade]      = useState(null)
+  const [allGrades,  setAllGrades]  = useState(false)
+  // Editing an old session shows every climb; logging shows the last few.
+  const [showAll,    setShowAll]    = useState(!live)
+  const [openId,     setOpenId]     = useState(null)   // the climb being changed
+  const [confirmLast, setConfirmLast] = useState(false)
+  const [undo,       setUndo]       = useState(null)   // { text, climbs } — the list before the last tap
+  var lastTap = useRef(0)
   const [difficulty, setDifficulty] = useState(function () { return initialSession ? (initialSession.difficulty || null) : null })
   const [notes,      setNotes]      = useState(function () { return initialSession ? (initialSession.notes || '') : '' })
   const [location,   setLocation]   = useState(function () { return seedLocation(initialSession) })
@@ -151,6 +175,16 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
 
   var discMeta = discipline ? DISCIPLINES.find(function (d) { return d.value === discipline }) : null
   var accent   = discMeta ? discMeta.accent : DEFAULT_ACCENT
+
+  // The chips: the climber's own stretch of the ladder, plus any grade already
+  // used in this session, or the whole ladder once *All* is tapped.
+  var nearGrades = useMemo(function () {
+    return discipline ? gradeWindow(sessions, discipline) : []
+  }, [sessions, discipline])
+  var gradeChips = !discipline ? [] : gradeLadder(discipline).filter(function (g) {
+    return allGrades || g === grade || nearGrades.indexOf(g) !== -1 ||
+      climbs.some(function (c) { return c.grade === g && c.gradeSystem === discMeta.gradeSystem })
+  })
 
   // One effect reads the whole form and writes it, so a climb tapped while a
   // note is being typed can never be overwritten by an older copy of the form.
@@ -185,12 +219,24 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
   }
 
   function pickDiscipline(val) {
+    if (val === discipline) return
     setDiscipline(val)
     setGrade(null)   // grade list changes, reset selection
+    setUndo(null)
+  }
+
+  // Picking the next grade moves on from the last climb: the line under the
+  // buttons goes back to naming the grade. The list can still change it.
+  function pickGrade(g) {
+    setGrade(g)
+    setUndo(null)
   }
 
   function logClimb(outcome) {
     if (!discipline || !grade) return
+    var at = Date.now()
+    if (at - lastTap.current < DOUBLE_TAP_MS) return
+    lastTap.current = at
     var climb = {
       id:          uuid(),
       grade:       grade,
@@ -202,13 +248,38 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
       gymId:       null,
       centreId:    null,
     }
-    setClimbs(function (prev) { return [climb].concat(prev) })
-    setGrade(null)   // reset grade for next climb
+    setUndo({ text: 'Added ' + grade + ' · ' + outcomeLabel(outcome), climbs: climbs })
+    setClimbs([climb].concat(climbs))
+    setOpenId(null)
     setError(null)
   }
 
-  function removeClimb(id) {
-    setClimbs(function (prev) { return prev.filter(function (c) { return c.id !== id }) })
+  function undoLast() {
+    if (!undo) return
+    setClimbs(undo.climbs)
+    setUndo(null)
+    setOpenId(null)
+  }
+
+  function toggleClimb(id) {
+    setOpenId(openId === id ? null : id)
+    setConfirmLast(false)
+  }
+
+  function changeClimb(id, fields) {
+    setClimbs(climbs.map(function (c) { return c.id === id ? Object.assign({}, c, fields) : c }))
+    setUndo(null)   // its copy of the list is from before this change
+  }
+
+  // The only climb of a session being continued: removing it deletes the
+  // session and closes this form, taking *Undo* with it, so it asks first.
+  var removeEndsIt = live && editing && climbs.length === 1
+
+  function removeClimb(climb) {
+    if (removeEndsIt && !confirmLast) { setConfirmLast(true); return }
+    setUndo({ text: 'Removed ' + climb.grade + ' · ' + outcomeLabel(climb.outcome), climbs: climbs })
+    setClimbs(climbs.filter(function (c) { return c.id !== climb.id }))
+    setOpenId(null)
   }
 
   // Done (live): everything is already written; this finishes the session.
@@ -229,6 +300,10 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
     written.current = null
     setClimbs([])
     setGrade(null)      // the discipline stays: the next session is most likely the same one
+    setUndo(null)
+    setOpenId(null)
+    setShowAll(!live)
+    setAllGrades(false)
     setDifficulty(null)
     setNotes('')
     setDate(localToday())
@@ -282,6 +357,10 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
     // Reset for next session (keep location — likely same venue next time)
     setClimbs([])
     setGrade(null)      // the discipline stays: the next session is most likely the same one
+    setUndo(null)
+    setOpenId(null)
+    setShowAll(!live)
+    setAllGrades(false)
     setDifficulty(null)
     setNotes('')
     setDate(localToday())
@@ -293,9 +372,10 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
   var canLog  = !!discipline && !!grade
   var canSave = live ? climbs.length > 0 : climbs.length > 0 && !!difficulty
 
-  // The picked grade's level, in words under the chips — "V4 · Advanced" —
-  // the same line the goal picker draws (2026-09-18, Ben: the logger's
-  // chips should carry the level the way the goal's do).
+  // The picked grade's level, in words — "V4 · Advanced" — the same line the
+  // goal picker draws (2026-09-18, Ben: the logger's chips should carry the
+  // level the way the goal's do). It shares the line under the outcome
+  // buttons with *Added … Undo*.
   var pickedLevel = grade && discMeta ? gradeLevel(grade, discMeta.gradeSystem) : null
   var pickedLc    = pickedLevel ? (LEVEL_COLOR[pickedLevel] || null) : null
 
@@ -328,42 +408,41 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
       {/* Grade chips. The number takes its level's colour — grey through teal,
           blue, purple, orange, red, amber up the ladder — as it does on the
           goal picker, so the bands read at a glance while you pick. The picked
-          chip keeps the discipline's accent: that one says "selected", and the
-          level word appears at the end of the row instead. */}
+          chip keeps the discipline's accent: that one says "selected", and it
+          stays selected until another is tapped. */}
       {discMeta ? (
         <div className="px-4 pb-3">
-          <div className="flex flex-wrap gap-2">
-            {discMeta.grades.map(function (g) {
+          <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
+            {gradeChips.map(function (g) {
               var active = grade === g
               return (
                 <button
                   key={g}
-                  onClick={function () { setGrade(g) }}
-                  className="px-3 py-1.5 rounded-full text-sm font-bold transition-colors border"
+                  type="button"
+                  onClick={function () { pickGrade(g) }}
+                  aria-pressed={active}
+                  className="h-11 rounded-xl text-base font-bold transition-colors border"
                   style={
                     active
-                      ? { background: accent, borderColor: accent, color: '#fff', fontFamily: "'Barlow Condensed', sans-serif" }
-                      : { background: '#fff',  borderColor: '#e5e7ef', color: gradeColor(g, discMeta.gradeSystem), fontFamily: "'Barlow Condensed', sans-serif" }
+                      ? { ...condensed, background: accent, borderColor: accent, color: '#fff' }
+                      : { ...condensed, background: '#fff', borderColor: '#e5e7ef', color: gradeColor(g, discMeta.gradeSystem) }
                   }
                 >
                   {g}
                 </button>
               )
             })}
-            {/* The level sits in the row, after the last chip, in a slot that
-                is always there — so picking a grade never pushes the outcome
-                buttons down (Ben, 2026-09-28: "this will stop the send marker
-                moving"). It fills whatever the last row leaves, at least wide
-                enough for the longest, "6c+ · Intermediate", else it takes a
-                row of its own; a chip's height either way, so it is the same
-                size empty or full. */}
-            <span
-              className="flex-1 min-w-[6.5rem] h-[34px] flex items-center text-[12px] font-bold whitespace-nowrap"
-              aria-live="polite"
-              style={{ fontFamily: "'Barlow Condensed', sans-serif", color: pickedLc ? pickedLc.color : '#6b7189' }}
+            <button
+              type="button"
+              onClick={function () { setAllGrades(!allGrades) }}
+              aria-expanded={allGrades}
+              aria-label={allGrades ? 'Show fewer grades' : 'Show all grades'}
+              className="h-11 rounded-xl text-sm font-bold text-[#6b7189] flex items-center justify-center gap-0.5"
+              style={condensed}
             >
-              {pickedLevel ? grade + ' · ' + pickedLevel : ''}
-            </span>
+              {allGrades ? 'Fewer' : 'All'}
+              <ChevronDown size={14} style={{ transform: allGrades ? 'rotate(180deg)' : 'none' }} />
+            </button>
           </div>
         </div>
       ) : (
@@ -373,19 +452,20 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
       )}
 
       {/* Outcome buttons */}
-      <div className="px-4 pb-4">
+      <div className="px-4 pb-3">
         <div className="flex gap-2">
           {OUTCOMES.map(function (o) {
             return (
               <button
                 key={o.value}
+                type="button"
                 onClick={function () { logClimb(o.value) }}
                 disabled={!canLog}
-                className="flex-1 py-2.5 rounded-xl text-base font-bold transition-colors"
+                className="flex-1 h-12 rounded-xl text-base font-bold transition-[background-color,transform] active:scale-95"
                 style={
                   canLog
-                    ? { background: o.fill, color: '#fff',     fontFamily: "'Barlow Condensed', sans-serif" }
-                    : { background: '#ffffff', boxShadow: 'inset 0 0 0 1px #e5e7ef', color: '#9aa0b4', fontFamily: "'Barlow Condensed', sans-serif", cursor: 'not-allowed' }
+                    ? { ...condensed, background: o.fill, color: '#fff' }
+                    : { ...condensed, background: '#ffffff', boxShadow: 'inset 0 0 0 1px #e5e7ef', color: '#9aa0b4', cursor: 'not-allowed' }
                 }
               >
                 {o.label}
@@ -393,55 +473,144 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
             )
           })}
         </div>
-        {!discMeta && (
-          <p className="text-xs text-[#7a8299] text-center mt-2">
-            Select discipline + grade first
-          </p>
-        )}
-        {discMeta && !grade && (
-          <p className="text-xs text-[#7a8299] text-center mt-2">
-            Pick a grade, then how it went today
-          </p>
-        )}
+
+        {/* One line, always the same height: what to do, then the grade you
+            are on, then what the last tap did and the way back from it. */}
+        <div className="h-11 mt-2 flex items-center justify-center gap-2 text-[13px]" aria-live="polite">
+          {undo ? (
+            <>
+              <span className="flex-1 min-w-0 truncate font-semibold text-[#3d4258]">{undo.text}</span>
+              <button
+                type="button"
+                onClick={undoLast}
+                className="h-11 px-4 -mr-2 rounded-xl text-sm font-bold text-[#4f7ef8] shrink-0"
+                style={condensed}
+              >
+                Undo
+              </button>
+            </>
+          ) : pickedLevel ? (
+            <span className="font-bold" style={{ ...condensed, color: pickedLc ? pickedLc.color : '#6b7189' }}>
+              {grade + ' · ' + pickedLevel}
+            </span>
+          ) : (
+            <span className="text-xs text-[#7a8299]">
+              {discMeta ? 'Pick a grade, then how it went today' : 'Select discipline + grade first'}
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Logged climbs */}
+      {/* Logged climbs — newest first. A row opens to be changed or removed. */}
       {climbs.length > 0 && (
         <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] mb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
-          <div className="px-4 py-2 bg-[#f8f9fc] border-b border-[#e5e7ef]">
-            <p
-              className="text-[12px] font-bold text-[#3d4258] uppercase tracking-widest"
-              style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-            >
-              This session · {climbs.length} climb{climbs.length !== 1 ? 's' : ''}
+          <div className="pl-4 pr-1 h-11 bg-[#f8f9fc] border-b border-[#e5e7ef] flex items-center justify-between gap-2">
+            <p className="text-[13px] font-bold text-[#3d4258] truncate" style={condensed}>
+              {climbSummaryLine(climbs)}
             </p>
+            {climbs.length > RECENT_CLIMBS && (
+              <button
+                type="button"
+                onClick={function () { setShowAll(!showAll); setOpenId(null) }}
+                aria-expanded={showAll}
+                className="h-11 px-3 text-[13px] font-bold text-[#4f7ef8] shrink-0"
+                style={condensed}
+              >
+                {showAll ? 'Show fewer' : 'Show all'}
+              </button>
+            )}
           </div>
-          {climbs.map(function (c) {
-            var outMeta  = OUTCOMES.find(function (o) { return o.value === c.outcome })
+          {(showAll ? climbs : climbs.slice(0, RECENT_CLIMBS)).map(function (c) {
+            var outMeta   = OUTCOMES.find(function (o) { return o.value === c.outcome })
             var discLabel = DISCIPLINES.find(function (d) { return d.value === c.discipline })
+            var open      = openId === c.id
+            var ladder    = gradeLadder(c.discipline)
+            var gi        = ladder.indexOf(c.grade)
             return (
-              <div key={c.id} className="flex items-center gap-3 px-4 py-2.5 border-b border-[#f0f1f5] last:border-0">
-                <span
-                  className="font-bold text-sm w-12 shrink-0"
-                  style={{ fontFamily: "'Barlow Condensed', sans-serif", color: gradeColor(c.grade, climbGradeSystem(c)) }}
-                >
-                  {c.grade}
-                </span>
-                <span className="text-xs text-[#6b7189] flex-1">
-                  {discLabel ? discLabel.label : ''}
-                </span>
-                <span
-                  className="text-xs font-semibold shrink-0"
-                  style={{ color: outMeta ? outMeta.fill : '#6b7189' }}
-                >
-                  {outMeta ? outMeta.label : c.outcome}
-                </span>
+              <div key={c.id} className="border-b border-[#f0f1f5] last:border-0">
                 <button
-                  onClick={function () { removeClimb(c.id) }}
-                  className="p-1 rounded-lg text-[#7a8299] hover:text-[#e11d48] hover:bg-[#fff5f5] transition-colors ml-1 shrink-0"
+                  type="button"
+                  onClick={function () { toggleClimb(c.id) }}
+                  aria-expanded={open}
+                  aria-label={'Change ' + c.grade + ' ' + outcomeLabel(c.outcome)}
+                  className="w-full h-11 flex items-center gap-3 px-4 text-left"
                 >
-                  <X size={14} />
+                  <span
+                    className="font-bold text-sm w-12 shrink-0"
+                    style={{ ...condensed, color: gradeColor(c.grade, climbGradeSystem(c)) }}
+                  >
+                    {c.grade}
+                  </span>
+                  <span className="text-xs text-[#6b7189] flex-1">
+                    {discLabel ? discLabel.label : ''}
+                  </span>
+                  <span
+                    className="text-xs font-semibold shrink-0"
+                    style={{ color: outMeta ? outMeta.fill : '#6b7189' }}
+                  >
+                    {outcomeLabel(c.outcome)}
+                  </span>
+                  <ChevronDown size={14} className="text-[#9aa0b4] shrink-0" style={{ transform: open ? 'rotate(180deg)' : 'none' }} />
                 </button>
+
+                {open && (
+                  <div className="px-4 pb-3 flex flex-col gap-2 bg-[#f8f9fc] pt-3">
+                    <div className="flex gap-2">
+                      {OUTCOMES.map(function (o) {
+                        var on = c.outcome === o.value
+                        return (
+                          <button
+                            key={o.value}
+                            type="button"
+                            onClick={function () { changeClimb(c.id, { outcome: o.value }) }}
+                            aria-label={'Change to ' + o.label}
+                            aria-pressed={on}
+                            className="flex-1 h-11 rounded-xl text-sm font-bold border"
+                            style={on
+                              ? { ...condensed, background: o.fill, borderColor: o.fill, color: '#fff' }
+                              : { ...condensed, background: '#fff', borderColor: '#e5e7ef', color: '#6b7189' }}
+                          >
+                            {o.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label="One grade easier"
+                        disabled={gi <= 0}
+                        onClick={function () { changeClimb(c.id, { grade: ladder[gi - 1] }) }}
+                        className="w-11 h-11 rounded-xl border border-[#e5e7ef] bg-white flex items-center justify-center text-[#3d4258] disabled:text-[#d4d6e0]"
+                      >
+                        <Minus size={16} />
+                      </button>
+                      <span className="w-10 text-center text-base font-bold" style={{ ...condensed, color: gradeColor(c.grade, climbGradeSystem(c)) }}>
+                        {c.grade}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="One grade harder"
+                        disabled={gi === -1 || gi === ladder.length - 1}
+                        onClick={function () { changeClimb(c.id, { grade: ladder[gi + 1] }) }}
+                        className="w-11 h-11 rounded-xl border border-[#e5e7ef] bg-white flex items-center justify-center text-[#3d4258] disabled:text-[#d4d6e0]"
+                      >
+                        <Plus size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={function () { removeClimb(c) }}
+                        className="ml-auto h-11 px-3 rounded-xl text-sm font-bold flex items-center gap-1.5"
+                        style={confirmLast
+                          ? { ...condensed, background: '#e11d48', color: '#fff' }
+                          : { ...condensed, background: '#fff5f5', color: '#e11d48' }}
+                      >
+                        <Trash2 size={14} />
+                        {confirmLast ? 'Delete session?' : 'Remove'}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )
           })}
