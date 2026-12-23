@@ -75,6 +75,7 @@ betalog-react/                 The active React app
       stats.js                 Shared pure functions: grade stats, streaks, levels, public profile
       dates.js                 localIso / localToday — an ISO day is the device's local day, never toISOString's UTC one (pure)
       pyramid.js               Grade pyramid model — tiers, readiness, base/working/project
+      gradeWindow.js           Which grades the climb logger offers first — around the base and best (pure)
       goals.js                 The one reader for "what grade you are" (currentReading) + goal progress
       hangTimer.js             Hangboard timer state machine + which cue sounds at which second (pure)
       competition.js           Competitions — scoring, the card reducer, the climbs a card implies (pure)

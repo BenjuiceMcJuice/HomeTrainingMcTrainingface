@@ -79,7 +79,8 @@ is later in the week. B179 needs a choice (§12, Q4).
 ┌───────────────────────────────────────────────┐
 │ [ Boulder ]   [ Lead ]   [ Top Rope ]         │
 │                                               │
-│  V1   V2   V3  [V4]  V5   V6   V7       All ▾ │  your grades, bigger
+│   V1      V2      V3     [V4]     V5          │  your grades, bigger
+│   V6      V7      All ▾                       │
 │                                               │
 │ [ Flash ]  [ Send ]  [ Repeat ]  [ Attempt ]  │
 │                                               │
@@ -100,11 +101,14 @@ Since the outcome buttons are then always live, a second tap within 400 ms is ig
 covers the rest.
 
 **b. Your grades first.** One or two rows instead of three, from three grades below your base to
-two above your best, in ladder order so nothing jumps about. *All* opens the full ladder. With no log: V0 to V6, or 4 to 6b.
-Fewer chips means they can be 44 px tall, up from 34.
+two above your best, in ladder order. *All* opens the full ladder and stays open until *Fewer*. Never fewer than seven; with no
+log, V0 to V6 or 4 to 6b+. After a long break the whole log stands in for the last 180 days. The
+session being logged is not read, so a new best never moves the buttons mid-session; a grade used from
+*All* keeps its button. Fewer chips means they can be 44 px tall, up from 34.
 
-**c. Tap a climb to change it.** The row opens with the four outcomes, the grade and *Remove*. The
-22 px ✕ goes.
+**c. Tap a climb to change it.** The row opens with the four outcomes, − and + for the grade, and
+*Remove*. The 22 px ✕ goes. Removing the only climb of a session being continued deletes the session and
+closes the form, so that one asks first.
 
 **d. The list folds to the last three.** *Show all* opens it. *Done* stays in about the same place
 whether it is climb 3 or climb 30.
@@ -117,7 +121,7 @@ form and gets all of this too.
 
 ### 3.4 Build and check
 
-`ClimbLogger.jsx`, plus a pure `gradeWindow(sessions, discipline)` with tests: no log, thin log, base
+`ClimbLogger.jsx`, plus a pure `gradeWindow(sessions, discipline)` in `lib/gradeWindow.js` with tests: no log, thin log, base
 near the bottom of the ladder, best near the top, French and V. In the harness: tap counts as above;
 undo restores the list and the saved session; undoing the first climb deletes the session, as ✕ does
 now; at 15 climbs *Done* is within one short scroll.
@@ -273,8 +277,8 @@ logged at the wall or afterwards. The log already has the times to answer that.
 
 | | Question | Recommendation |
 |---|---|---|
-| Q1 | Should the grade stay picked after each climb? It saves the most taps, but a forgotten change logs the wrong grade | Yes, with *Undo* and tap-to-change |
-| Q2 | Hide grades outside your range behind *All*? | Yes. Two above your best leaves room to surprise yourself |
+| Q1 *(yes, 2026-12-23)* | Should the grade stay picked after each climb? It saves the most taps, but a forgotten change logs the wrong grade | Yes, with *Undo* and tap-to-change |
+| Q2 *(yes, 2026-12-23)* | Hide grades outside your range behind *All*? | Yes. Two above your best leaves room to surprise yourself |
 | Q3 | Climbing cards above the Shameometer by default? | Yes |
 | Q4 | One streak or two? | One, any session, everywhere. If Friends should stay climbing-only, label it *climbing streak* |
 | Q5 | Who is this for next: you, or new climbers? | It decides whether step 6 comes second or last |
