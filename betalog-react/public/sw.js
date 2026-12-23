@@ -66,7 +66,8 @@
 // v110 -> v111: a recap when a climb session ends, Ask your coach about it, AI only with a key that works (BTL-B182, B183).
 // v111 -> v112: an Update button when a new version lands while the app is in use, and the
 // bundle is precached with the page that names it (BTL-B184).
-var CACHE_NAME = 'betalog-v112'
+// v112 -> v113: the Dashboard opens on climbing, one card at the top (BTL-B186).
+var CACHE_NAME = 'betalog-v113'
 
 // Cache app shell on install — and the hashed scripts and styles index.html
 // names. The page can go on running the old bundle for a while after this

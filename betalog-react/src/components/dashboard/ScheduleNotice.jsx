@@ -11,6 +11,7 @@ import { localIso } from '../../lib/dates'
 
 const SCHED_DAY_NAMES = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday' }
 
+/** What is due or coming up — a row of `TodayCard`. */
 export default function ScheduleNotice({ scheduleEntries }) {
   const navigate = useNavigate()
   const { routines: gymRoutines }  = useRoutines()
@@ -100,8 +101,7 @@ export default function ScheduleNotice({ scheduleEntries }) {
 
   if (dueToday.length > 0 || comps.length > 0) {
     return (
-      <div className="px-4">
-        <div className="bg-white rounded-2xl border border-[#bae6fd] px-4 py-2.5">
+      <div className="px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <CalendarDays size={16} style={{ color: '#0284c7' }} className="shrink-0" />
           <span className="text-xs font-bold text-[#1a1d2e] shrink-0" style={barlow}>{allDone ? 'Done today:' : allToday ? 'Due today:' : 'Coming up:'}</span>
@@ -134,18 +134,15 @@ export default function ScheduleNotice({ scheduleEntries }) {
           </div>
         </div>
         {dueToday.length === 0 && nextLine()}
-        </div>
       </div>
     )
   }
 
   if (nextEntries && nextDaysAway) {
     return (
-      <div className="px-4">
-        <div className="flex items-center gap-2.5 bg-white rounded-2xl border border-[#bae6fd] px-4 py-2.5">
-          <CalendarDays size={16} style={{ color: '#0284c7' }} className="shrink-0" />
-          {nextText()}
-        </div>
+      <div className="flex items-center gap-2.5 px-4 py-2.5">
+        <CalendarDays size={16} style={{ color: '#0284c7' }} className="shrink-0" />
+        {nextText()}
       </div>
     )
   }

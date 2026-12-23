@@ -16,7 +16,7 @@ import RecapSheet from '../log/RecapSheet'
  * (BTL-B75; Ben, 2026-09-28: "reduce button presses as much as possible").
  * It stays until it is finished — no timer (BTL-B109). *Finish* ends it, or,
  * with no feel yet, opens it on Log asking for one. Not a widget: absent when
- * nothing is open.
+ * nothing is open. The rows sit in `TodayCard`.
  *
  * An open gym session gets its own row the same way (BTL-B154), opening its
  * sheet on Log › Train — a climb and a gym session can both be open.
@@ -31,11 +31,7 @@ export default function ContinueNotice({ sessions }) {
   if (!rows.length && !recap) return null
   return (
     <>
-      {rows.length > 0 && (
-        <div className="px-4 flex flex-col gap-2">
-          {rows.map(function (s) { return <ContinueRow key={s.id} session={s} onFinished={setRecapId} /> })}
-        </div>
-      )}
+      {rows.map(function (s) { return <ContinueRow key={s.id} session={s} onFinished={setRecapId} /> })}
       <RecapSheet session={recap} onClose={function () { setRecapId(null) }} />
     </>
   )
@@ -57,7 +53,7 @@ function ContinueRow({ session, onFinished }) {
   var accent = sessionAccent(session)
 
   return (
-    <div className="w-full flex items-center bg-white rounded-2xl border" style={{ borderColor: accent }}>
+    <div className="w-full flex items-center" style={{ background: accent + '14' }}>
       <button
         onClick={function () { navigate('/log', { state: { continueSession: session.id } }) }}
         className="flex-1 min-w-0 flex items-center gap-2.5 pl-4 pr-2 py-2.5 text-left"
@@ -74,7 +70,7 @@ function ContinueRow({ session, onFinished }) {
           updateSession(session.id, finishPatch(session, new Date().toISOString()))
           if (!gym) onFinished(session.id)
         }}
-        className="shrink-0 px-3 py-2.5 border-l border-[#e5e7ef] text-xs font-bold text-[#7a8299] hover:text-[#1a1d2e]"
+        className="shrink-0 px-4 py-2.5 border-l border-[#e5e7ef] text-xs font-bold text-[#6b7189] hover:text-[#1a1d2e]"
         style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
       >
         Finish

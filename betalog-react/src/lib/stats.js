@@ -288,6 +288,20 @@ function calcWeeklyStreak(sessions) {
   return { current: current, best: Math.max(current, calcBestWeekStreak(weekSet)) }
 }
 
+/**
+ * The week in a line, for the top of the Dashboard: *2 sessions this week ·
+ * 31-week streak*. Any kind of session counts. Null on an empty log.
+ */
+function weekLine(sessions) {
+  if (!sessions.length) return null
+  var monday = mondayOf(todayStr())
+  var n      = sessions.filter(function (s) { return s.date >= monday }).length
+  var streak = calcWeeklyStreak(sessions)
+  var line   = n ? n + ' session' + (n !== 1 ? 's' : '') + ' this week' : 'No sessions this week yet'
+  if (!streak.current) return line + ' · Best streak ' + streak.best + ' week' + (streak.best !== 1 ? 's' : '')
+  return line + ' · ' + streak.current + '-week streak' + (streak.best > streak.current ? ' (best ' + streak.best + ')' : '')
+}
+
 // ---------------------------------------------------------------------------
 // Public profile builder
 // ---------------------------------------------------------------------------
@@ -1312,7 +1326,7 @@ export {
   gradeLevel, gradeColor, filterSessionsByDays,
   calcDisciplineStats, calcConsistentGrade,
   countDisciplineSessions, MIN_WINDOW_SESSIONS,
-  calcWeeklyStreak, calcBestWeekStreak, mondayOf, todayStr,
+  calcWeeklyStreak, weekLine, calcBestWeekStreak, mondayOf, todayStr,
   shiftDate, shiftMonth, daysBetween,
   buildPublicProfile, calcAlcoholFreeStreak,
   buildAlcoholTimeline, buildValueTimeline, buildAverageTimeline, TIMELINE_MODES, WINDOW_BUCKET_MODE,
