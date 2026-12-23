@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  sessionPoints, weekDates, trainingPoints, scheduleDays, weeklyUnits,
+  sessionPoints, weekDates, trainingPoints, scheduleDays, nextScheduledDay, weeklyUnits,
   buildWeeklyScore, scoreBand, biggestGain, SCORE_BANDS, SESSION_POINTS,
 } from '../weeklyScore'
 
@@ -112,6 +112,21 @@ describe('trainingPoints', () => {
   it('caps per day, not per week', () => {
     var s = [climb(MON), climb(MON), climb('2026-09-08'), climb('2026-09-08')]
     expect(trainingPoints(s, dates).points).toBe(8)
+  })
+})
+
+describe('nextScheduledDay', () => {
+  var dates = weekDates(THU)
+  it('finds today or the next one this week, and nothing already past', () => {
+    expect(nextScheduledDay([{ days: [1, 4] }], dates, THU)).toBe(THU)
+    expect(nextScheduledDay([{ days: [6] }], dates, THU)).toBe('2026-09-12')
+    expect(nextScheduledDay([{ days: [7] }], dates, THU)).toBe('2026-09-13')
+    expect(nextScheduledDay([{ days: [1] }], dates, THU)).toBe(null)
+    expect(nextScheduledDay([{ days: [6], remindFrom: '2026-09-19' }], dates, THU)).toBe(null)
+    expect(nextScheduledDay(null, dates, THU)).toBe(null)
+  })
+  it('is null for a week that is over', () => {
+    expect(buildWeeklyScore({ sessions: [], scheduleEntries: [{ days: [1, 4] }], drinkLog: [] }, THU, -1).schedule.next).toBe(null)
   })
 })
 

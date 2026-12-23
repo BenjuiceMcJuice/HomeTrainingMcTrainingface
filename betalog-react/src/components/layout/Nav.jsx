@@ -89,6 +89,7 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
           </button>
           <button
             onClick={onSettingsClick}
+            aria-label="Settings"
             className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors"
           >
             <Settings size={18} />
@@ -137,6 +138,7 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
         </button>
         <button
           onClick={onSettingsClick}
+          aria-label="Settings"
           className="p-2 rounded-xl text-[#6b7189] hover:bg-[#f4f5f9] transition-colors shrink-0"
         >
           <Settings size={18} />

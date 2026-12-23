@@ -46,6 +46,16 @@ function Row({ label, detail, value, max, color }) {
 }
 
 /**
+ * Why the schedule is not scoring yet. A scheduled day joins the score once it
+ * is over, so before the week's first one there is nothing to count.
+ */
+function scheduleNote(next, today) {
+  if (!next) return 'nothing scheduled — folded into training'
+  if (next === today) return 'today counts from tomorrow'
+  return 'first one is ' + new Date(next + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' })
+}
+
+/**
  * This week, a square per day, points inside.
  *
  * `showPoints` off shrinks it to a shape — trained or not — which is all that
@@ -177,7 +187,7 @@ export default function ShameometerCard({ sessions, scheduleEntries, drinkEntrie
                 value={week.schedule.earned} max={week.schedule.max} color="#8b5cf6"
               />
             ) : (
-              <Row label="Schedule" detail="nothing scheduled — folded into training" value={null} max={null} color="#7a8299" />
+              <Row label="Schedule" detail={scheduleNote(week.schedule.next, today)} value={null} max={null} color="#7a8299" />
             )}
             <Row
               label="Alcohol"

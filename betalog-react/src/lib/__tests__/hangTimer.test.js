@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  nextTimerState, startCue, cueAtBoundary, dueBoundaries,
+  routineSeconds, GET_READY_SECS, nextTimerState, startCue, cueAtBoundary, dueBoundaries,
   leadSeconds, reportedLatencySeconds, clampOffset, MAX_OFFSET_MS,
 } from '../hangTimer'
 
@@ -12,6 +12,22 @@ var grips = [
 function ts(phase, timeLeft, extra) {
   return Object.assign({ phase: phase, gripIdx: 0, setIdx: 0, repIdx: 0, timeLeft: timeLeft }, extra)
 }
+
+describe('routineSeconds', function () {
+  it('counts the hangs and every rest', function () {
+    // Half crimp: 2 × (7 + 3 + 7) + 60 between sets. Then 30 to the next grip, then 10.
+    expect(routineSeconds(grips)).toBe(GET_READY_SECS + 94 + 30 + 10)
+  })
+  it('gives the seeded Max Hangs its real half hour, not a minute', function () {
+    var g = { activeSecs: 7, restSecs: 3, setRest: 180, reps: 1, sets: 6 }
+    expect(Math.round(routineSeconds([g, g]) / 60)).toBe(32)
+  })
+  it('is zero with no grips, and ends on one with nothing filled in', function () {
+    expect(routineSeconds([])).toBe(0)
+    expect(routineSeconds(null)).toBe(0)
+    expect(routineSeconds([{}])).toBe(GET_READY_SECS)
+  })
+})
 
 describe('nextTimerState', function () {
   it('walks ready → hang → rep-rest → hang → set-rest → … → grip-rest → … → done', function () {

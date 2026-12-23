@@ -23,6 +23,25 @@ export var BOOK_AHEAD_MS = 300
 /** Ceiling on the user offset — anything past this is a broken setting, not headphones. */
 export var MAX_OFFSET_MS = 500
 
+/**
+ * How long the timer runs for these grips, in seconds — get-ready, hangs and
+ * every rest. It walks the timer's own states, so the time a routine shows in
+ * a list cannot drift from the time it takes. The lists used to add up the
+ * hanging alone: Max Hangs read ~1 min and ran for 32 (BTL-B176).
+ * @param {import('./types').HangGrip[]} grips
+ * @returns {number}
+ */
+export function routineSeconds(grips) {
+  if (!grips || !grips.length) return 0
+  var s = Object.assign(initialState(), { phase: 'ready', timeLeft: GET_READY_SECS })
+  var total = 0
+  while (s.phase !== 'done') {
+    total += Number(s.timeLeft) || 0
+    s = nextTimerState(s, grips)
+  }
+  return total
+}
+
 export function initialState() {
   return { phase: 'preview', gripIdx: 0, setIdx: 0, repIdx: 0, timeLeft: 0 }
 }

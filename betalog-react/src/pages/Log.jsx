@@ -13,6 +13,7 @@ import ContinueSessionCard from '../components/log/ContinueSessionCard'
 import useSessions from '../hooks/useSessions'
 import { openClimbSession, openGymSession, finishPatch, sessionVenue, sessionDayLabel, lastClimbDiscipline } from '../lib/sessions'
 import { CLIMB_ENTRY_ID } from '../lib/reminders'
+import { routineSeconds } from '../lib/hangTimer'
 import HangboardTimer from '../components/log/HangboardTimer'
 import CardioLogSheet from '../components/log/CardioLogSheet'
 import DrinkLogSheet from '../components/log/DrinkLogSheet'
@@ -463,16 +464,13 @@ function HangMode({ hangRoutines, hangTimer, setHangTimer, onSaved }) {
             {hangRoutines.length === 0 ? (
               <div className="px-4 pt-2 text-center">
                 <p className="text-sm text-[#6b7189]">No hang routines yet.</p>
-                <p className="text-xs text-[#7a8299] mt-1">Build one in Plan → Hang.</p>
+                <p className="text-xs text-[#7a8299] mt-1">Build one in Plan → Routines.</p>
               </div>
             ) : (
               <div className="bg-white rounded-2xl mx-4 overflow-hidden border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
                 {hangRoutines.map(function (r) {
                   var grips     = r.grips || []
-                  var totalSecs = grips.reduce(function (acc, g) {
-                    return acc + g.activeSecs * g.reps * g.sets
-                  }, 0)
-                  var totalMins = Math.round(totalSecs / 60)
+                  var totalMins = Math.round(routineSeconds(grips) / 60)
                   return (
                     <button
                       key={r.id}

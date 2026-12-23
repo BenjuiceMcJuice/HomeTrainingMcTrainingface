@@ -1,6 +1,6 @@
 /* global process */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { localIso, localToday } from '../dates'
+import { localIso, localToday, dayHeading } from '../dates'
 
 // BTL-B141 — dates were taken from toISOString(), the UTC day, so in BST a
 // session logged between midnight and 01:00 was dated yesterday.
@@ -30,5 +30,12 @@ describe('local dates', function () {
     var d = new Date('2026-07-02T00:00:00')
     expect(localIso(d)).toBe('2026-07-02')
     expect(d.toISOString().slice(0, 10)).toBe('2026-07-01')
+  })
+})
+
+describe('dayHeading', function () {
+  it('names the year only when it is not this one', function () {
+    expect(dayHeading('2026-12-17', '2026-12-23')).toBe('Thu 17 Dec')
+    expect(dayHeading('2025-12-17', '2026-12-23')).toContain('2025')
   })
 })

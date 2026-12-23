@@ -31,7 +31,7 @@
 import { mondayOf, shiftDate, todayStr } from './stats'
 // Shared with the adherence scorer so both agree on what "the same routine"
 // means. Duplicating the version-suffix regex would let them drift apart.
-import { routineFamily as routineFamilyOf, indexSessionsByFamily } from './adherence'
+import { entryDoneOn, indexSessionsByFamily } from './adherence'
 
 /** Effort points by session type. Climbing and hangboarding are the point. */
 var SESSION_POINTS = { climb: 3, hangboard: 3, gym: 2, cardio: 2 }
@@ -179,6 +179,28 @@ export function trainingPoints(sessions, dates) {
   return { points: total, perDay: perDay, byType: byType }
 }
 
+/** The schedule entries that want something on this day. */
+function entriesDueOn(scheduleEntries, iso) {
+  var dow = new Date(iso + 'T12:00:00').getDay() || 7
+  return (scheduleEntries || []).filter(function (e) {
+    if (!e || !e.days || e.days.indexOf(dow) === -1) return false
+    return !(e.remindFrom && iso < e.remindFrom)
+  })
+}
+
+/**
+ * The first scheduled day from `todayIso` on, within these dates, or null.
+ * `scheduleDays` leaves these days out of the score, so a week whose first one
+ * is still to come has nothing due yet. That is not "nothing scheduled", which
+ * is what the Shameometer said under a *Due today* line (BTL-B177).
+ * @returns {string | null}
+ */
+export function nextScheduledDay(scheduleEntries, dates, todayIso) {
+  return dates.filter(function (ds) {
+    return ds >= todayIso && entriesDueOn(scheduleEntries, ds).length > 0
+  })[0] || null
+}
+
 /**
  * Schedule adherence for a week, counted in **days**.
  *
@@ -199,22 +221,11 @@ export function scheduleDays(scheduleEntries, doneIndex, dates, todayIso) {
 
   dates.forEach(function (ds) {
     if (ds >= todayIso) return // today is never missed, and tomorrow hasn't happened
-    var dt = new Date(ds + 'T12:00:00')
-    var dow = dt.getDay() === 0 ? 7 : dt.getDay()
-
-    var wanted = (scheduleEntries || []).filter(function (e) {
-      if (!e || !e.days || e.days.indexOf(dow) === -1) return false
-      if (e.remindFrom && ds < e.remindFrom) return false
-      return true
-    })
+    var wanted = entriesDueOn(scheduleEntries, ds)
     if (!wanted.length) return
 
     dueDates.push(ds)
-    var hit = wanted.some(function (e) {
-      var fam = routineFamilyOf(e.routineId)
-      return !!(fam && doneIndex[fam] && doneIndex[fam][ds])
-    })
-    if (hit) doneDates.push(ds)
+    if (wanted.some(function (e) { return entryDoneOn(e, doneIndex, ds) })) doneDates.push(ds)
   })
 
   return { due: dueDates.length, done: doneDates.length, dueDates: dueDates, doneDates: doneDates }
@@ -306,6 +317,7 @@ export function buildWeeklyScore(data, todayIso, weekOffset) {
       earned: Math.round(schedScore),
       max:    wSched,
       active: hasSchedule,
+      next:   nextScheduledDay(data.scheduleEntries, dates, boundary),
       dueDates:  sched.dueDates,
       doneDates: sched.doneDates,
     },
