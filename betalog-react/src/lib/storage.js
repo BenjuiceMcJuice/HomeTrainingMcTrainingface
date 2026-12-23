@@ -18,6 +18,8 @@
  *   il_claude_model   string           (raw; Claude model id for the coach)
  *   il_offPeriods     OffPeriod[]      (ill / injured / away / deload, athlete-marked)
  *   il_offPeriodDetails {id: OffPeriodDetail} (device-local — never synced; illness detail spec)
+ *   il_moodLog        MoodEntry[]      (device-local — never synced; mood log spec)
+ *   il_moodPrompt     MoodPrompt       (device-local; the daily question's switch and last skip)
  *   il_pushSub        PushSub | null   (device-local, deliberately NOT synced)
  *   il_locationOn     "1" once a position fix has succeeded on this device (device-local)
  *   il_compEntries    CompEntryRef[]   (competitions entered or organised)
@@ -408,6 +410,8 @@ var Storage = {
       drinkLog:       drinkLog,
       offPeriods:     offPeriods,
       offPeriodDetails: offSplit.details,
+      moodLog:        readJson('il_moodLog', []),
+      moodPrompt:     readJson('il_moodPrompt', { on: false, skipped: null }),
       pushSub:        pushSub,
       weekScores:     weekScores,
       compEntries:    compEntries,
@@ -500,6 +504,19 @@ var Storage = {
    */
   saveOffPeriodDetails: function (details) {
     writeJson('il_offPeriodDetails', details)
+  },
+
+  /**
+   * Mood by day. Deliberately absent from SYNC_KEYS, like the illness detail.
+   * @param {import('./types').MoodEntry[]} entries
+   */
+  saveMoodLog: function (entries) {
+    writeJson('il_moodLog', entries)
+  },
+
+  /** @param {import('./types').MoodPrompt} prompt */
+  saveMoodPrompt: function (prompt) {
+    writeJson('il_moodPrompt', prompt)
   },
 
   /** @param {import('./types').WeekScore[]} records */

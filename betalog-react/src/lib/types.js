@@ -499,6 +499,8 @@
  * @property {DrinkEntry[]} drinkLog
  * @property {OffPeriod[]} offPeriods   Ill / injured / away / deload stretches the athlete marked
  * @property {Object<string, OffPeriodDetail>} offPeriodDetails   Device-local illness detail, by period id
+ * @property {MoodEntry[]} moodLog      Device-local, never synced
+ * @property {MoodPrompt} moodPrompt    Device-local
  * @property {CompEntryRef[]} compEntries   Competitions this account has entered or organises
  */
 
@@ -541,4 +543,21 @@
  * @property {'cold'|'flu'|'covid'|'stomach'|'chest'|'other'|null} what   Ill only
  * @property {'through'|'stopped'|null} hit   Ill only — trained through it, or couldn't train
  * @property {string|null} note               80 characters
+ */
+
+/**
+ * How one day felt. Kept on this device only (mood log spec). One per day.
+ *
+ * @typedef {Object} MoodEntry
+ * @property {string} date             YYYY-MM-DD, a day that starts at 04:00 (`lib/mood.js`)
+ * @property {1|2|3|4|5} score         Rough, Meh, OK, Good, Great
+ * @property {string|null} loggedAt    ISO timestamp of the tap that set this score
+ */
+
+/**
+ * The daily mood question, on this device.
+ *
+ * @typedef {Object} MoodPrompt
+ * @property {boolean} on              Off until the athlete switches it on
+ * @property {string|null} skipped     The last day it was skipped, YYYY-MM-DD
  */

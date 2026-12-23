@@ -85,6 +85,7 @@ betalog-react/                 The active React app
       sessions.js              Readings of a session — History's climb summary line, today's session to continue (pure)
       venues.js                Where you climbed — the walls table (walls.json), the athlete's own places from the log, what the picker offers, the tidy-up list (pure)
       walls.json               The walls table: id, name, city, position, other spellings — curated by hand
+      mood.js                  Mood — the 1–5 scale, the day that starts at 04:00, when the daily question may be asked (pure)
       offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks; illness detail kept on the device (pure)
       coach.js                 AI coach — personas, the context sent (incl. the longer view), Groq and Claude calls
       types.js                 JSDoc typedefs for all data shapes
@@ -111,6 +112,7 @@ betalog-react/                 The active React app
       useVenues.js             Where you climbed — the athlete's own list from the log; the tidy-up list's relink and rename
       useGeolocation.js        One position fix on request
       useOffPeriods.js         Off periods CRUD (Log › Health)
+      useMood.js               Mood log and its daily question — device-local, written with setLocalData so it never marks the log unsynced
     pages/
       Dashboard.jsx            The Today card (open, due, the week in a line), then the widgets, climbing first
       Log.jsx                  Session logging (Train/Climb/Hang/Cardio/Health modes)
@@ -124,6 +126,7 @@ betalog-react/                 The active React app
       dashboard/               Widget cards, WidgetShell (collapse), WidgetPicker (edit mode)
       layout/HelpSheet.jsx     Help sheet — the guide and the feedback widget, from the HELP chip
       friends/FriendsScreen.jsx Friends — the boards, a friend's page, Manage (code, add)
+      mood/                    MoodScale (the five buttons), MoodPrompt (the daily question, full screen)
       log/                     GymLogSheet, ClimbLogger, VenuePicker (the location field, both loggers and the comp editor), HangboardTimer, etc.
       routines/                RoutineModal, HangRoutineModal, ScheduleCard
         schedule/PushReminders.jsx      Web push setup (Plan > Schedule)
@@ -226,6 +229,7 @@ Rules:
 | `docs/specs/betalog_grade_pyramid_spec.md` | **CURRENT** | Grade pyramid — the model that replaces the single consistent-grade reading. §9a is the build order, §9b the open questions |
 | `docs/specs/betalog_health_log_spec.md` | **CURRENT** | Health log — built, weight + alcohol on Log > Health |
 | `docs/specs/betalog_illness_detail_spec.md` | **CURRENT** | Illness detail on an Ill off period — what it was, how it hit, the note — kept on the device, never in Firestore |
+| `docs/specs/betalog_mood_log_spec.md` | **CURRENT** | Mood log — one score a day on Log > Health, the optional daily question, kept on the device |
 | `docs/specs/betalog_cardio_spec.md` | **CURRENT** | Cardio sessions — built, Log > Cardio |
 | `docs/specs/betalog-calorie-tracking-spec.md` | **CURRENT** | MET-based cardio calorie estimates — built |
 | `docs/specs/betalog_reminders_spec.md` | **CURRENT** | Schedule reminders — Route B (web push) and how it deploys; Route A (calendar feed) was built, then removed on 2026-10-11 |

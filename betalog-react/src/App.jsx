@@ -21,6 +21,7 @@ import CompScorecard from './pages/comp/CompScorecard'
 import CompBoard from './pages/comp/CompBoard'
 import Storage from './lib/storage'
 import PushSync from './components/PushSync'
+import MoodPrompt from './components/mood/MoodPrompt'
 import useViewportSettle from './hooks/useViewportSettle'
 import { auth } from './lib/firebase'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
@@ -42,7 +43,11 @@ const ADMIN_UID = 'gWT9Fv74nDPkhATr8f6HWaF9VhH3'
 
 const DataContext = createContext(null)
 
-/** @returns {{ data: import('./lib/types').BetaLogData, setData: Function } | null} */
+/**
+ * `setData` saves to the cloud as well; `setLocalData` does not, and is only for
+ * what never leaves the device (mood).
+ * @returns {{ data: import('./lib/types').BetaLogData, setData: Function, setLocalData: Function } | null}
+ */
 export function useData() {
   return useContext(DataContext)
 }
@@ -222,7 +227,7 @@ export default function App() {
   const isAdmin = user.uid === ADMIN_UID
 
   return (
-    <DataContext.Provider value={{ data, setData: setDataAndSync }}>
+    <DataContext.Provider value={{ data, setData: setDataAndSync, setLocalData: setData }}>
       {/* The app shell: exactly one viewport tall, a column of header, <main>,
           bottom tabs. Only <main> scrolls, so the document never does and the
           tab bars are ordinary rows rather than fixed layers over a moving page
@@ -233,6 +238,7 @@ export default function App() {
         <ScrollToTop />
         <NotificationRouter />
         <PushSync />
+        <MoodPrompt />
         {!onComp && (
           <Nav
             onSettingsClick={() => setSettingsOpen(true)}
