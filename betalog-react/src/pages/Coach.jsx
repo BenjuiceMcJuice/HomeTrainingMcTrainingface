@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { Loader2, Activity, AlertTriangle, Target, Zap } from 'lucide-react'
+import useCoachKey from '../hooks/useCoachKey'
 import { useData } from '../App'
 import useSessions from '../hooks/useSessions'
 import useProfile from '../hooks/useProfile'
 import Storage from '../lib/storage'
 import {
-  PERSONA_KEYS, getPersona, buildContext, askCoach, coachConfig, coachModelLabel,
+  PERSONA_KEYS, getPersona, buildContext, askCoach, coachConfig, coachModelLabel, providerName,
   parseAnalysis, coachErrorMessage, formatWait,
 } from '../lib/coach'
 
@@ -139,7 +140,7 @@ export default function Coach() {
   var waitUntil = useRef(0)
 
   var persona  = getPersona(personaKey)
-  var config   = coachConfig(data)
+  var { config, refuseKey } = useCoachKey()
   var apiKey   = config.key
   var analysis = analyses[personaKey] || null
 
@@ -200,6 +201,7 @@ export default function Coach() {
         setAnalyses(function (prev) { var next = Object.assign({}, prev); next[key] = parsed; return next })
       })
       .catch(function (err) {
+        refuseKey(err)
         setError(coachErrorMessage(err, persona.name))
         if (err && err.rateLimited && err.retryAfterSec) startWait(err.retryAfterSec + 1)
       })
@@ -212,7 +214,11 @@ export default function Coach() {
       <div className="flex flex-col items-center justify-center px-8 text-center gap-3 pt-20">
         <p className="text-base font-bold text-[#1a1d2e]" style={barlow}>AI Coach</p>
         <p className="text-sm text-[#6b7189] max-w-xs">
-          Enable AI features in Settings (cog icon, top right) to get personalised training analysis.
+          {config.keyState === 'bad'
+            ? providerName(config.provider) + ' did not accept your key. Put a working one in Settings (cog icon, top right).'
+            : config.savedKey
+              ? 'Checking your key. This needs a connection.'
+              : 'Enable AI features in Settings (cog icon, top right) to get personalised training analysis.'}
         </p>
       </div>
     )

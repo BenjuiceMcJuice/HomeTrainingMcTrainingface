@@ -403,6 +403,7 @@ var Storage = {
       claudeKey:      coachAI.claudeKey,
       coachProvider:  coachAI.coachProvider,
       claudeModel:    coachAI.claudeModel,
+      coachKeyState:  coachAI.coachKeyState,
       goals:          goals,
       drinkLog:       drinkLog,
       offPeriods:     offPeriods,
@@ -514,7 +515,9 @@ var Storage = {
   /**
    * The AI coach settings, read fresh — the Coach page re-reads them before a
    * call in case the data context is stale. All device-local, never synced.
-   * @returns {{groqKey: string, claudeKey: string, coachProvider: string, claudeModel: string}}
+   * `coachKeyState` says what each provider made of its key: 'ok', 'bad', or
+   * '' for not checked yet (BTL-B183).
+   * @returns {{groqKey: string, claudeKey: string, coachProvider: string, claudeModel: string, coachKeyState: {groq: string, claude: string}}}
    */
   loadCoachAI: function () {
     return {
@@ -522,15 +525,49 @@ var Storage = {
       claudeKey:     localStorage.getItem('il_claude_key') || '',
       coachProvider: localStorage.getItem('il_coach_provider') || 'groq',
       claudeModel:   localStorage.getItem('il_claude_model') || '',
+      coachKeyState: Object.assign({ groq: '', claude: '' }, readJson('il_coach_key_state', {})),
     }
   },
 
-  /** @param {{groqKey: string, claudeKey: string, coachProvider: string, claudeModel: string}} ai */
+  /** @param {{groqKey: string, claudeKey: string, coachProvider: string, claudeModel: string, coachKeyState: object}} ai */
   saveCoachAI: function (ai) {
     localStorage.setItem('il_groq_key', ai.groqKey || '')
     localStorage.setItem('il_claude_key', ai.claudeKey || '')
     localStorage.setItem('il_coach_provider', ai.coachProvider === 'claude' ? 'claude' : 'groq')
     localStorage.setItem('il_claude_model', ai.claudeModel || '')
+    writeJson('il_coach_key_state', ai.coachKeyState || {})
+  },
+
+  /**
+   * One provider's verdict on its saved key.
+   * @param {string} provider  'groq' | 'claude'
+   * @param {string} state     'ok' | 'bad' | ''
+   * @returns {{groq: string, claude: string}} the whole state, for the data context
+   */
+  saveCoachKeyState: function (provider, state) {
+    var next = Object.assign({}, this.loadCoachAI().coachKeyState)
+    next[provider] = state
+    writeJson('il_coach_key_state', next)
+    return next
+  },
+
+  /**
+   * What the coach said about a session, by session id. Kept on the device and
+   * never synced: the coach is told about illness detail, which never leaves it
+   * (illness detail spec), and an answer can repeat what it was told.
+   * @returns {Object<string, {comment: string, next: string|null, persona: string}>}
+   */
+  loadSessionAnswers: function () {
+    return readJson('il_coach_sessions', {}) || {}
+  },
+
+  /** Save one answer, and drop those whose session has gone. */
+  saveSessionAnswer: function (sessionId, answer, liveIds) {
+    var all = this.loadSessionAnswers()
+    var next = {}
+    Object.keys(all).forEach(function (id) { if (liveIds.indexOf(id) !== -1) next[id] = all[id] })
+    next[sessionId] = answer
+    writeJson('il_coach_sessions', next)
   },
 
   /** Returns true if il_exercises has never been written (new user / fresh install) */

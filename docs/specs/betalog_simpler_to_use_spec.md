@@ -145,18 +145,39 @@ cares most, and the app already knows what the session changed.
 └───────────────────────────────────────────────┘
 ```
 
-- **At most three lines, and only true ones.** In order: a goal achieved, a new best, first send at a
-  grade in a while, the base moving, the week's scheduled days met. If none apply, the top line stands
-  alone. No filler praise.
+- **At most three lines, and only true ones.** In order: a goal reached, the hardest send in the log or
+  the first send or flash at a grade in 28 days, the base moving or the count towards the next one, the
+  most climbs in a session for a while. If none apply, the top line stands alone. No filler praise.
 - **It describes the log, not the climber** (`betalog_data_honesty_spec.md`): *logged*, never *you
-  can*. A quiet session gets no comment.
-- **No AI and no key.** It reads the log with and without this session through the existing
-  `currentReading` and `pyramidForGoal`, and prints the difference.
-- Hang, gym and cardio get the same card with their own facts, later: more weight than last time, a
-  longer distance.
+  can*. Grades below the base are never news, and "most climbs since" needs 28 days and at least three
+  sessions in between. On Ben's log to 18 December, 11 of 35 climbing sessions get no line.
+- **No AI and no key.** `sessionRecap(session, sessions, goals)` in `lib/recap.js` reads the log with and
+  without the session, as of its own day, through `currentReading` and `goalEvidence`.
+- **Where.** A sheet on *Done*, and on *Finish* from Log and the Dashboard.
+- Not in it: the week's scheduled days (the Shameometer says that), and hang, gym and cardio sessions,
+  which can get the same sheet with their own facts later.
 
-**Build:** a pure `sessionRecap(sessions, sessionId, goals, today)` in `lib/`, tested, and one card
-component. The same function can feed the weekly note in §9.
+### 4.1 Ask the coach about it
+
+Ben, 2026-12-23: *"How about a session AI overview / Summary afterwards?"* The facts say what changed; the
+coach says what it means next to the note, the feel, the days around it and the goals, and one thing for
+next time.
+
+- **A tap, never automatic.** *Done* stays instant and works without signal.
+- **The app does the sums.** The model is given the recap as already on screen and told not to list it
+  back. The answer is a comment and an optional *next*, held to a schema on Claude and parsed on Groq.
+- **On the latest climb session, for a week** — on the recap and in History's detail sheet. Advice about
+  the next session is no use on an old one. An answer already given stays readable.
+- **Kept on the device**, not on the session: the coach is told about illness detail, which never leaves
+  the phone, and an answer can repeat it.
+
+### 4.2 AI only with a key that works
+
+Ben, 2026-12-23: *"ensure any AI stuff only visible if a valid key provided"*. The app used to count any key
+with the right first letters. Now the provider is asked: on *Save* in Settings, and once at start-up for a
+key saved before this. `coachConfig().key` is empty until the answer is yes, and the Coach tab, the tip, its
+widget chip, *Ask*, saved answers and the off periods' mention of a coach all hang on it. A 401 at any time
+switches it all off and Settings says why. A rate limit, an outage or no signal never does.
 
 ---
 

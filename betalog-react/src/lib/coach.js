@@ -714,6 +714,9 @@ export function coachErrorMessage(err, personaName) {
     }
     return who + ' is out of breath. The free AI tier allows about three analyses a minute. ' + wait
   }
+  if (err && err.badKey) {
+    return providerName(err.badKey) + ' did not accept your key, so the coach is switched off. Check it in Settings.'
+  }
   if (err && err.truncated) return who + ' ran out of room mid-sentence. Try again.'
   return 'Coach unavailable — ' + raw
 }
@@ -841,6 +844,7 @@ export function callGroq(key, persona, messages, context, opts) {
             err.rateLimit     = parseRateLimit(msg)
             err.retryAfterSec = parseRetryAfter(msg) || (headerRetry ? Math.ceil(headerRetry) : null)
           }
+          if (res.status === 401) err.badKey = 'groq'
           throw err
         })
       }
@@ -949,6 +953,7 @@ export var CLAUDE_KEY_PREFIX = 'sk-ant-'
  */
 export var CLAUDE_ANALYSIS_MAX_TOKENS = 16000
 export var CLAUDE_TIP_MAX_TOKENS      = 2000
+export var CLAUDE_SESSION_MAX_TOKENS  = 4000
 
 /**
  * The analysis as a schema, so Claude's answer is valid JSON by construction —
@@ -980,6 +985,14 @@ export var ANALYSIS_SCHEMA = {
   additionalProperties: false,
 }
 
+/** The answer about one session: what it means, and one thing for next time. */
+export var SESSION_SCHEMA = {
+  type: 'object',
+  properties: { comment: { type: 'string' }, next: NULLABLE_STRING },
+  required: ['comment', 'next'],
+  additionalProperties: false,
+}
+
 /** @param {string} id @returns {boolean} */
 export function isClaudeModel(id) {
   return CLAUDE_MODELS.some(function (m) { return m.id === id })
@@ -995,19 +1008,74 @@ export function claudeModelLabel(id) {
  * Which coach this device is set up for. Groq stays the default: Claude is
  * chosen in Settings, and only counts once there is a key for it.
  *
- * @param {{groqKey?: string, claudeKey?: string, coachProvider?: string, claudeModel?: string}} data
- * @returns {{provider: 'groq'|'claude', key: string, model: string}}
+ * `key` is empty until the provider has accepted it, and again once it is
+ * refused (BTL-B183, Ben: "ensure any AI stuff only visible if a valid key
+ * provided"). Everything AI in the app shows on `key`, so an unchecked or dead
+ * key shows none of it. `savedKey` is whatever is stored, for the check itself.
+ *
+ * @param {{groqKey?: string, claudeKey?: string, coachProvider?: string, claudeModel?: string, coachKeyState?: {groq?: string, claude?: string}}} data
+ * @returns {{provider: 'groq'|'claude', key: string, savedKey: string, keyState: string, model: string}}
  */
 export function coachConfig(data) {
   data = data || {}
-  if (data.coachProvider === 'claude') {
-    return {
-      provider: 'claude',
-      key:      data.claudeKey || '',
-      model:    isClaudeModel(data.claudeModel) ? data.claudeModel : CLAUDE_DEFAULT_MODEL,
-    }
+  var provider = data.coachProvider === 'claude' ? 'claude' : 'groq'
+  var saved    = (provider === 'claude' ? data.claudeKey : data.groqKey) || ''
+  var state    = (data.coachKeyState && data.coachKeyState[provider]) || ''
+  return {
+    provider: provider,
+    key:      state === 'ok' ? saved : '',
+    savedKey: saved,
+    keyState: state,
+    model:    provider === 'groq' ? GROQ_MODEL
+      : isClaudeModel(data.claudeModel) ? data.claudeModel : CLAUDE_DEFAULT_MODEL,
   }
-  return { provider: 'groq', key: data.groqKey || '', model: GROQ_MODEL }
+}
+
+/** @param {string} provider @returns {string} */
+export function providerName(provider) { return provider === 'claude' ? 'Claude' : 'Groq' }
+
+/**
+ * What an HTTP status says about the key. Only a 401 is a refusal. A rate limit
+ * or a missing model still means the key was recognised. Anything else — no
+ * signal, a provider having a bad day — says nothing either way.
+ *
+ * @param {number|undefined} status
+ * @returns {'ok'|'bad'|'unknown'}
+ */
+export function keyVerdict(status) {
+  if (status === 401) return 'bad'
+  if ((status >= 200 && status < 300) || status === 404 || status === 429) return 'ok'
+  return 'unknown'
+}
+
+/**
+ * Ask the provider whether it accepts a key. Claude's check reads the chosen
+ * model's record and is free; Groq's is a five-token request to the model the
+ * coach uses. Never rejects.
+ *
+ * @param {string} provider
+ * @param {string} key
+ * @param {string} model
+ * @returns {Promise<{state: 'ok'|'bad'|'unknown', message: string|null}>} message is the provider's own error
+ */
+export function checkCoachKey(provider, key, model) {
+  if (provider === 'claude') {
+    return claudeClient(key).then(function (c) {
+      return c.client.models.retrieve(model).then(
+        function () { return { state: 'ok', message: null } },
+        function (err) { return { state: keyVerdict(err && err.status), message: claudeError(err, c.Anthropic).message } })
+    }).catch(function (err) { return { state: 'unknown', message: (err && err.message) || 'Failed' } })
+  }
+  return fetch(GROQ_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify({ model: GROQ_MODEL, messages: [{ role: 'user', content: 'Say OK' }], max_tokens: 5 }),
+  }).then(function (res) {
+    if (res.ok) return { state: 'ok', message: null }
+    return res.json().catch(function () { return {} }).then(function (body) {
+      return { state: keyVerdict(res.status), message: (body.error && body.error.message) || 'Error ' + res.status }
+    })
+  }).catch(function (err) { return { state: 'unknown', message: (err && err.message) || 'Failed' } })
 }
 
 /** @param {{provider: string, model: string}} config @returns {string} */
@@ -1029,17 +1097,18 @@ export function coachModelLabel(config) {
  * @param {object} persona
  * @param {{role: string, content: string}[]} messages
  * @param {string} context
- * @param {{kind?: 'analysis'|'tip'}} [opts]
+ * @param {{kind?: 'analysis'|'tip'|'session'}} [opts]
  * @returns {object}
  */
 export function claudeBody(model, persona, messages, context, opts) {
   var tip = opts && opts.kind === 'tip'
-  var outputConfig = { effort: tip ? 'low' : 'medium' }
-  if (!tip) outputConfig.format = { type: 'json_schema', schema: ANALYSIS_SCHEMA }
+  var session = !!opts && opts.kind === 'session'
+  var outputConfig = { effort: tip || session ? 'low' : 'medium' }
+  if (!tip) outputConfig.format = { type: 'json_schema', schema: session ? SESSION_SCHEMA : ANALYSIS_SCHEMA }
 
   var body = {
     model:         model,
-    max_tokens:    tip ? CLAUDE_TIP_MAX_TOKENS : CLAUDE_ANALYSIS_MAX_TOKENS,
+    max_tokens:    tip ? CLAUDE_TIP_MAX_TOKENS : session ? CLAUDE_SESSION_MAX_TOKENS : CLAUDE_ANALYSIS_MAX_TOKENS,
     system:        coachSystemPrompt(persona, context),
     messages:      messages.map(function (m) { return { role: m.role, content: m.content } }),
     output_config: outputConfig,
@@ -1116,7 +1185,9 @@ function claudeClient(key) {
  */
 function claudeError(err, Anthropic) {
   if (Anthropic && err instanceof Anthropic.AuthenticationError) {
-    return new Error('Claude rejected the API key. Check it in Settings.')
+    var refused = new Error('Claude rejected the API key. Check it in Settings.')
+    refused.badKey = 'claude'
+    return refused
   }
   if (Anthropic && err instanceof Anthropic.RateLimitError) {
     return new Error('Claude is rate limiting this key. Give it a minute and try again.')
@@ -1143,21 +1214,6 @@ export function callClaude(key, model, persona, messages, context, opts) {
   })
 }
 
-/**
- * Settings' Test button: is this key good for this model? Reads the model's
- * record, which costs nothing.
- *
- * @param {string} key
- * @param {string} model
- * @returns {Promise<void>}
- */
-export function testClaudeKey(key, model) {
-  return claudeClient(key).then(function (c) {
-    return c.client.models.retrieve(model)
-      .then(function () {}, function (err) { throw claudeError(err, c.Anthropic) })
-  })
-}
-
 // ---------------------------------------------------------------------------
 // Either provider
 // ---------------------------------------------------------------------------
@@ -1169,7 +1225,7 @@ export function testClaudeKey(key, model) {
  * @param {object} persona
  * @param {{role: string, content: string}[]} messages
  * @param {string} context
- * @param {{kind?: 'analysis'|'tip', onWait?: function(number): void}} [opts]
+ * @param {{kind?: 'analysis'|'tip'|'session', onWait?: function(number): void}} [opts]
  *   kind picks the budget; onWait (Groq only) counts down a rate-limit wait.
  * @returns {Promise<string>}
  */
@@ -1181,7 +1237,10 @@ export function askCoach(config, persona, messages, context, opts) {
   if (opts.kind === 'tip') {
     return callGroq(config.key, persona, messages, context, { maxTokens: TIP_MAX_TOKENS })
   }
-  return callGroqWithRetry(config.key, persona, messages, context, { onWait: opts.onWait })
+  return callGroqWithRetry(config.key, persona, messages, context, {
+    onWait: opts.onWait,
+    maxTokens: opts.kind === 'session' ? SESSION_MAX_TOKENS : undefined,
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -1232,6 +1291,66 @@ export function cleanTip(text) {
   if (kept.length) t = kept.join(' ').trim()
   if (/^["\u201c]/.test(t) && /["\u201d]$/.test(t)) t = t.slice(1, -1).trim()
   return t
+}
+
+// ---------------------------------------------------------------------------
+// One session
+// ---------------------------------------------------------------------------
+
+/** Groq's room for the session answer, its reasoning included. */
+export var SESSION_MAX_TOKENS = 900
+
+var FEEL_WORDS = ['Easy', 'Moderate', 'Hard', 'Very Hard', 'Max']
+
+/**
+ * What *Ask* on the recap sends beside the usual context (BTL-B182). The app has
+ * already worked out and shown the facts, so the model is told them and told not
+ * to repeat them: its job is the note, the feel and what sits around the
+ * session, and one thing to do next.
+ *
+ * @param {object} persona
+ * @param {string} provider
+ * @param {import('./types').Session} session
+ * @param {{summary: string, lines: Array<{text: string}>}} recap  from lib/recap.js
+ * @param {string[]} upcoming  what the schedule holds next, "2026-12-24: Max Hangs"
+ * @returns {string}
+ */
+export function sessionPrompt(persona, provider, session, recap, upcoming) {
+  var lines = [
+    'I have just finished the climb session below. Tell me what it means, in ' + persona.name + '\'s voice.',
+    '',
+    'THE SESSION: ' + [session.date, session.location, climbSummary(session.climbs || [])].filter(Boolean).join(' | '),
+    'How it felt: ' + (session.difficulty ? FEEL_WORDS[session.difficulty - 1] + ' (' + session.difficulty + '/5)' : 'not rated'),
+    'My note: ' + (session.notes ? '"' + capNote(session.notes) + '"' : 'none'),
+    '',
+    'ALREADY ON MY SCREEN, worked out by the app and correct — do not list it back to me:',
+    '- ' + recap.summary,
+  ].concat(recap.lines.map(function (l) { return '- ' + l.text }))
+  lines.push('', 'COMING UP ON MY SCHEDULE: ' + (upcoming && upcoming.length ? upcoming.join('; ') : 'nothing scheduled — do not invent a plan'))
+  lines.push(
+    '',
+    'Fill in:',
+    '{',
+    '  "comment": "One or two short sentences. Connect this session to something the facts above do not say: my note, how it felt, the sessions before it, a break or illness, my goals.",',
+    '  "next": "One short sentence: one specific thing for my next session that follows from this one. null when nothing needs to change."',
+    '}',
+    'If it was an ordinary session, say so in one short sentence. Do not praise for the sake of it. A comparison with a session logged while I was ill or injured must say so.'
+  )
+  if (provider !== 'claude') {
+    lines.push('Respond with ONLY valid JSON in that shape — no markdown, no text before or after.')
+  }
+  return lines.join('\n')
+}
+
+/**
+ * @param {string} text
+ * @returns {{comment: string, next: string|null}|null} null when there is no usable answer
+ */
+export function parseSessionAnswer(text) {
+  var a = parseAnalysis(text)
+  if (!a || typeof a.comment !== 'string' || !a.comment.trim()) return null
+  var next = typeof a.next === 'string' ? a.next.trim() : ''
+  return { comment: a.comment.trim(), next: next && next.toLowerCase() !== 'null' ? next : null }
 }
 
 // ---------------------------------------------------------------------------

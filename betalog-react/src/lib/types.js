@@ -494,6 +494,7 @@
  * @property {string} claudeKey       Device-local Anthropic key, like groqKey
  * @property {string} coachProvider   'groq' | 'claude' — which AI answers the coach
  * @property {string} claudeModel     Claude model id the coach uses
+ * @property {{groq: string, claude: string}} coachKeyState  'ok' | 'bad' | '' (unchecked) per provider, device-local
  * @property {Goal[]} goals
  * @property {DrinkEntry[]} drinkLog
  * @property {OffPeriod[]} offPeriods   Ill / injured / away / deload stretches the athlete marked

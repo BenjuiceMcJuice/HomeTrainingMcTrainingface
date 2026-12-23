@@ -3,12 +3,14 @@ import { MessageCircle } from 'lucide-react'
 import { todayStr } from '../../lib/stats'
 import { barlow } from '../../lib/utils'
 import WidgetMark from './WidgetMark'
+import useCoachKey from '../../hooks/useCoachKey'
 import { getPersona, buildContext, askCoach, coachErrorMessage, tipPrompt, cleanTip } from '../../lib/coach'
 
 const TIP_CACHE_KEY = 'il_coach_tip'
 
 export default function CoachTip({ sessions, profile, config, goals, weightLog, drinkLog, offPeriods, offPeriodDetails }) {
   const apiKey = config ? config.key : ''
+  const { refuseKey } = useCoachKey()
   // The tip carries the persona it was written in, not whichever persona is
   // selected now — the voice is baked into the sentence, so labelling a cached
   // Jonas line as Geoff would just be a lie.
@@ -52,6 +54,7 @@ export default function CoachTip({ sessions, profile, config, goals, weightLog, 
       // clue why — and in edit mode it left a blank draggable box behind.
       .catch((err) => {
         console.error('Coach tip failed', err)
+        if (refuseKey(err)) return   // the card goes with the key; Settings says why
         // Show a message worth reading. When Groq withdrew llama-3.3-70b-versatile
         // the API said exactly that, and a generic "couldn't reach the coach" sent
         // us hunting an API key that was never the problem. Rate limits get

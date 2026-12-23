@@ -12,6 +12,7 @@ import CardioLogSheet from './CardioLogSheet'
 import { placingText, sessionDeletable } from '../../lib/competition'
 import { localToday } from '../../lib/dates'
 import Layer from '../ui/Layer'
+import SessionCoach from './SessionCoach'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -522,6 +523,9 @@ export default function SessionDetailSheet({ session, open, onClose }) {
             )}
             {session.type === 'gym'       && <GymDetail       session={session} />}
             {session.type === 'climb'     && <ClimbDetail     session={session} />}
+            {session.type === 'climb' && !isComp && !isOpen && (
+              <div className="mt-5 empty:hidden"><SessionCoach session={session} /></div>
+            )}
             {session.type === 'hangboard' && <HangboardDetail session={session} />}
             {session.type === 'cardio'    && <CardioDetail    session={session} />}
           </div>

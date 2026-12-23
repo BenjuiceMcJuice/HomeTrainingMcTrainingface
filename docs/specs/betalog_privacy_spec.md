@@ -124,7 +124,8 @@ session data only. It is not shared with anyone and is not added to any list.
 The AI coach is powered by Groq, a third-party AI service. To use it, you supply your own Groq API
 key, which is stored on your device only — it is never sent to Firebase or anywhere we can see it.
 
-When you ask the coach for an analysis, or the daily tip refreshes, BetaLog sends Groq:
+When you ask the coach for an analysis or about a session you have finished, or the daily tip
+refreshes, BetaLog sends Groq:
 - A summary of your training sessions — dates, types, grades, exercises, and your session notes
 - Your profile — name, height and weight if you have entered them
 - Your goals and how far along them you are

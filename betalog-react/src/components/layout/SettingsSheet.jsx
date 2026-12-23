@@ -13,14 +13,14 @@ import { DEFAULT_ROUTINES } from '../../lib/defaultRoutines'
 import { barlow } from '../../lib/utils'
 import { buildLines, runningCacheName } from '../../lib/buildInfo'
 import { climbsToCsv, csvFilename } from '../../lib/climbCsv'
-import { GROQ_MODEL, GROQ_ENDPOINT, CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, CLAUDE_KEY_PREFIX, testClaudeKey, isClaudeModel } from '../../lib/coach'
+import { CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, CLAUDE_KEY_PREFIX, GROQ_MODEL, checkCoachKey, providerName, isClaudeModel } from '../../lib/coach'
 import Layer from '../ui/Layer'
 import { localToday } from '../../lib/dates'
 
 const labelCls = 'text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-1'
 const inputCls = 'w-full px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors'
 
-function GroqKeyInput({ apiKey, setApiKey }) {
+function GroqKeyInput({ apiKey, setApiKey, onChecked }) {
   const [testing,    setTesting]    = useState(false)
   const [testResult, setTestResult] = useState(null) // 'ok' | 'fail' | null
 
@@ -28,26 +28,8 @@ function GroqKeyInput({ apiKey, setApiKey }) {
     if (!apiKey || testing) return
     setTesting(true)
     setTestResult(null)
-    // The model the coach actually uses. This named llama-3.3-70b-versatile
-    // long after Groq withdrew it, so a good key "failed" the test with a
-    // decommissioned-model error while the coach worked fine.
-    fetch(GROQ_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: [{ role: 'user', content: 'Say OK' }],
-        max_tokens: 5,
-      }),
-    })
-      .then(res => {
-        if (res.ok) { setTestResult('ok'); return }
-        return res.json().then(err => {
-          const msg = (err.error && err.error.message) || 'Error ' + res.status
-          setTestResult(msg)
-        })
-      })
-      .catch(e => setTestResult(e.message || 'fail'))
+    checkCoachKey('groq', apiKey, GROQ_MODEL)
+      .then(v => { setTestResult(v.message || 'ok'); onChecked('groq', apiKey, v.state) })
       .finally(() => setTesting(false))
   }
 
@@ -95,9 +77,6 @@ function GroqKeyInput({ apiKey, setApiKey }) {
       {apiKey && apiKey.indexOf('gsk_') !== 0 && (
         <p className="text-[11px] text-[#ef4444] mt-0.5" style={barlow}>Key should start with gsk_</p>
       )}
-      {apiKey && apiKey.indexOf('gsk_') === 0 && !testResult && (
-        <p className="text-[11px] text-[#6b7189] mt-0.5" style={barlow}>Hit Test to verify your key works</p>
-      )}
       {testResult && testResult !== 'ok' && testResult !== 'fail' && (
         <p className="text-[11px] text-[#ef4444] mt-0.5 leading-relaxed">{testResult}</p>
       )}
@@ -106,7 +85,7 @@ function GroqKeyInput({ apiKey, setApiKey }) {
 }
 
 // The paid option: the reader's own Anthropic key, billed to their account.
-function ClaudeKeyInput({ apiKey, setApiKey, model, setModel }) {
+function ClaudeKeyInput({ apiKey, setApiKey, model, setModel, onChecked }) {
   const [testing,    setTesting]    = useState(false)
   const [testResult, setTestResult] = useState(null) // 'ok' | error text | null
 
@@ -114,11 +93,8 @@ function ClaudeKeyInput({ apiKey, setApiKey, model, setModel }) {
     if (!apiKey || testing) return
     setTesting(true)
     setTestResult(null)
-    // Reads the chosen model's record: proves the key and the model without
-    // spending anything.
-    testClaudeKey(apiKey, model)
-      .then(() => setTestResult('ok'))
-      .catch(e => setTestResult(e.message || 'Failed'))
+    checkCoachKey('claude', apiKey, model)
+      .then(v => { setTestResult(v.message || 'ok'); onChecked('claude', apiKey, v.state) })
       .finally(() => setTesting(false))
   }
 
@@ -189,9 +165,6 @@ function ClaudeKeyInput({ apiKey, setApiKey, model, setModel }) {
         {apiKey && !goodPrefix && (
           <p className="text-[11px] text-[#ef4444] mt-0.5" style={barlow}>Key should start with {CLAUDE_KEY_PREFIX}</p>
         )}
-        {apiKey && goodPrefix && !testResult && (
-          <p className="text-[11px] text-[#6b7189] mt-0.5" style={barlow}>Hit Test to verify your key works</p>
-        )}
         {testResult && testResult !== 'ok' && (
           <p className="text-[11px] text-[#ef4444] mt-0.5 leading-relaxed">{testResult}</p>
         )}
@@ -217,6 +190,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
   const [claudeKey, setClaudeKey] = useState('')
   const [claudeModel, setClaudeModel] = useState(CLAUDE_DEFAULT_MODEL)
   const [saved,     setSaved]     = useState(false)
+  const [checking,  setChecking]  = useState(false)
   const [orig,      setOrig]      = useState({ name: '', heightCm: 170, aiEnabled: false, apiKey: '', provider: 'groq', claudeKey: '', claudeModel: CLAUDE_DEFAULT_MODEL })
 
   const [nameError,   setNameError]   = useState(false)
@@ -251,7 +225,29 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
     setNameError(false)
     const effectiveKey = aiEnabled && apiKey && apiKey.indexOf('gsk_') === 0 ? apiKey : ''
     const effectiveClaude = aiEnabled && claudeKey && claudeKey.indexOf(CLAUDE_KEY_PREFIX) === 0 ? claudeKey : ''
-    const ai = { groqKey: effectiveKey, claudeKey: effectiveClaude, coachProvider: provider, claudeModel: claudeModel }
+    // A key keeps its verdict only while it is the same key (BTL-B183).
+    const was = data.coachKeyState || {}
+    const coachKeyState = {
+      groq:   effectiveKey    && effectiveKey    === data.groqKey   ? was.groq   || '' : '',
+      claude: effectiveClaude && effectiveClaude === data.claudeKey ? was.claude || '' : '',
+    }
+    const key = provider === 'claude' ? effectiveClaude : effectiveKey
+    if (key && coachKeyState[provider] !== 'ok') {
+      setChecking(true)
+      checkCoachKey(provider, key, provider === 'claude' ? claudeModel : GROQ_MODEL).then(v => {
+        coachKeyState[provider] = v.state === 'unknown' ? '' : v.state
+        setChecking(false)
+        // Everything is saved either way; the sheet stays open on a key that
+        // did not pass, with the reason under it.
+        persist(effectiveKey, effectiveClaude, coachKeyState, v.state === 'ok')
+      })
+      return
+    }
+    persist(effectiveKey, effectiveClaude, coachKeyState, true)
+  }
+
+  const persist = (effectiveKey, effectiveClaude, coachKeyState, close) => {
+    const ai = { groqKey: effectiveKey, claudeKey: effectiveClaude, coachProvider: provider, claudeModel: claudeModel, coachKeyState }
     const profile = Object.assign({}, data.athleteProfile || {}, {
       name, heightCm: heightCm || null, updatedAt: new Date().toISOString(),
     })
@@ -261,9 +257,27 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
     setApiKey(effectiveKey)
     setClaudeKey(effectiveClaude)
     setOrig({ name, heightCm, aiEnabled, apiKey: effectiveKey, provider, claudeKey: effectiveClaude, claudeModel })
+    if (!close) return
     setSaved(true)
     setTimeout(() => { setSaved(false); onClose() }, 800)
   }
+
+  // *Test* on the key already saved settles it, the same as Save does.
+  const onKeyChecked = (which, key, state) => {
+    // Not over unsaved edits: new data refills the form. Save checks it anyway.
+    if (hasChanges || state === 'unknown' || key !== (which === 'claude' ? data.claudeKey : data.groqKey)) return
+    const coachKeyState = Storage.saveCoachKeyState(which, state)
+    setData(prev => Object.assign({}, prev, { coachKeyState }))
+  }
+
+  // Why the coach is not showing, under a saved key that has not passed.
+  const shownKey   = provider === 'claude' ? claudeKey : apiKey
+  const savedKey   = data ? (provider === 'claude' ? data.claudeKey : data.groqKey) : ''
+  const keyState   = (data && data.coachKeyState && data.coachKeyState[provider]) || ''
+  const keyProblem = !aiEnabled || checking || !shownKey || shownKey !== savedKey || keyState === 'ok' ? null
+    : keyState === 'bad'
+      ? providerName(provider) + ' did not accept this key, so the coach stays hidden. Paste a new one and save.'
+      : 'This key could not be checked just now, so the coach stays hidden. It is checked again when you have signal.'
 
   const handleRestoreExercises = () => {
     if (!confirmEx) { setConfirmEx(true); return }
@@ -317,6 +331,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
     // read them, so the round trip loses nothing (review of 2026-10-11).
     delete dump.groqKey
     delete dump.claudeKey
+    delete dump.coachKeyState
     delete dump.calendarFeed
     delete dump.pushSub
     const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' })
@@ -408,10 +423,11 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
             </div>
           )}
 
-          {aiEnabled && provider === 'groq' && <GroqKeyInput apiKey={apiKey} setApiKey={setApiKey} />}
+          {aiEnabled && provider === 'groq' && <GroqKeyInput apiKey={apiKey} setApiKey={setApiKey} onChecked={onKeyChecked} />}
           {aiEnabled && provider === 'claude' && (
-            <ClaudeKeyInput apiKey={claudeKey} setApiKey={setClaudeKey} model={claudeModel} setModel={setClaudeModel} />
+            <ClaudeKeyInput apiKey={claudeKey} setApiKey={setClaudeKey} model={claudeModel} setModel={setClaudeModel} onChecked={onKeyChecked} />
           )}
+          {keyProblem && <p className="text-[12px] text-[#dc2626] leading-snug">{keyProblem}</p>}
 
           {/* Settings › Locations — the tidy-up list (betalog_venue_manager_spec.md) */}
           <button
@@ -428,11 +444,11 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
 
           <button
             onClick={handleSave}
-            disabled={!hasChanges && !saved}
+            disabled={checking || (!hasChanges && !saved)}
             className="w-full py-2.5 rounded-xl text-white font-bold text-sm transition-colors disabled:bg-[#f1f2f6]! disabled:text-[#9aa0b4]!"
             style={{ background: saved ? '#2a9d5c' : hasChanges ? '#4f7ef8' : '#bbbcc8', cursor: hasChanges || saved ? 'pointer' : 'default', ...barlow }}
           >
-            {saved ? 'Saved' : 'Save'}
+            {checking ? 'Checking your key…' : saved ? 'Saved' : 'Save'}
           </button>
 
           <div className="border-t border-[#e5e7ef] pt-3 mt-1">

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Play } from 'lucide-react'
 import useSessions from '../../hooks/useSessions'
 import { openClimbSession, openGymSession, finishPatch, sessionVenue, sessionDayLabel, sessionAccent, gymSessionName, gymProgressLine } from '../../lib/sessions'
 import { localToday } from '../../lib/dates'
+import RecapSheet from '../log/RecapSheet'
 
 // ---------------------------------------------------------------------------
 // ContinueNotice — the open sessions, at the top of the Dashboard
@@ -23,15 +25,23 @@ import { localToday } from '../../lib/dates'
  */
 export default function ContinueNotice({ sessions }) {
   var rows = [openClimbSession(sessions), openGymSession(sessions)].filter(Boolean)
-  if (!rows.length) return null
+  // A climb finished here gets the same recap as *Done* (BTL-B182).
+  var [recapId, setRecapId] = useState(null)
+  var recap = sessions.filter(function (s) { return s.id === recapId })[0] || null
+  if (!rows.length && !recap) return null
   return (
-    <div className="px-4 flex flex-col gap-2">
-      {rows.map(function (s) { return <ContinueRow key={s.id} session={s} /> })}
-    </div>
+    <>
+      {rows.length > 0 && (
+        <div className="px-4 flex flex-col gap-2">
+          {rows.map(function (s) { return <ContinueRow key={s.id} session={s} onFinished={setRecapId} /> })}
+        </div>
+      )}
+      <RecapSheet session={recap} onClose={function () { setRecapId(null) }} />
+    </>
   )
 }
 
-function ContinueRow({ session }) {
+function ContinueRow({ session, onFinished }) {
   var navigate = useNavigate()
   var { updateSession } = useSessions()
 
@@ -60,8 +70,9 @@ function ContinueRow({ session }) {
       </button>
       <button
         onClick={function () {
-          if (!session.difficulty) navigate('/log', { state: { continueSession: session.id, askFeel: true } })
-          else updateSession(session.id, finishPatch(session, new Date().toISOString()))
+          if (!session.difficulty) { navigate('/log', { state: { continueSession: session.id, askFeel: true } }); return }
+          updateSession(session.id, finishPatch(session, new Date().toISOString()))
+          if (!gym) onFinished(session.id)
         }}
         className="shrink-0 px-3 py-2.5 border-l border-[#e5e7ef] text-xs font-bold text-[#7a8299] hover:text-[#1a1d2e]"
         style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
