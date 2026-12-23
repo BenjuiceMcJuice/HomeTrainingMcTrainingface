@@ -237,7 +237,7 @@ Rules:
 | `docs/specs/betalog_venues_spec.md` | **SUPERSEDED** | The shared venue registry of 2026-09-29 — built, then superseded the same evening by the walls spec, which says what survives (§9.8) |
 | `docs/specs/betalog_venue_manager_spec.md` | **CURRENT** | The venue manager — Settings › Venues (becoming *Locations*): every place in the log with its status, *This is …* to link a name to a wall, rename, move. §7's admin layer is superseded by the walls spec |
 | `docs/specs/betalog_logging_as_you_go_spec.md` | **CURRENT** | Logging as you go — the *Continue today's session* card on Log and saving the climb session on every tap. No pending state. §5 is the build order, §6 the open questions |
-| `docs/specs/betalog_simpler_to_use_spec.md` | **CURRENT** | Simpler to use — faster climb logging, a recap on Done, the Dashboard order, loggers that start from last time, History filters, the first session, then five extras. §2 is what is wrong now, §11 the order, §12 the open questions |
+| `docs/specs/betalog_simpler_to_use_spec.md` | **CURRENT** | Simpler to use — faster climb logging, a recap on Done, the Dashboard order, loggers that start from last time, History filters, the first session, then five extras. §2 is the faults found first, §11 the order, §12 the open questions |
 | `docs/archive/betalog_technical.md` | **OBSOLETE** | Describes vanilla app architecture (v4.3). Superseded by this file. |
 | `docs/guides/betalog_react_setup.md` | **OBSOLETE** | Initial React scaffold guide. Project has evolved past this. |
 | `docs/guides/betalog_pwa.md` | **OBSOLETE** | PWA setup notes — PWA is now implemented in betalog-react/public/. |

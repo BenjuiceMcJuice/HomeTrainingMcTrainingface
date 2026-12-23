@@ -99,6 +99,18 @@ export function indexSessionsByFamily(sessions) {
 }
 
 /**
+ * Was this schedule entry honoured on this day?
+ * @param {import('./types').ScheduleEntry} entry
+ * @param {Object<string, Object<string, boolean>>} doneIndex - from indexSessionsByFamily
+ * @param {string} iso
+ * @returns {boolean}
+ */
+export function entryDoneOn(entry, doneIndex, iso) {
+  var fam = routineFamily(entry && entry.routineId)
+  return !!(fam && doneIndex && doneIndex[fam] && doneIndex[fam][iso])
+}
+
+/**
  * Adherence for one schedule entry over a window.
  *
  * `missedStreak` counts back from the most recent due day, so it answers "how

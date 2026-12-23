@@ -1,11 +1,13 @@
 import { useNavigate } from 'react-router-dom'
-import { CalendarDays, Trophy } from 'lucide-react'
+import { CalendarDays, Check, Trophy } from 'lucide-react'
 import { useData } from '../../App'
 import { dashComps } from '../../lib/compUi'
 import { barlow, jsToScheduleDay } from '../../lib/utils'
 import useRoutines from '../../hooks/useRoutines'
 import useHangRoutines from '../../hooks/useHangRoutines'
 import { sortByRemindAt, entryTimes, CLIMB_ENTRY_ID } from '../../lib/reminders'
+import { entryDoneOn, indexSessionsByFamily } from '../../lib/adherence'
+import { localIso } from '../../lib/dates'
 
 const SCHED_DAY_NAMES = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday' }
 
@@ -29,6 +31,13 @@ export default function ScheduleNotice({ scheduleEntries }) {
   const todayDow = jsToScheduleDay(today.getDay())
 
   const dueToday = sortByRemindAt(entries.filter(e => e.days.indexOf(todayDow) >= 0))
+
+  // What is already logged today, by the same index the score and adherence
+  // use. A due item stays on the strip with a tick rather than still asking
+  // (BTL-B177).
+  const doneIndex = dueToday.length ? indexSessionsByFamily(data.sessions) : {}
+  const isDone    = (entry) => entryDoneOn(entry, doneIndex, localIso(today))
+  const allDone   = dueToday.length > 0 && !comps.length && dueToday.every(isDone)
 
   const routineKind = (routineId) => {
     if (routineId === CLIMB_ENTRY_ID) return 'climb'
@@ -95,12 +104,21 @@ export default function ScheduleNotice({ scheduleEntries }) {
         <div className="bg-white rounded-2xl border border-[#bae6fd] px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <CalendarDays size={16} style={{ color: '#0284c7' }} className="shrink-0" />
-          <span className="text-xs font-bold text-[#1a1d2e] shrink-0" style={barlow}>{allToday ? 'Due today:' : 'Coming up:'}</span>
+          <span className="text-xs font-bold text-[#1a1d2e] shrink-0" style={barlow}>{allDone ? 'Done today:' : allToday ? 'Due today:' : 'Coming up:'}</span>
           <div className="flex-1 flex flex-wrap gap-1.5">
             {compChips}
             {dueToday.map(e => {
               const kind   = routineKind(e.routineId)
               const accent = kind === 'climb' ? '#c0622a' : kind === 'hang' ? '#8b5cf6' : '#4f7ef8'
+              if (isDone(e)) return (
+                <span
+                  key={e.id}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-bold"
+                  style={{ background: '#edfaf2', color: '#1f7a46', fontFamily: "'Barlow Condensed', sans-serif" }}
+                >
+                  {e.routineName || 'Routine'}<Check size={12} strokeWidth={3} className="shrink-0" aria-label="done" />
+                </span>
+              )
               return (
                 <button
                   key={e.id}

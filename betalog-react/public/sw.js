@@ -61,7 +61,8 @@
 // v105 -> v106: bug batch — local dates, comp sessions deletable, friends add, grip edge, comp editor copy (BTL-B138–B142, B107).
 // v106 -> v107: dead code deleted — FriendsSheet, WidgetEdge variants, two unread profile fields (BTL-B143).
 // v107 -> v108: the coach tip shows one sentence, not the model counting its words (BTL-B175).
-var CACHE_NAME = 'betalog-v108'
+// v108 -> v109: hang routine times count the rests, Due today ticks what is done, three labels (BTL-B176–B178).
+var CACHE_NAME = 'betalog-v109'
 
 // Cache app shell on install
 self.addEventListener('install', function (e) {

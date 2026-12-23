@@ -18,7 +18,7 @@ is **how many taps it takes to feed it, and how little it says back when you do.
 
 | | Step | What you get | Size |
 |---|---|---|---|
-| **0** | Fix what is wrong today (§2) | The app stops saying things that are not true | Small |
+| **0** | Fix the faults found (§2) | The app stops saying things that are not true | Small |
 | **1** | A faster climb logger (§3) | About a quarter fewer taps, mistakes fixed in place, *Done* always in reach | Medium |
 | **2** | A recap when you finish (§4) | Every session ends with what it changed, not *Session saved* | Medium |
 | **3** | The Dashboard opens on climbing (§5) | Today and your grades on the first screen | Small |
@@ -40,9 +40,9 @@ covered weight and tone, so this one is mostly about flow.
 
 ---
 
-## 2. Step 0 — What is wrong today
+## 2. Step 0 — The faults found on 2026-12-22
 
-| Row | What it says | What is true | Where |
+| Row | What it said | What was true | Where |
 |---|---|---|---|
 | B176 | *Max Hangs · ~1 min* | The timer runs **32 minutes**. Only hanging is counted, not rest. 7:3 Repeaters says ~6 and runs 23; Sub-Max says ~3 and runs 11 | `Log.jsx:472`, `Plan.jsx:432` |
 | B177 | *Due today: Climbing session* | Still there after today's session is logged and finished | `ScheduleNotice.jsx` |
@@ -55,8 +55,8 @@ covered weight and tone, so this one is mostly about flow.
 **Fixes.** B176: one pure `routineSeconds(grips)` in `lib/hangTimer.js` that walks the timer's own
 states, used by both lists, so the label cannot drift from the timer. B177: a due item that is done
 today shows a tick (*Climbing session ✓*), using the `indexSessionsByFamily` index the score already
-uses; the Shameometer row reads *first scheduled day still to come* when there is one later in the
-week. B179 needs a choice (§12, Q4).
+uses; the Shameometer row reads *today counts from tomorrow*, or *first one is Sunday* when the first
+is later in the week. B179 needs a choice (§12, Q4).
 
 ---
 
@@ -95,11 +95,12 @@ week. B179 needs a choice (§12, Q4).
 ```
 
 **a. The grade stays picked.** The next climb at the same grade is one tap. The made-up
-ten-climb session used for testing goes from 20 taps to 15; three tries and a send goes from 8 to 5. Since the outcome
-buttons are then always live, a second tap within 400 ms is ignored, and *Undo* covers the rest.
+ten-climb session used for testing goes from 20 taps to 15; three tries and a send goes from 8 to 5.
+Since the outcome buttons are then always live, a second tap within 400 ms is ignored, and *Undo*
+covers the rest.
 
-**b. Your grades first.** One or two rows instead of three, from three grades below your base to two above your best, in
-ladder order so nothing jumps about. *All* opens the full ladder. With no log: V0 to V6, or 4 to 6b.
+**b. Your grades first.** One or two rows instead of three, from three grades below your base to
+two above your best, in ladder order so nothing jumps about. *All* opens the full ladder. With no log: V0 to V6, or 4 to 6b.
 Fewer chips means they can be 44 px tall, up from 34.
 
 **c. Tap a climb to change it.** The row opens with the four outcomes, the grade and *Remove*. The
@@ -196,7 +197,6 @@ at the foot of the gym sheet.
 Seven months is one list about 17,000 px long, or 20 screens, with nothing to jump to.
 
 - **Month headings** that stay at the top as you scroll: *December 2026 · 11 sessions · best V5*.
-  They also fix the missing year.
 - **Filter chips:** All, Climb, Hang, Train, Cardio, Health. *All* leaves out weigh-ins and drinks
   unless turned on, which does most of what BTL-B168 asks for.
 - **Search** over venue, notes, grade and routine name. *V5* finds every session with a V5.

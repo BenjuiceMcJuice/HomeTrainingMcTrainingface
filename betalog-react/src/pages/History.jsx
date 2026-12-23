@@ -13,7 +13,7 @@ import { GOAL_META } from '../components/goals/GoalsSection'
 import { Scale, Droplets, Check, X } from 'lucide-react'
 import { getMETRange, estimateCalories, getPaceMET, getSwimKcalRange, deriveSessionMetres } from '../lib/stats'
 import { goalKindLabel, describeAchievedBy } from '../lib/goals'
-import { localIso, localToday } from '../lib/dates'
+import { localIso, localToday, dayHeading } from '../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Date grouping helpers
@@ -65,9 +65,7 @@ function groupLabel(dateStr) {
   if (dateStr === today)     return 'Today'
   if (dateStr === yesterday) return 'Yesterday'
   try {
-    return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-GB', {
-      weekday: 'short', day: 'numeric', month: 'short',
-    })
+    return dayHeading(dateStr, today)
   } catch {
     return dateStr
   }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   routineFamily, dueDates, entryAdherence, buildAdherence, shameBand, SHAME_BANDS,
+  entryDoneOn, indexSessionsByFamily,
 } from '../adherence'
 import { CLIMB_ENTRY_ID } from '../reminders'
 
@@ -10,6 +11,20 @@ var TODAY = '2026-09-10'
 function entry(fields) {
   return Object.assign({ id: 'e1', routineId: 'r1', routineName: 'Test', days: [1, 3, 5] }, fields)
 }
+
+describe('entryDoneOn', () => {
+  it('is done by a session of that routine, or any climbing for a climbing entry', () => {
+    var idx = indexSessionsByFamily([
+      { date: TODAY, type: 'hangboard', routineId: 'dr-max-hangs-v4' },
+      { date: TODAY, type: 'climb', climbs: [{ grade: 'V3' }] },
+    ])
+    expect(entryDoneOn(entry({ routineId: 'dr-max-hangs-v5' }), idx, TODAY)).toBe(true)
+    expect(entryDoneOn(entry({ routineId: CLIMB_ENTRY_ID }), idx, TODAY)).toBe(true)
+    expect(entryDoneOn(entry({ routineId: CLIMB_ENTRY_ID }), idx, '2026-09-09')).toBe(false)
+    expect(entryDoneOn(entry({ routineId: 'r1' }), idx, TODAY)).toBe(false)
+    expect(entryDoneOn(null, idx, TODAY)).toBe(false)
+  })
+})
 
 describe('routineFamily', () => {
   it('strips the version suffix from seeded routine ids', () => {

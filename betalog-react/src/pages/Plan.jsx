@@ -10,6 +10,7 @@ import HangRoutineModal from '../components/routines/HangRoutineModal'
 import ScheduleCard from '../components/routines/ScheduleCard'
 import GoalsSection from '../components/goals/GoalsSection'
 import PushReminders from '../components/schedule/PushReminders'
+import { routineSeconds } from '../lib/hangTimer'
 import { detectEnv, shouldOfferPush, VAPID_PUBLIC_KEY } from '../lib/push'
 
 // ---------------------------------------------------------------------------
@@ -429,10 +430,7 @@ function RoutinesTab() {
         ) : (
           hangRoutines.map(function (r) {
             var grips     = r.grips || []
-            var totalSecs = grips.reduce(function (acc, g) {
-              return acc + g.activeSecs * g.reps * g.sets
-            }, 0)
-            var totalMins = Math.round(totalSecs / 60)
+            var totalMins = Math.round(routineSeconds(grips) / 60)
             return (
               <div key={r.id} className="flex items-center border-b border-[#f0f1f5] last:border-0">
                 <button
