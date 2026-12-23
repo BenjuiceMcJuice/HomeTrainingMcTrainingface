@@ -4,7 +4,7 @@ import useSessions from './useSessions'
 import useCoachKey from './useCoachKey'
 import Storage from '../lib/storage'
 import { getPersona, buildContext, askCoach, coachErrorMessage, sessionPrompt, parseSessionAnswer } from '../lib/coach'
-import { sessionRecap } from '../lib/recap'
+import { sessionRecap, sessionBackground } from '../lib/recap'
 import { dueDates } from '../lib/adherence'
 import { shiftDate, daysBetween } from '../lib/stats'
 import { localToday } from '../lib/dates'
@@ -50,10 +50,12 @@ export default function useSessionCoach(session) {
     ;(Array.isArray(data.schedule) ? data.schedule : []).forEach(function (e) {
       dueDates(e, shiftDate(today, 1), shiftDate(today, 7)).forEach(function (d) { upcoming.push(d + ': ' + e.routineName) })
     })
+    // The short context: what matters around the session is in the prompt itself.
     var context = buildContext(sessions, data.athleteProfile, data.goals, data.weightLog, {
-      routines: data.routines, drinkLog: data.drinkLog, offPeriods: data.offPeriods, offPeriodDetails: data.offPeriodDetails,
+      detail: 'summary', drinkLog: data.drinkLog, offPeriods: data.offPeriods, offPeriodDetails: data.offPeriodDetails,
     })
-    var prompt = sessionPrompt(persona, config.provider, session, sessionRecap(session, sessions, data.goals), upcoming.sort())
+    var prompt = sessionPrompt(persona, config.provider, session, sessionRecap(session, sessions, data.goals),
+      sessionBackground(session, sessions, data.goals, data.offPeriods), upcoming.sort())
 
     askCoach(config, persona, [{ role: 'user', content: prompt }], context, { kind: 'session' })
       .then(function (text) {

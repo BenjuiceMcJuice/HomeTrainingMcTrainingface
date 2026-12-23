@@ -166,6 +166,12 @@ next time.
 - **A tap, never automatic.** *Done* stays instant and works without signal.
 - **The app does the sums.** The model is given the recap as already on screen and told not to list it
   back. The answer is a comment and an optional *next*, held to a schema on Claude and parsed on Groq.
+- **It is told what lies around the session, and the rules.** The first real answer (Ben, 2026-12-23, on
+  Claude Haiku) listed the recap back, described two earlier sessions when it had been given one, missed
+  the illness, and said to start the next session on a V4: *"What does this man ie try v4 first?"* So
+  `sessionBackground` works out the last three climbing sessions, the break, the base, the grade above it
+  and the goal; and *next* must warm up first, never send a climber to try their own base, and ease back
+  after illness.
 - **On the latest climb session, for a week** — on the recap and in History's detail sheet. Advice about
   the next session is no use on an old one. An answer already given stays readable.
 - **Kept on the device**, not on the session: the coach is told about illness detail, which never leaves
