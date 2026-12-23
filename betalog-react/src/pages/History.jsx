@@ -257,6 +257,13 @@ export default function History({ user }) {
         </div>
       )}
 
+      {/* The all-time total, which left the top of the Dashboard (BTL-B186) */}
+      {sessions.length > 0 && (
+        <p className="px-4 pt-3 pb-3 text-[12px] font-bold text-[#6b7189]" style={barlow}>
+          {sessions.length} session{sessions.length !== 1 ? 's' : ''} logged
+        </p>
+      )}
+
       {/* Grouped feed */}
       {groups.map(function (group) {
         var sessionItems = group.items.filter(function (i) { return i._kind === 'session' })

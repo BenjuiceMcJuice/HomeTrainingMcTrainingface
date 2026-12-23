@@ -108,6 +108,8 @@ session appear at the top. Ideally I wanna reduce button presses as much as poss
 So the same session also appears as a row at the **very top of the Dashboard**, above the
 *Due today / Coming up* strip (`ScheduleNotice`), in the strip's compact style:
 
+*(Since BTL-B186 the row, the strip and the week's count are rows of one card, `TodayCard`.)*
+
 ```
 ┌───────────────────────────────────────────────┐
 │ ▶ Continue · Flashpoint · 8 climbs         ›  │

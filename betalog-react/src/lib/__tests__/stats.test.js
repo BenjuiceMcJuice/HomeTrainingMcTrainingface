@@ -10,6 +10,7 @@ import {
   mondayOf,
   calcBestWeekStreak,
   calcWeeklyStreak,
+  weekLine,
   calcDisciplineStats,
   calcAlcoholFreeStreak,
   buildAlcoholTimeline,
@@ -1076,5 +1077,24 @@ describe('estimateSessionKcalMid', () => {
     )).toBe(null)
     // No duration, no distance, no logged calories.
     expect(estimateSessionKcalMid({ date: '2026-06-10', type: 'cardio', cardioActivity: 'run' }, weights, 80)).toBe(null)
+  })
+})
+
+describe('weekLine', () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-06-03T12:00:00')) }) // a Wednesday
+  afterEach(() => vi.useRealTimers())
+  const on = (...days) => days.map(date => ({ date, type: 'gym' }))
+
+  it('counts from Monday and gives the streak', () => {
+    expect(weekLine(on('2026-06-01', '2026-06-03', '2026-05-31'))).toBe('2 sessions this week · 2-week streak')
+    expect(weekLine(on('2026-06-02'))).toBe('1 session this week · 1-week streak')
+  })
+  it('keeps a streak that this week has not added to yet, and names a longer one', () => {
+    expect(weekLine(on('2026-05-30'))).toBe('No sessions this week yet · 1-week streak')
+    expect(weekLine(on('2026-06-01', '2026-05-11', '2026-05-04'))).toBe('1 session this week · 1-week streak (best 2)')
+  })
+  it('names the best streak when none is running, and nothing on an empty log', () => {
+    expect(weekLine(on('2026-04-06', '2026-04-13'))).toBe('No sessions this week yet · Best streak 2 weeks')
+    expect(weekLine([])).toBe(null)
   })
 })

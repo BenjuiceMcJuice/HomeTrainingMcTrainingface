@@ -78,6 +78,7 @@ betalog-react/                 The active React app
       gradeWindow.js           Which grades the climb logger offers first — around the base and best (pure)
       goals.js                 The one reader for "what grade you are" (currentReading) + goal progress
       hangTimer.js             Hangboard timer state machine + which cue sounds at which second (pure)
+      widgetOrder.js           The Dashboard's widget order — climbing first until the athlete drags one (pure)
       appUpdate.js             New versions — finds them, reloads if the app is untouched, else offers the Update button
       recap.js                 What a finished climb session changed in the log — the recap's lines (pure)
       competition.js           Competitions — scoring, the card reducer, the climbs a card implies (pure)
@@ -111,7 +112,7 @@ betalog-react/                 The active React app
       useGeolocation.js        One position fix on request
       useOffPeriods.js         Off periods CRUD (Log › Health)
     pages/
-      Dashboard.jsx            Quick stats, training load, level widgets, calendar
+      Dashboard.jsx            The Today card (open, due, the week in a line), then the widgets, climbing first
       Log.jsx                  Session logging (Train/Climb/Hang/Cardio/Health modes)
       History.jsx              Date-grouped session feed
       Plan.jsx                 Tabs: Goals, Schedule, Routines, Exercises (opens on Goals)

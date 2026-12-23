@@ -23,11 +23,9 @@ import { pyramidForGoal, pyramidShapeFor, describePyramidBasis } from '../lib/py
 import { currentReading, impliedGradeTarget, lastClimbedOn, daysSinceDate, GRADE_WINDOW_DAYS } from '../lib/goals'
 import { readGradeGoal } from '../lib/pyramidForecast'
 import { barlow } from '../lib/utils'
-import QuickStats        from '../components/dashboard/QuickStats'
+import TodayCard         from '../components/dashboard/TodayCard'
 import ActivityCalendar  from '../components/dashboard/ActivityCalendar'
 import WeightCard        from '../components/dashboard/WeightCard'
-import ScheduleNotice    from '../components/dashboard/ScheduleNotice'
-import ContinueNotice    from '../components/dashboard/ContinueNotice'
 import CoachTip          from '../components/dashboard/CoachTip'
 import LevelCard, { V_GRADES_DASH, FRENCH_GRADES_DASH } from '../components/dashboard/LevelCard'
 import AlcoholFreeCard   from '../components/dashboard/AlcoholFreeCard'
@@ -35,8 +33,7 @@ import CardioStatsCard   from '../components/dashboard/CardioStatsCard'
 import ShameometerCard   from '../components/dashboard/ShameometerCard'
 import WidgetPicker from '../components/dashboard/WidgetPicker'
 import { coachConfig } from '../lib/coach'
-
-const DEFAULT_ORDER = ['shameometer', 'cardioStats', 'boulderLevel', 'ropeLevel', 'alcoholFree', 'coachTip', 'weight', 'activityCalendar']
+import { orderWidgets } from '../lib/widgetOrder'
 
 function SortableWidget({ id, editMode, children }) {
   const {
@@ -168,13 +165,7 @@ export default function Dashboard() {
   const prefs      = (profile && profile.dashWidgets) || {}
   const showWidget = (key) => prefs[key] !== false
 
-  const orderedKeys = useMemo(() => {
-    const stored = profile && profile.widgetOrder
-    if (!stored || !Array.isArray(stored)) return DEFAULT_ORDER
-    const filtered = stored.filter(k => DEFAULT_ORDER.includes(k))
-    const missing  = DEFAULT_ORDER.filter(k => !filtered.includes(k))
-    return [...filtered, ...missing]
-  }, [profile])
+  const orderedKeys = useMemo(() => orderWidgets(profile && profile.widgetOrder), [profile])
 
   const visibleKeys = orderedKeys.filter(key => showWidget(key))
 
@@ -308,9 +299,7 @@ export default function Dashboard() {
     // The whole app sits on this grey since BTL-B166 (the shell in App.jsx);
     // the Dashboard was first, and keeps its own copy of the colour.
     <div className="flex flex-col min-h-full pb-8 gap-4 pt-4 bg-[#eceef3]">
-      <ContinueNotice sessions={sessions} />
-      <QuickStats sessions={sessions} />
-      <ScheduleNotice scheduleEntries={scheduleEntries} />
+      <TodayCard sessions={sessions} scheduleEntries={scheduleEntries} />
 
       {sessions.length === 0 && (
         <div className="px-4 text-center pt-2">

@@ -196,8 +196,8 @@ climbing.
 - **Default order:** Boulder, Rope, Activity, Shameometer, then the rest. It only changes accounts
   that have never dragged a widget; a saved order is left alone.
 - **One *Today* card** in place of up to three strips (*Continue*, the counts, *Due today*): what is
-  open, what is due and ticked, and one line, *2 sessions this week · 31-week streak*. The all-time
-  total goes; History can show it.
+  open, what is due and ticked, and one line, *2 sessions this week · 31-week streak* (with the best
+  when it is longer). The all-time total moves to the top of History.
 - **The Shameometer stays**, still open by default. It is part of the app's character. It is just not
   the headline.
 
@@ -306,6 +306,6 @@ logged at the wall or afterwards. The log already has the times to answer that.
 |---|---|---|
 | Q1 *(yes, 2026-12-23)* | Should the grade stay picked after each climb? It saves the most taps, but a forgotten change logs the wrong grade | Yes, with *Undo* and tap-to-change |
 | Q2 *(yes, 2026-12-23)* | Hide grades outside your range behind *All*? | Yes. Two above your best leaves room to surprise yourself |
-| Q3 | Climbing cards above the Shameometer by default? | Yes |
+| Q3 *(yes, 2026-12-23)* | Climbing cards above the Shameometer by default? | Yes |
 | Q4 | One streak or two? | One, any session, everywhere. If Friends should stay climbing-only, label it *climbing streak* |
 | Q5 | Who is this for next: you, or new climbers? | It decides whether step 6 comes second or last |
