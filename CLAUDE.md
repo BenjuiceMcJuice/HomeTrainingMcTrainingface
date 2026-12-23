@@ -78,6 +78,7 @@ betalog-react/                 The active React app
       gradeWindow.js           Which grades the climb logger offers first — around the base and best (pure)
       goals.js                 The one reader for "what grade you are" (currentReading) + goal progress
       hangTimer.js             Hangboard timer state machine + which cue sounds at which second (pure)
+      appUpdate.js             New versions — finds them, reloads if the app is untouched, else offers the Update button
       recap.js                 What a finished climb session changed in the log — the recap's lines (pure)
       competition.js           Competitions — scoring, the card reducer, the climbs a card implies (pure)
       sessions.js              Readings of a session — History's climb summary line, today's session to continue (pure)
