@@ -10,6 +10,7 @@ import useDrinkLog from '../hooks/useDrinkLog'
 import GymLogSheet from '../components/log/GymLogSheet'
 import ClimbLogger from '../components/log/ClimbLogger'
 import ContinueSessionCard from '../components/log/ContinueSessionCard'
+import RecapSheet from '../components/log/RecapSheet'
 import useSessions from '../hooks/useSessions'
 import { openClimbSession, openGymSession, finishPatch, sessionVenue, sessionDayLabel, lastClimbDiscipline } from '../lib/sessions'
 import { CLIMB_ENTRY_ID } from '../lib/reminders'
@@ -737,6 +738,7 @@ export default function Log() {
     return !arrivingGym && !!(location.state && location.state.askFeel)
   })
   const [newClimbCount, setNewClimbCount]         = useState(0)
+  const [recapId, setRecapId]                     = useState(null)
 
   function openLogSheet(source) {
     setGymLogSheet({ open: true, source: source, session: null, askFeel: false })
@@ -813,11 +815,12 @@ export default function Log() {
     showToast('Session saved')
   }
 
-  // Done on the climb logger: the session is finished (`endedAt`).
-  function handleClimbDone() {
+  // Done on the climb logger: the session is finished (`endedAt`), and the
+  // recap says so, with what it changed (BTL-B182).
+  function handleClimbDone(id) {
     setContinuing(null)
     setAskFeel(false)
-    showToast('Session saved')
+    setRecapId(id)
   }
 
   function continueSession(id) {
@@ -835,7 +838,8 @@ export default function Log() {
       return
     }
     updateSession(session.id, finishPatch(session, new Date().toISOString()))
-    showToast('Session finished')
+    if (session.type === 'climb') setRecapId(session.id)
+    else showToast('Session finished')
   }
 
   return (
@@ -1004,6 +1008,11 @@ export default function Log() {
         open={drinkSheetOpen}
         onClose={function () { setDrinkSheetOpen(false) }}
         onSaved={handleSaved}
+      />
+
+      <RecapSheet
+        session={sessions.filter(function (s) { return s.id === recapId })[0] || null}
+        onClose={function () { setRecapId(null) }}
       />
 
       {/* Toast */}

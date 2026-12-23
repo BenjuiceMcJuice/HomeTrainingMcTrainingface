@@ -27,6 +27,7 @@ import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { seedDefaultExercises } from './hooks/useExercises'
 import { seedDefaultRoutines } from './lib/defaultRoutines'
 import { barlow, scrollToTop } from './lib/utils'
+import { coachConfig, checkCoachKey } from './lib/coach'
 
 // ---------------------------------------------------------------------------
 // Admin — replace with your Firebase UID (Authentication → Users in Firebase console)
@@ -153,6 +154,25 @@ export default function App() {
       }).finally(() => setSyncing(false))
     }
   }, [user])
+
+  // A saved coach key nobody has checked — one from before keys were checked
+  // (BTL-B183), or saved without signal — is checked once here, and again when
+  // the connection comes back. Until it passes, nothing AI shows. The state is
+  // device-local, so this is the plain setData: nothing to sync.
+  const coach = coachConfig(data)
+  const uncheckedKey = user && !coach.keyState ? coach.savedKey : ''
+  useEffect(() => {
+    if (!uncheckedKey) return undefined
+    let live = true
+    const check = () => checkCoachKey(coach.provider, uncheckedKey, coach.model).then(v => {
+      if (!live || v.state === 'unknown') return
+      const coachKeyState = Storage.saveCoachKeyState(coach.provider, v.state)
+      setData(prev => prev && Object.assign({}, prev, { coachKeyState }))
+    })
+    check()
+    window.addEventListener('online', check)
+    return () => { live = false; window.removeEventListener('online', check) }
+  }, [uncheckedKey, coach.provider, coach.model])
 
   // Ask for a name on first login if not set. One question on its own sheet —
   // it used to open the whole Settings sheet, so the first thing a new account

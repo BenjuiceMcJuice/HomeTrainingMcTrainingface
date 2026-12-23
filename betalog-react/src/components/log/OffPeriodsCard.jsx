@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import useOffPeriods from '../../hooks/useOffPeriods'
+import useCoachKey from '../../hooks/useCoachKey'
 import {
   OFF_KINDS, ILL_WHAT, ILL_HIT, describePeriod, isOngoing, isLocalKind, offKindLabel,
   periodNote, periodProblem, periodsSince,
@@ -89,6 +90,7 @@ export default function OffPeriodsCard({ accent }) {
   var labelCls = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-widest'
 
   var today = localToday()
+  var hasCoach = !!useCoachKey().config.key
 
   var [adding,     setAdding]     = useState(false)
   var [kind,       setKind]       = useState('')
@@ -137,7 +139,9 @@ export default function OffPeriodsCard({ accent }) {
     <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
       <p className={labelCls + ' mb-1'} style={barlow}>Off periods</p>
       <p className="text-[12px] text-[#6b7189] leading-snug mb-3">
-        Ill, injured, away or deloading. Your coach sees it, so a gap reads as a break, not a drop-off.
+        {hasCoach
+          ? 'Ill, injured, away or deloading. Your coach sees it, so a gap reads as a break, not a drop-off.'
+          : 'Ill, injured, away or deloading, so a gap in your log has its reason beside it.'}
       </p>
 
       {shown.length > 0 && (

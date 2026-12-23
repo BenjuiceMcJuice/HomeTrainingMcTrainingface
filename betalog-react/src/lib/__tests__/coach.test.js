@@ -7,7 +7,7 @@ import {
   groqBody, TRUNCATED_MAX_TOKENS, GROQ_MODEL,
   getPersona, parseAnalysis,
   TIP_MAX_TOKENS, ANALYSIS_MAX_TOKENS,
-  coachConfig, coachModelLabel, claudeBody, claudeText, claudeErrorText, coachSystemPrompt,
+  coachConfig, keyVerdict, sessionPrompt, parseSessionAnswer, SESSION_SCHEMA, coachModelLabel, claudeBody, claudeText, claudeErrorText, coachSystemPrompt,
   monthlyLines, lastLoggedLine, longestGap, weightTrendLine, alcoholLine, offPeriodLines,
   THIN_LOG_SESSIONS, READING_THE_LOG,
   CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, ANALYSIS_SCHEMA, isClaudeModel,
@@ -584,13 +584,28 @@ describe('coachSystemPrompt', () => {
 
 describe('coachConfig', () => {
   it('defaults to Groq with the Groq key', () => {
-    expect(coachConfig({ groqKey: 'gsk_a' })).toEqual({ provider: 'groq', key: 'gsk_a', model: GROQ_MODEL })
+    expect(coachConfig({ groqKey: 'gsk_a', coachKeyState: { groq: 'ok' } })).toMatchObject({ provider: 'groq', key: 'gsk_a', model: GROQ_MODEL })
     expect(coachConfig(undefined).provider).toBe('groq')
   })
 
   it('uses the Claude key and model once Claude is chosen', () => {
-    const c = coachConfig({ groqKey: 'gsk_a', claudeKey: 'sk-ant-b', coachProvider: 'claude', claudeModel: 'claude-sonnet-5-5' })
-    expect(c).toEqual({ provider: 'claude', key: 'sk-ant-b', model: 'claude-sonnet-5-5' })
+    const c = coachConfig({ groqKey: 'gsk_a', claudeKey: 'sk-ant-b', coachProvider: 'claude', claudeModel: 'claude-sonnet-5-5', coachKeyState: { claude: 'ok' } })
+    expect(c).toMatchObject({ provider: 'claude', key: 'sk-ant-b', model: 'claude-sonnet-5-5' })
+  })
+
+  // BTL-B183: everything AI shows on `key`.
+  it('has no key until the provider has accepted it, and none once it is refused', () => {
+    ;[undefined, { groq: '' }, { groq: 'bad' }, { claude: 'ok' }].forEach(state => {
+      const c = coachConfig({ groqKey: 'gsk_a', coachKeyState: state })
+      expect(c.key).toBe('')
+      expect(c.savedKey).toBe('gsk_a')
+    })
+  })
+
+  it('only a 401 refuses a key; no signal or an outage settles nothing', () => {
+    expect(keyVerdict(401)).toBe('bad')
+    expect([200, 404, 429].map(keyVerdict)).toEqual(['ok', 'ok', 'ok'])
+    expect([undefined, 400, 403, 500, 529].map(keyVerdict).every(v => v === 'unknown')).toBe(true)
   })
 
   it('has no key when Claude is chosen without one — the Groq key is not borrowed', () => {
@@ -765,5 +780,31 @@ describe('the dashboard tip', () => {
     expect(p).toContain('Jonas Ridge')
     expect(p).toMatch(/no word count/)
     expect(p).not.toMatch(/\d+ words/)
+  })
+})
+
+describe('the coach on one session', () => {
+  const session = { date: '2026-12-18', location: 'Flashpoint', difficulty: 3, notes: 'Low psyche', climbs: [{ grade: 'V4', discipline: 'boulder', outcome: 'flashed', attempts: 1 }] }
+  const recap = { summary: '1 climb · 1 sent · Best V4', lines: [{ kind: 'grade', text: 'First V4 flash logged since 30 October' }] }
+
+  it('sends the note, the feel and the facts already shown', () => {
+    const p = sessionPrompt(getPersona('jonas'), 'groq', session, recap, [])
+    ;['Low psyche', 'Hard (3/5)', 'Flashpoint', 'First V4 flash logged since 30 October', 'nothing scheduled', 'ONLY valid JSON'].forEach(s => expect(p).toContain(s))
+    const claude = sessionPrompt(getPersona('geoff'), 'claude', session, recap, ['2026-12-24: Max Hangs'])
+    expect(claude).toContain('2026-12-24: Max Hangs')
+    expect(claude).not.toContain('ONLY valid JSON')
+  })
+
+  it('holds Claude to the session shape', () => {
+    const body = claudeBody('claude-opus-5-5', getPersona('jonas'), [{ role: 'user', content: 'x' }], 'ctx', { kind: 'session' })
+    expect(body.output_config.format.schema).toBe(SESSION_SCHEMA)
+  })
+
+  it('reads the answer, and refuses one with nothing in it', () => {
+    expect(parseSessionAnswer('{"comment":" Good. ","next":null}')).toEqual({ comment: 'Good.', next: null })
+    expect(parseSessionAnswer('Sure! {"comment":"A","next":"B"}')).toEqual({ comment: 'A', next: 'B' })
+    expect(parseSessionAnswer('{"comment":"A","next":"null"}').next).toBe(null)
+    expect(parseSessionAnswer('no')).toBe(null)
+    expect(parseSessionAnswer('{"next":"B"}')).toBe(null)
   })
 })

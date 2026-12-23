@@ -23,6 +23,8 @@ Last updated: 2026-05-27
 | `il_claude_key` | string | User-supplied Anthropic (Claude) API key (raw string, device-local) |
 | `il_coach_provider` | string | `groq` or `claude` — which AI answers the coach (device-local) |
 | `il_claude_model` | string | Claude model id the coach uses (device-local) |
+| `il_coach_key_state` | object | `{ groq, claude }`, each `ok`, `bad` or empty for not checked yet. AI shows only on `ok` (device-local) |
+| `il_coach_sessions` | object | What the coach said about a session, by session id: `{ comment, next, persona }`. Device-local because the coach is told about illness detail, and an answer can repeat it |
 | `il_offPeriods` | OffPeriod[] | Ill / injured / away / deload stretches the athlete marked — `{id, kind, start, end \| null, note \| null, createdAt}`; synced with the log. `note` is always null on Ill and Injured: theirs is in `il_offPeriodDetails` |
 | `il_offPeriodDetails` | {id: OffPeriodDetail} | Device-local, never synced: what an illness was (`what`: cold / flu / covid / stomach / chest / other), how it hit (`hit`: through / stopped), and the note of an Ill or Injured period, by period id. In Export JSON. See the illness detail spec |
 

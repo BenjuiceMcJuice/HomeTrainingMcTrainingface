@@ -78,6 +78,7 @@ betalog-react/                 The active React app
       gradeWindow.js           Which grades the climb logger offers first — around the base and best (pure)
       goals.js                 The one reader for "what grade you are" (currentReading) + goal progress
       hangTimer.js             Hangboard timer state machine + which cue sounds at which second (pure)
+      recap.js                 What a finished climb session changed in the log — the recap's lines (pure)
       competition.js           Competitions — scoring, the card reducer, the climbs a card implies (pure)
       sessions.js              Readings of a session — History's climb summary line, today's session to continue (pure)
       venues.js                Where you climbed — the walls table (walls.json), the athlete's own places from the log, what the picker offers, the tidy-up list (pure)
@@ -103,6 +104,8 @@ betalog-react/                 The active React app
       useWidgetWindow.js       Per-widget timeframe, persisted in the profile
       useWakeLock.js           Screen Wake Lock while a timed activity runs
       useCompetitions.js       Competitions — the account's list, the draft, enter/act, one comp live (useComp)
+      useCoachKey.js           The coach this device can use now — empty until its key is accepted; marks a refused key
+      useSessionCoach.js       Ask the coach about one climb session; the answer, kept on the device
       useVenues.js             Where you climbed — the athlete's own list from the log; the tidy-up list's relink and rename
       useGeolocation.js        One position fix on request
       useOffPeriods.js         Off periods CRUD (Log › Health)

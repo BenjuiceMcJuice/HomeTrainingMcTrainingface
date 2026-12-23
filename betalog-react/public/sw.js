@@ -63,7 +63,8 @@
 // v107 -> v108: the coach tip shows one sentence, not the model counting its words (BTL-B175).
 // v108 -> v109: hang routine times count the rests, Due today ticks what is done, three labels (BTL-B176–B178).
 // v109 -> v110: the quicker climb logger — the grade stays picked, your own grades first, undo, tap to change (BTL-B181).
-var CACHE_NAME = 'betalog-v110'
+// v110 -> v111: a recap when a climb session ends, Ask your coach about it, AI only with a key that works (BTL-B182, B183).
+var CACHE_NAME = 'betalog-v111'
 
 // Cache app shell on install
 self.addEventListener('install', function (e) {

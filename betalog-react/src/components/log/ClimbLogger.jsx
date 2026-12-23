@@ -120,7 +120,7 @@ function seedVenue(session) {
  * before, and closing the sheet still cancels.
  *
  * @param {{
- *   onSaved: () => void,
+ *   onSaved: (sessionId?: string) => void,  *Done* passes the session, for its recap
  *   initialSession?: import('../../lib/types').Session | null,
  *   onClimbCount?: (n: number) => void,
  *   live?: boolean,
@@ -289,6 +289,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
     if (!climbs.length) { setError('Log at least one climb first'); return }
     if (!difficulty) { setError(FEEL_NEEDED); return }
     var sessionDate = date || today
+    var doneId = savedId.current
     if (savedId.current) updateSession(savedId.current, Object.assign(
       climbSessionFields({ climbs: climbs, difficulty: difficulty, notes: notes, location: location, venueId: venue ? venue.id : null, date: sessionDate }),
       { endedAt: now() }
@@ -309,7 +310,7 @@ export default function ClimbLogger({ onSaved, initialSession, onClimbCount, liv
     setDate(localToday())
     setError(null)
     scrollToTop()
-    onSaved()
+    onSaved(doneId)
   }
 
   function handleSave() {
