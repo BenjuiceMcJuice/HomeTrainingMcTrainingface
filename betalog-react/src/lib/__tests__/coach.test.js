@@ -788,9 +788,9 @@ describe('the coach on one session', () => {
   const recap = { summary: '1 climb · 1 sent · Best V4', lines: [{ kind: 'grade', text: 'First V4 flash logged since 30 October' }] }
 
   it('sends the note, the feel and the facts already shown', () => {
-    const p = sessionPrompt(getPersona('jonas'), 'groq', session, recap, [])
-    ;['Low psyche', 'Hard (3/5)', 'Flashpoint', 'First V4 flash logged since 30 October', 'nothing scheduled', 'ONLY valid JSON'].forEach(s => expect(p).toContain(s))
-    const claude = sessionPrompt(getPersona('geoff'), 'claude', session, recap, ['2026-12-24: Max Hangs'])
+    const p = sessionPrompt(getPersona('jonas'), 'groq', session, recap, ['BREAK: back from being ill'], [])
+    ;['Low psyche', 'Hard (3/5)', 'Flashpoint', 'First V4 flash logged since 30 October', 'BREAK: back from being ill', 'Warm up first', 'nothing scheduled', 'ONLY valid JSON'].forEach(s => expect(p).toContain(s))
+    const claude = sessionPrompt(getPersona('geoff'), 'claude', session, recap, [], ['2026-12-24: Max Hangs'])
     expect(claude).toContain('2026-12-24: Max Hangs')
     expect(claude).not.toContain('ONLY valid JSON')
   })

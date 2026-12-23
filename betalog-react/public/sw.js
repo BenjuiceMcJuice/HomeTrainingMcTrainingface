@@ -64,19 +64,31 @@
 // v108 -> v109: hang routine times count the rests, Due today ticks what is done, three labels (BTL-B176–B178).
 // v109 -> v110: the quicker climb logger — the grade stays picked, your own grades first, undo, tap to change (BTL-B181).
 // v110 -> v111: a recap when a climb session ends, Ask your coach about it, AI only with a key that works (BTL-B182, B183).
-var CACHE_NAME = 'betalog-v111'
+// v111 -> v112: an Update button when a new version lands while the app is in use, and the
+// bundle is precached with the page that names it (BTL-B184).
+var CACHE_NAME = 'betalog-v112'
 
-// Cache app shell on install
+// Cache app shell on install — and the hashed scripts and styles index.html
+// names. The page can go on running the old bundle for a while after this
+// worker takes over, and activating deletes the old cache: without the new
+// bundle in hand, opening the app with no signal then was a blank screen.
+// All or nothing: if any of it fails, the old version stays.
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll([
-        '/',
-        '/index.html',
-        '/manifest.json',
-        '/icon.svg',
-        '/favicon.svg',
-      ])
+      return fetch('/', { cache: 'no-cache' }).then(function (res) {
+        if (!res.ok) throw new Error('No app shell: ' + res.status)
+        return res.text()
+      }).then(function (html) {
+        var assets = html.match(/\/assets\/[^"']+/g) || []
+        return cache.addAll([
+          '/',
+          '/index.html',
+          '/manifest.json',
+          '/icon.svg',
+          '/favicon.svg',
+        ].concat(assets.filter(function (a, i) { return assets.indexOf(a) === i })))
+      })
     })
   )
   self.skipWaiting()
@@ -119,7 +131,9 @@ self.addEventListener('fetch', function (e) {
         }
         return response
       }).catch(function () {
-        // Network failed, return cached version
+        // Network failed: the cached version, or for a page of the app that was
+        // never fetched on its own (/log, /history) the app shell it runs in.
+        if (!cached && e.request.mode === 'navigate' && url.pathname.indexOf('.') === -1) return caches.match('/')
         return cached
       })
       // Return cached immediately if available, but still update in background

@@ -1,7 +1,9 @@
+import { useState, useSyncExternalStore } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import { useData } from '../../App'
 import { coachConfig } from '../../lib/coach'
-import { LayoutDashboard, PlusCircle, History, CalendarDays, MessageCircle, Settings, Users, HelpCircle, Trophy } from 'lucide-react'
+import { subscribeUpdate, updateReady, runUpdate } from '../../lib/appUpdate'
+import { LayoutDashboard, PlusCircle, History, CalendarDays, MessageCircle, Settings, Users, HelpCircle, Trophy, RefreshCw } from 'lucide-react'
 
 var ALL_LINKS = [
   { to: '/',        label: 'Dashboard', icon: LayoutDashboard, accent: '#4f7ef8' },
@@ -41,6 +43,29 @@ var HelpChip = function ({ onClick }) {
   )
 }
 
+// A new version landed while the app was in use (BTL-B184): one tap to switch.
+// In the header, where it moves nothing under your thumb and a sheet or the
+// hang timer covers it.
+function UpdateChip() {
+  var [going, setGoing] = useState(false)
+  return (
+    <button
+      onClick={function () { setGoing(true); runUpdate() }}
+      disabled={going}
+      aria-label="New version ready: update"
+      className="flex items-center gap-1.5 rounded-full shrink-0"
+      style={{
+        background: '#2a9d5c', color: '#fff', padding: '7px 11px 7px 9px',
+        fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '14px',
+        letterSpacing: '0.02em', textTransform: 'uppercase',
+      }}
+    >
+      <RefreshCw size={16} strokeWidth={2.4} className={going ? 'animate-spin' : ''} />
+      Update
+    </button>
+  )
+}
+
 var Logo = function () {
   return (
     <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: '24px', letterSpacing: '-0.5px', color: '#1a1a2e' }}>
@@ -64,6 +89,7 @@ var Logo = function () {
  */
 export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
   var links = useLinks()
+  var newVersion = useSyncExternalStore(subscribeUpdate, updateReady)
 
   return (
     <>
@@ -72,7 +98,8 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
         style={{ background: '#ffffff', borderBottom: '1px solid rgba(0,0,0,0.08)', paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
         <Logo />
         <div className="flex items-center gap-1">
-          <HelpChip onClick={onHelpClick} />
+          {/* Both do not fit on a phone, so Update takes Help's place until it is pressed. */}
+          {newVersion ? <UpdateChip /> : <HelpChip onClick={onHelpClick} />}
           <Link
             to="/comp"
             aria-label="Competitions"
@@ -121,6 +148,7 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
             )
           })}
         </div>
+        {newVersion && <span className="mr-1"><UpdateChip /></span>}
         <HelpChip onClick={onHelpClick} />
         <Link
           to="/comp"

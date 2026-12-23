@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sessionRecap } from '../recap'
+import { sessionRecap, sessionBackground } from '../recap'
 
 var n = 0
 function s(date, spec, extra) {
@@ -78,5 +78,34 @@ describe('sessionRecap', function () {
 
   it('leaves other kinds of session alone', function () {
     expect(sessionRecap({ id: 'x', type: 'gym', date: '2026-12-15', climbs: [] }, [], []).lines).toEqual([])
+  })
+})
+
+describe('sessionBackground', function () {
+  // The shape of the log behind the first real answer, which got all of this wrong.
+  var ill  = [{ id: 'o', kind: 'ill', start: '2026-11-24', end: '2026-12-14' }]
+  var goal = { type: 'boulder_grade', kind: 'become', target: 'V5', targetDate: '2027-04-24' }
+  var log  = [
+    s('2026-12-11', '3xV3:flashed 2xV4:sent', { difficulty: 3, notes: 'Hard cos poorly.' }),
+    s('2026-11-04', 'V4:sent V5:attempt'), s('2026-10-30', '2xV5:flashed 6xV4:sent'), s('2026-10-23', 'V3:sent'),
+  ]
+  var mine = s('2026-12-18', 'V2:flashed V4:flashed')
+
+  it('gives the sessions before it, the break, the grades and the goal', function () {
+    var got = sessionBackground(mine, log.concat([mine]), [goal], ill)
+    expect(got).toEqual([
+      'EARLIER SESSION 2026-12-11 (7 days earlier): 5 climbs · 5 sent · Best V4 | felt Hard | logged during an off period: ill | note "Hard cos poorly."',
+      'EARLIER SESSION 2026-11-04 (44 days earlier): 2 climbs · 1 sent · Best V4 · Tried V5',
+      'EARLIER SESSION 2026-10-30 (49 days earlier): 8 climbs · 8 sent · Best V5',
+      'BREAK: This was climbing session number 1 since an off period ended (ill, 2026-11-24 to 2026-12-14).',
+      'BOULDER GRADES: base V4; best V5; the grade above the base is V5, last tried 2026-11-04, last sent 2026-10-30',
+      'BOULDER GOAL: Own V5 by 2027-04-24, 2 of 8 sends so far',
+    ])
+  })
+
+  it('says so when there is nothing before it, and names no break when there was none', function () {
+    var got = sessionBackground(mine, [mine], [], [])
+    expect(got[0]).toContain('first climbing session')
+    expect(got.join()).not.toContain('BREAK')
   })
 })

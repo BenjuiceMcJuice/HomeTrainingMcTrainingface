@@ -12,6 +12,8 @@
 
 import { currentReading, goalEvidence, goalKindLabel } from './goals'
 import { climbSummaryLine, isOpenSession } from './sessions'
+import { isOngoing, offKindLabel } from './offPeriods'
+import { FEEL_LABELS } from './sessionFeel'
 import { OWN_SENDS } from './pyramid'
 import { V_GRADES, FRENCH_GRADES, isSend, daysBetween } from './stats'
 
@@ -24,8 +26,8 @@ export var WHILE_DAYS = 28
 export var MIN_BETWEEN = 3
 
 var SYSTEMS = [
-  { type: 'boulder_grade', ladder: V_GRADES,      has: function (c) { return c.discipline === 'boulder' } },
-  { type: 'rope_grade',    ladder: FRENCH_GRADES, has: function (c) { return c.discipline !== 'boulder' } },
+  { type: 'boulder_grade', name: 'BOULDER', ladder: V_GRADES,      has: function (c) { return c.discipline === 'boulder' } },
+  { type: 'rope_grade',    name: 'ROPE',    ladder: FRENCH_GRADES, has: function (c) { return c.discipline !== 'boulder' } },
 ]
 
 function longDay(iso, refIso) {
@@ -113,6 +115,14 @@ function countLine(session, before) {
   return { kind: 'count', text: 'Most climbs in a session since ' + longDay(climbing[i].date, session.date) }
 }
 
+/** "15 climbs · 15 sent · Best V4" */
+function summaryLine(climbs) {
+  var parts = climbSummaryLine(climbs).split(' · ')
+  var sent  = climbs.filter(function (c) { return isSend(c.outcome) }).length
+  if (sent) parts.splice(1, 0, sent + ' sent')
+  return parts.join(' · ')
+}
+
 /**
  * @param {import('./types').Session} session - a climb session
  * @param {import('./types').Session[]} sessions - the whole log
@@ -121,10 +131,7 @@ function countLine(session, before) {
  */
 export function sessionRecap(session, sessions, goals) {
   var climbs = (session && session.climbs) || []
-  var parts  = climbSummaryLine(climbs).split(' · ')
-  var sent   = climbs.filter(function (c) { return isSend(c.outcome) }).length
-  if (sent) parts.splice(1, 0, sent + ' sent')
-  var out = { summary: parts.join(' · '), lines: [] }
+  var out = { summary: summaryLine(climbs), lines: [] }
   if (!session || session.type !== 'climb' || !climbs.length) return out
 
   var before = sessionsBefore(session, sessions)
@@ -149,4 +156,75 @@ export function sessionRecap(session, sessions, goals) {
 
   out.lines = goalLines.concat(grades, bases, [countLine(session, before)]).filter(Boolean).slice(0, MAX_LINES)
   return out
+}
+
+/** How long after an off period a session still counts as coming back from it. */
+var BACK_DAYS = 21
+
+/** The off period behind this session, in a sentence, or null. */
+function breakLine(session, before, offPeriods) {
+  var day = session.date
+  var on = (offPeriods || []).filter(function (p) { return p && p.start && isOngoing(p, day) })[0]
+  if (on) return 'This session was logged during an off period (' + offKindLabel(on.kind).toLowerCase() + ', from ' + on.start + ').'
+  var ended = (offPeriods || []).filter(function (p) {
+    return p && p.start && p.end && p.end < day && daysBetween(p.end, day) <= BACK_DAYS
+  }).sort(function (a, b) { return a.end < b.end ? 1 : -1 })[0]
+  if (!ended) return null
+  var since = before.filter(function (s) { return s.type === 'climb' && s.date > ended.end }).length
+  return 'This was climbing session number ' + (since + 1) + ' since an off period ended (' +
+    offKindLabel(ended.kind).toLowerCase() + ', ' + ended.start + ' to ' + ended.end + ').'
+}
+
+/**
+ * What the coach needs to know around a session, worked out here rather than
+ * left to the model. The first real answer (2026-12-23) described two earlier
+ * sessions when it had been given one, got its grades wrong, missed the illness
+ * that explained it, and suggested opening the next session on a V4.
+ *
+ * @param {import('./types').Session} session
+ * @param {import('./types').Session[]} sessions
+ * @param {import('./types').Goal[]} goals
+ * @param {import('./types').OffPeriod[]} offPeriods
+ * @returns {string[]}
+ */
+export function sessionBackground(session, sessions, goals, offPeriods) {
+  var before   = sessionsBefore(session, sessions)
+  var climbing = before.filter(function (s) { return s.type === 'climb' && (s.climbs || []).length })
+  var lines    = []
+
+  climbing.slice(0, 3).forEach(function (s) {
+    var parts = [s.date + ' (' + daysBetween(s.date, session.date) + ' days earlier): ' + summaryLine(s.climbs)]
+    if (s.difficulty) parts.push('felt ' + FEEL_LABELS[s.difficulty - 1])
+    var off = (offPeriods || []).filter(function (p) { return p && p.start && isOngoing(p, s.date) })[0]
+    if (off) parts.push('logged during an off period: ' + offKindLabel(off.kind).toLowerCase())
+    if (s.notes) parts.push('note "' + String(s.notes).replace(/\s+/g, ' ').trim().slice(0, 200) + '"')
+    lines.push('EARLIER SESSION ' + parts.join(' | '))
+  })
+  if (!climbing.length) lines.push('EARLIER SESSIONS: none, this is the first climbing session logged')
+
+  var off = breakLine(session, before, offPeriods)
+  if (off) lines.push('BREAK: ' + off)
+
+  var after = [session].concat(before)
+  SYSTEMS.forEach(function (sys) {
+    if (!(session.climbs || []).some(sys.has)) return
+    var r = currentReading(sys.type, after, { todayIso: session.date })
+    var bits = [r.base ? 'base ' + r.base : 'no base yet']
+    if (r.project) bits.push('best ' + r.project)
+    var next = r.base ? sys.ladder[sys.ladder.indexOf(r.base) + 1] : null
+    if (next) {
+      var sent  = lastDay(after, function (c) { return c && sys.has(c) && c.grade === next && isSend(c.outcome) })
+      var tried = lastDay(after, function (c) { return c && sys.has(c) && c.grade === next })
+      bits.push('the grade above the base is ' + next + ', ' + (tried ? 'last tried ' + tried : 'never tried') +
+        (tried ? ', ' + (sent ? 'last sent ' + sent : 'never sent') : ''))
+    }
+    lines.push(sys.name + ' GRADES: ' + bits.join('; '))
+
+    ;(goals || []).forEach(function (g) {
+      if (g.type !== sys.type || g.achieved || !goalKindLabel(g)) return
+      lines.push(sys.name + ' GOAL: ' + goalKindLabel(g) + (g.targetDate ? ' by ' + g.targetDate : '') +
+        (/^Own/.test(goalKindLabel(g)) ? ', ' + Math.min(creditedAt(r, g.target), OWN_SENDS) + ' of ' + OWN_SENDS + ' sends so far' : ''))
+    })
+  })
+  return lines
 }

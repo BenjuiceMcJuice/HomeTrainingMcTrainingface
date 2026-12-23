@@ -1103,7 +1103,7 @@ export function coachModelLabel(config) {
 export function claudeBody(model, persona, messages, context, opts) {
   var tip = opts && opts.kind === 'tip'
   var session = !!opts && opts.kind === 'session'
-  var outputConfig = { effort: tip || session ? 'low' : 'medium' }
+  var outputConfig = { effort: tip ? 'low' : 'medium' }
   if (!tip) outputConfig.format = { type: 'json_schema', schema: session ? SESSION_SCHEMA : ANALYSIS_SCHEMA }
 
   var body = {
@@ -1305,17 +1305,18 @@ var FEEL_WORDS = ['Easy', 'Moderate', 'Hard', 'Very Hard', 'Max']
 /**
  * What *Ask* on the recap sends beside the usual context (BTL-B182). The app has
  * already worked out and shown the facts, so the model is told them and told not
- * to repeat them: its job is the note, the feel and what sits around the
- * session, and one thing to do next.
+ * to repeat them. What lies around the session is worked out too
+ * (`sessionBackground`): left to find it in the log, a small model made it up.
  *
  * @param {object} persona
  * @param {string} provider
  * @param {import('./types').Session} session
  * @param {{summary: string, lines: Array<{text: string}>}} recap  from lib/recap.js
+ * @param {string[]} background  from lib/recap.js `sessionBackground`
  * @param {string[]} upcoming  what the schedule holds next, "2026-12-24: Max Hangs"
  * @returns {string}
  */
-export function sessionPrompt(persona, provider, session, recap, upcoming) {
+export function sessionPrompt(persona, provider, session, recap, background, upcoming) {
   var lines = [
     'I have just finished the climb session below. Tell me what it means, in ' + persona.name + '\'s voice.',
     '',
@@ -1323,18 +1324,25 @@ export function sessionPrompt(persona, provider, session, recap, upcoming) {
     'How it felt: ' + (session.difficulty ? FEEL_WORDS[session.difficulty - 1] + ' (' + session.difficulty + '/5)' : 'not rated'),
     'My note: ' + (session.notes ? '"' + capNote(session.notes) + '"' : 'none'),
     '',
-    'ALREADY ON MY SCREEN, worked out by the app and correct — do not list it back to me:',
+    'ALREADY ON MY SCREEN. I can see this, so do not say it back to me in any form:',
     '- ' + recap.summary,
   ].concat(recap.lines.map(function (l) { return '- ' + l.text }))
-  lines.push('', 'COMING UP ON MY SCHEDULE: ' + (upcoming && upcoming.length ? upcoming.join('; ') : 'nothing scheduled — do not invent a plan'))
+  lines.push('', 'WHAT IS AROUND IT, worked out by the app and correct. These are the only earlier sessions you may describe:')
+  background.forEach(function (l) { lines.push('- ' + l) })
+  lines.push('- COMING UP ON MY SCHEDULE: ' + (upcoming && upcoming.length ? upcoming.join('; ') : 'nothing scheduled, so do not name a planned session'))
   lines.push(
     '',
     'Fill in:',
     '{',
-    '  "comment": "One or two short sentences. Connect this session to something the facts above do not say: my note, how it felt, the sessions before it, a break or illness, my goals.",',
-    '  "next": "One short sentence: one specific thing for my next session that follows from this one. null when nothing needs to change."',
+    '  "comment": "Two short sentences at most. Give the one thing that best explains this session: my note, how it felt, a break or illness, or an earlier session. If there is a BREAK line, that is it. No list of numbers.",',
+    '  "next": "One short sentence: one thing to do in my next session, in plain words. null when nothing needs to change."',
     '}',
-    'If it was an ordinary session, say so in one short sentence. Do not praise for the sake of it. A comparison with a session logged while I was ill or injured must say so.'
+    'Rules for "next":',
+    '- Warm up first, always. Anything at or above my base comes after easier climbs, never at the start.',
+    '- A grade to try is the one above my base, or my goal grade. My base is not a challenge: do not send me to try it.',
+    '- After illness or injury, easing back comes before trying harder.',
+    '- It is something to climb or to rest, not something to log or track.',
+    'If it was an ordinary session, say so in one short sentence. No praise for the sake of it.'
   )
   if (provider !== 'claude') {
     lines.push('Respond with ONLY valid JSON in that shape — no markdown, no text before or after.')
