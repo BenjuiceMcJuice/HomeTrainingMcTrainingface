@@ -14,7 +14,7 @@ The vanilla `index.html` in the repo root is legacy — it was the original app 
 
 ## Tech Stack
 
-- **React 18** + **Vite** + **Tailwind v4**
+- **React 19** + **Vite** + **Tailwind v4**
 - **Firebase** — Auth (Google + email/password) + Firestore (cloud sync, friends)
 - **Groq API** or **Claude API** (`@anthropic-ai/sdk`, loaded on first use) — AI coach, the user's choice in Settings and their own key
 - **Cloudflare Pages** — hosting, auto-deploys from `main`
@@ -66,7 +66,7 @@ nobody chose.
 ```
 betalog-react/                 The active React app
   src/
-    App.jsx                    Root component, auth, data context, settings sheet
+    App.jsx                    Root component, auth, data context, routes
     main.jsx                   Entry point, service worker registration
     lib/
       firebase.js              Firebase config
@@ -88,6 +88,25 @@ betalog-react/                 The active React app
       mood.js                  Mood — the 1–5 scale, the day that starts at 04:00, when the daily question may be asked (pure)
       offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks; illness detail kept on the device (pure)
       coach.js                 AI coach — personas, the context sent (incl. the longer view), Groq and Claude calls
+      adherence.js             Which scheduled routines were done, on the day they were due (pure)
+      weeklyScore.js           The weekly Shameometer score (pure)
+      weekLog.js               Sealed week scores — why they are stored, when a week seals (pure)
+      reminders.js, pushSchedule.js   Reminder times on schedule entries; when a push is due (pure; the push Worker imports the second)
+      push.js                  Web push client — talks to the betalog-push Worker
+      calendarFeed.js          What is left of the calendar feed: revoking one a device still has
+      goalScore.js, gradeGoalScore.js, weightGoalScore.js, weightRate.js   How achievable a goal is, and the safe rate for weight (pure)
+      pyramidForecast.js       When the base is likely to be built (pure)
+      barChart.js, trendChart.js   Chart geometry — totals per bucket, and a level over time (pure)
+      widgetWindow.js, widgetCollapse.js   A widget's timeframe and collapse state (pure)
+      cardioPace.js            Is this pace possible — the cardio logger's check (pure)
+      climbCsv.js              The Climbs CSV export (pure)
+      gripDiagram.js           The hangboard grip drawing, as SVG (pure)
+      compPoster.js, compUi.js The comp's A4 poster as a PDF; small shared bits for the /comp pages
+      sessionFeel.js           The 1–5 feel and the save button's words (pure)
+      accountDeletion.js       Deleting an account — the order things go in
+      authMessages.js          Sign-in errors in plain words (pure)
+      buildInfo.js             Which build and cache is running (Settings › Build)
+      utils.js                 cn, the display font, small date helpers
       types.js                 JSDoc typedefs for all data shapes
       defaultExercises.js      100 seeded exercises
       defaultRoutines.js       Seeded routines: 3 hangboard, 2 training (the 12 climbing routines were retired; their ids stay so load can purge them)
@@ -111,6 +130,9 @@ betalog-react/                 The active React app
       useSessionCoach.js       Ask the coach about one climb session; the answer, kept on the device
       useVenues.js             Where you climbed — the athlete's own list from the log; the tidy-up list's relink and rename
       useGeolocation.js        One position fix on request
+      useDiscardGuard.js       Asks before a sheet throws away what was typed
+      useNow.js                The time, re-read every 30 s, for countdowns
+      useViewportSettle.js     Puts the window back after the iOS keyboard closes
       useOffPeriods.js         Off periods CRUD (Log › Health)
       useMood.js               Mood log and its daily question — device-local, written with setLocalData so it never marks the log unsynced
     pages/
@@ -120,16 +142,21 @@ betalog-react/                 The active React app
       Plan.jsx                 Tabs: Goals, Schedule, Routines, Exercises (opens on Goals)
       Coach.jsx                AI coach with 4 personas
       comp/                    Competitions (BetaComp) — their own shell under /comp: CompLayout, CompsHome,
-                               CompEditor, CompDetails, CompScorecard, CompManage
+                               CompEditor, CompDetails, CompScorecard, CompBoard, CompManage
+      Admin.jsx                The owner's admin view
     components/
       layout/Nav.jsx           Bottom nav (mobile) + top nav (desktop)
       dashboard/               Widget cards, WidgetShell (collapse), WidgetPicker (edit mode)
+      auth/                    LoginScreen, NamePrompt
+      comps/QrCode.jsx         The join code as a QR
+      PushSync.jsx             Keeps the push Worker's copy of the schedule current
+      layout/SettingsSheet.jsx Settings; VenuesSheet (Locations) and DeleteAccountSheet open from it
       layout/HelpSheet.jsx     Help sheet — the guide and the feedback widget, from the HELP chip
       friends/FriendsScreen.jsx Friends — the boards, a friend's page, Manage (code, add)
       mood/                    MoodScale (the five buttons), MoodPrompt (the daily question, full screen)
       log/                     GymLogSheet, ClimbLogger, VenuePicker (the location field, both loggers and the comp editor), HangboardTimer, etc.
       routines/                RoutineModal, HangRoutineModal, ScheduleCard
-        schedule/PushReminders.jsx      Web push setup (Plan > Schedule)
+      schedule/PushReminders.jsx   Web push setup (Plan > Schedule)
       goals/GoalsSection.jsx   Goals — the whole of Plan > Goals
       exercises/               ExerciseModal
       ui/                      NumericStepper, shared components
@@ -138,8 +165,11 @@ betalog-react/                 The active React app
     sw.js                      Service worker
     help.html                  The guide — every screen in plain words (static, public)
     pyramid.html               The explainer — grades, levels, pyramid, goals, dots, forecast (static, public)
+    comps.html                 The competitions guide for centres, its screenshots in comps/ (static, public)
+    privacy.html               The privacy page and policy — the live copy (static, public)
     icon.svg                   App icon
   firestore.rules              Firestore security rules (deploy via Firebase CLI)
+  scripts/                     check-firestore-rules.mjs (friend codes), fetch-walls.mjs (wall data from OpenStreetMap)
   rules/                       Firestore rules tests — `npm run test:rules`, needs the emulator (Java)
   dev/                         Verification harness — the app with Firebase faked (dev/README.md); not shipped
   firebase.json                Firebase CLI config
@@ -221,6 +251,7 @@ Rules:
 | `docs/guides/betalog_sdlc.md` | **CURRENT** | Dev → test → deploy workflow |
 | `docs/guides/betalog_deployment.md` | **CURRENT** | Cloudflare Pages setup and deployment guide |
 | `docs/guides/betalog_firebase_setup.md` | **CURRENT** | Firebase project setup steps |
+| `docs/guides/codebase_health.md` | **HISTORICAL** | The May 2026 code audit, kept for its reasoning |
 | `docs/strategy/betalog_vision.md` | **CURRENT** | Product strategy, gym partnership model, feature roadmap |
 | `docs/strategy/betalog_partner_overview.md` | **CURRENT** | Gym partner sales/positioning doc |
 | `docs/specs/betalog_data_model.md` | **CURRENT** | Canonical data schema for all types |
@@ -234,7 +265,7 @@ Rules:
 | `docs/specs/betalog-calorie-tracking-spec.md` | **CURRENT** | MET-based cardio calorie estimates — built |
 | `docs/specs/betalog_reminders_spec.md` | **CURRENT** | Schedule reminders — Route B (web push) and how it deploys; Route A (calendar feed) was built, then removed on 2026-10-11 |
 | `docs/specs/betalog-custom-cardio-idea.md` | **IDEA** | Custom cardio activity types — not specced out |
-| `docs/specs/betalog_default_routines.md` | **CURRENT** | Default climbing routine specs |
+| `docs/specs/betalog_default_routines.md` | **CURRENT** | The built-in routines — three hangboard, two training |
 | `docs/specs/data_migration.md` | **CURRENT** | localStorage migration spec (vanilla → React) |
 | `docs/specs/betalog_privacy_spec.md` | **CURRENT** | Privacy policy spec + draft copy |
 | `docs/specs/betalog_help_and_feedback_spec.md` | **CURRENT** | Help button in the header, the Help sheet, the `/help.html` guide and how feedback is reached |

@@ -1,16 +1,24 @@
-# React + Vite
+# betalog-react
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The BetaLog app: React 19, Vite, Tailwind v4, Firebase. Live at betalog.co.uk.
 
-Currently, two official plugins are available:
+```
+npm install
+npm run dev          # dev server, hot reload
+npm run build        # production build into dist/
+npm test             # unit tests for the pure functions in src/lib
+npm run lint         # ESLint
+npm run test:rules   # Firestore rules tests — needs Java and the Firebase CLI
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+To run it without signing in to the real Firebase project, see `dev/README.md`.
 
-## React Compiler
+Notifications need `VITE_VAPID_PUBLIC_KEY`, in `.env.local` for a local run. Without it the app
+hides the notifications card.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Where | What |
+|---|---|
+| `src/` | The app. `CLAUDE.md` in the repo root lists every file and what it is for |
+| `public/` | The service worker, manifest, and the public pages: `help.html`, `pyramid.html`, `comps.html`, `privacy.html` |
+| `firestore.rules`, `rules/` | Security rules and their tests — deployed separately |
+| `../docs/guides/betalog_sdlc.md` | How a change gets from here to production |

@@ -1,185 +1,94 @@
 # BetaLog — Firebase Setup Guide
 
-Step-by-step guide to set up Firebase for the React rewrite. Follow these in order.
+> Last updated: 2026-12-24
+
+How the Firebase project behind BetaLog is set up, and how to build another one like it. The live
+project is `betalog-340b3` (Spark, the free plan). The original March 2026 version of this guide
+planned the build in phases; all of that is done.
 
 ---
 
-## 1. Create Firebase Project
+## 1. Create the project
 
-1. Go to [console.firebase.google.com](https://console.firebase.google.com/)
-2. Click **Add project**
-3. Name it `betalog` (or similar)
-4. Disable Google Analytics (not needed — we have our own tracking)
-5. Click **Create project**
+1. Go to [console.firebase.google.com](https://console.firebase.google.com/) and click **Add project**.
+2. Leave Google Analytics off. Page views are counted by Cloudflare Web Analytics.
 
----
+## 2. Authentication
 
-## 2. Enable Authentication
+**Build → Authentication → Get started**, then on **Sign-in method** enable:
 
-1. In Firebase console → **Build → Authentication**
-2. Click **Get started**
-3. Go to **Sign-in method** tab
-4. Enable **Google** (easiest for mobile)
-5. Optionally enable **Email/Password** as a fallback
-6. Note: no need for Phone or other providers initially
+- **Google**
+- **Email/Password** — sign-up, sign-in and *Forgot password*, which sends Firebase's own reset email
 
----
+On **Settings → Authorised domains**, add every host that offers Google sign-in: `betalog.co.uk` and
+`betalog.pages.dev`. Wildcards are not accepted, so branch previews are not covered; use email there.
 
-## 3. Create Firestore Database
+**Google sign-in in the installed app** needs more. An installed iPhone app keeps its own storage, so
+the popup cannot come back to it, and the app uses the redirect flow through its own host instead.
+Each host in `PROXIED_AUTH_HOSTS` (`src/lib/googleSignIn.js`) needs
+`https://<host>/__/auth/handler` as an authorised redirect URI on the OAuth client. The steps are in
+`betalog_deployment.md`, *Google sign-in on a host*.
 
-1. In Firebase console → **Build → Firestore Database**
-2. Click **Create database**
-3. Choose **Start in production mode** (we'll set rules next)
-4. Select a region close to your users (e.g. `europe-west2` for UK)
+## 3. Firestore
 
----
+**Build → Firestore Database → Create database**, in **production mode**, region `europe-west2`
+(London). The region cannot be changed later, and the privacy page names it.
 
-## 4. Set Firestore Security Rules
+## 4. Security rules
 
-In Firestore → **Rules** tab, replace the default with:
+The rules are `betalog-react/firestore.rules`. Never edit them in the console: the file is the only
+copy that is reviewed and tested. Deploy with the Firebase CLI:
 
 ```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    // Users can only read/write their own data
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-  }
-}
+cd betalog-react
+firebase login                             # once per machine
+firebase deploy --only firestore:rules
 ```
 
-Click **Publish**.
+Test them first — see *Firestore Rules* in `betalog_sdlc.md`. In outline:
 
----
-
-## 5. Register Web App
-
-1. In Firebase console → **Project settings** (gear icon)
-2. Scroll to **Your apps** → click the web icon (`</>`)
-3. Register app name: `BetaLog`
-4. **Don't** enable Firebase Hosting (we use GitHub Pages)
-5. Copy the config object — you'll need it:
-
-```js
-const firebaseConfig = {
-  apiKey: "...",
-  authDomain: "betalog-xxxxx.firebaseapp.com",
-  projectId: "betalog-xxxxx",
-  storageBucket: "betalog-xxxxx.appspot.com",
-  messagingSenderId: "...",
-  appId: "..."
-};
-```
-
----
-
-## 6. Install Firebase SDK
-
-In the `betalog-react/` directory:
-
-```bash
-npm install firebase
-```
-
----
-
-## 7. Create Firebase Config File
-
-Create `betalog-react/src/lib/firebase.js`:
-
-```js
-import { initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
-
-var firebaseConfig = {
-  apiKey: "paste-from-step-5",
-  authDomain: "betalog-xxxxx.firebaseapp.com",
-  projectId: "betalog-xxxxx",
-  storageBucket: "betalog-xxxxx.appspot.com",
-  messagingSenderId: "...",
-  appId: "..."
-}
-
-var app = initializeApp(firebaseConfig)
-
-export var auth = getAuth(app)
-export var googleProvider = new GoogleAuthProvider()
-export var db = getFirestore(app)
-```
-
-> **Note:** Firebase web API keys are safe to commit — they're restricted by Firestore rules + auth, not by key secrecy. This is different from Groq keys.
-
----
-
-## 8. Firestore Data Structure
-
-All user data lives under `users/{userId}/`:
-
-```
-users/
-  {userId}/
-    profile          (single doc: AthleteProfile)
-    sessions/        (collection: Session[])
-    exercises/       (collection: Exercise[])
-    routines/        (collection: Routine[])
-    weightLog/       (collection: WeightEntry[])
-    schedule         (single doc: ScheduleEntry[])
-```
-
-This mirrors our localStorage structure exactly. The `Storage` adapter in `storage.js` is the only file that changes — it currently reads/writes localStorage and will be extended to sync with Firestore.
-
----
-
-## 9. Implementation Plan
-
-### Phase 1: Auth (login/logout)
-- Add sign-in screen (Google button)
-- Store `userId` in app context
-- No data sync yet — just auth working
-
-### Phase 2: Firestore write
-- On every `Storage.save*()` call, also write to Firestore
-- localStorage remains the primary read source (fast)
-- Firestore is the backup/sync destination
-
-### Phase 3: Firestore read (sync)
-- On login, pull Firestore data and merge with localStorage
-- Conflict resolution: latest `updatedAt` wins
-- On fresh device (no localStorage), pull everything from Firestore
-
-### Phase 4: Real-time sync (optional)
-- Firestore `onSnapshot` listeners for live sync across devices
-- Only needed if multi-device simultaneous use is a priority
-
----
-
-## 10. What Changes in the Codebase
-
-| File | Change |
+| Path | Who can do what |
 |---|---|
-| `src/lib/firebase.js` | **New** — Firebase init, auth, Firestore exports |
-| `src/lib/storage.js` | **Modified** — add Firestore write alongside localStorage |
-| `src/App.jsx` | **Modified** — auth state, login/logout UI |
-| `src/pages/` | **Unchanged** — all pages read from React context, unaware of storage backend |
-| `src/hooks/` | **Unchanged** — all hooks use `useData()` context, unaware of storage backend |
+| `users/{uid}` | The owner reads and writes. Another signed-in user can change only the `friends` list, which is how adding and removing works both ways |
+| `users/{uid}/public/profile` | The owner writes. The owner and their friends read |
+| `friendCodes/{code}` | Any signed-in user can look up a code they know, never list them. The owner creates and deletes their own |
+| `competitions/{code}` | Any signed-in user can open a comp by its code. Only its organisers change it |
+| `competitions/{code}/private/grades` | Organisers only — the grades hidden until the close |
+| `competitions/{code}/entries/{uid}` | Entrants and organisers read. An entrant writes their own card, only while scoring is open |
 
-The entire point of the `Storage` adapter pattern is that **only `storage.js` needs to know about Firebase**. Everything else stays the same.
+`isAdmin()` names one UID, which can also read `users/{uid}` and the public profile for support. In
+another project, change it to the owner's UID (and the matching check in `src/App.jsx`).
 
----
+## 5. Register the web app
 
-## Checklist
+**Project settings → Your apps → `</>`**. Leave Firebase Hosting off: the app is hosted on Cloudflare
+Pages. Copy the config into `betalog-react/src/lib/firebase.js`, but keep `authDomain` as the
+`authDomainFor(...)` call, and change `FIREBASE_AUTH_DOMAIN` in `src/lib/googleSignIn.js` and the
+upstream in `functions/__/auth/[[path]].js`. The project id is also in `betalog-react/.firebaserc`.
 
-- [ ] Firebase project created
-- [ ] Authentication enabled (Google)
-- [ ] Firestore database created with security rules
-- [ ] Web app registered, config copied
-- [ ] `npm install firebase`
-- [ ] `firebase.js` config file created
-- [ ] Auth working (login/logout)
-- [ ] Firestore write working
-- [ ] Firestore read/sync working
-- [ ] Tested: new device login pulls data
-- [ ] Tested: data persists after localStorage clear
+The config is public by design. Access is controlled by the rules and sign-in, not by keeping the
+key secret.
+
+## 6. What is stored where
+
+An account is **one document**, not a set of collections:
+
+```
+users/{uid}                       sessions, exercises, routines, schedule, weightLog, athleteProfile,
+                                  goals, drinkLog, offPeriods, weekScores, compEntries, friends
+users/{uid}/public/profile        what friends see, rebuilt whenever the log changes
+friendCodes/{code}                {uid, expiresAt}
+competitions/{code}               the comp, with private/grades and entries/{uid} beneath it
+```
+
+The device's localStorage is what the app reads from. `src/lib/storage.js` is the only file that
+talks to Firestore; every change is sent up a moment later, and signing in loads the cloud copy.
+Moods, illness details and AI keys never leave the device. The full schema is
+`docs/specs/betalog_data_model.md`.
+
+## 7. Checking a new project
+
+- [ ] Sign up and sign in with email, and with Google
+- [ ] Log a session, sign in on a second device, and see it there
+- [ ] Add a friend by code; each sees the other's profile
+- [ ] Open a competition, enter it from the second account, and score a problem

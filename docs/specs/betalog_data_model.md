@@ -4,11 +4,13 @@ This is the single source of truth for all data structures in BetaLog.
 All code — React components, storage adapters, and (future) Firestore rules — must conform to this model.
 Update this document when any data structure changes.
 
-Last updated: 2026-05-27
+The same shapes as JSDoc, which the editor checks against, are in `betalog-react/src/lib/types.js`.
+
+Last updated: 2026-12-24
 
 ---
 
-## Storage keys (localStorage Phase 1 / Firestore Phase 2)
+## Storage keys (localStorage)
 
 | Key | Type | Description |
 |---|---|---|
@@ -16,9 +18,21 @@ Last updated: 2026-05-27
 | `il_exercises` | Exercise[] | User's exercise library |
 | `il_routines` | Routine[] | Gym and hangboard routines |
 | `il_schedule` | Schedule \| null | Weekly training schedule |
+| `il_goals` | Goal[] | Climbing, weight and cardio goals |
+| `il_drinkLog` | DrinkEntry[] | Drinks logged on Log › Health |
+| `il_weekScores` | WeekScore[] | Sealed weekly Shameometer scores |
+| `il_compEntries` | CompEntryRef[] | Competitions entered or organised |
+| `il_compDraft` | Competition \| null | The competition being set up, until *Open entries* (device-local) |
 | `il_weightLog` | WeightEntry[] | Bodyweight log |
 | `il_athleteProfile` | AthleteProfile | User profile |
-| `il_badges` | string[] | Earned badge IDs |
+| `il_badges` | string[] | Earned badge IDs — legacy, nothing in the app shows them |
+| `il_friendCode`, `il_friendCodeExpires` | string | The current friend code and when it runs out |
+| `il_pushSub` | object \| null | This device's push subscription (device-local) |
+| `il_locationOn` | string | `1` once the pin has found a position on this device (device-local) |
+| `il_ai_persona` | string | The coach last chosen (device-local) |
+| `il_coach_tip` | object | Today's coach tip (device-local) |
+| `il_unsynced` | object | `{ uid, at }`, set while a change has not reached the cloud (device-local) |
+| `il_publicProfileVersion` | string | Which version of the friends profile was last written (device-local) |
 | `il_groq_key` | string | User-supplied Groq API key (raw string) |
 | `il_claude_key` | string | User-supplied Anthropic (Claude) API key (raw string, device-local) |
 | `il_coach_provider` | string | `groq` or `claude` — which AI answers the coach (device-local) |
@@ -30,8 +44,8 @@ Last updated: 2026-05-27
 | `il_moodPrompt` | object | Device-local: `{ on, skipped, remindTime }`, whether to ask for mood each day, the last day it was skipped, and the time of the daily notification or null |
 | `il_offPeriodDetails` | {id: OffPeriodDetail} | Device-local, never synced: what an illness was (`what`: cold / flu / covid / stomach / chest / other), how it hit (`hit`: through / stopped), and the note of an Ill or Injured period, by period id. In Export JSON. See the illness detail spec |
 
-In Firestore (Phase 2), all collections live under `users/{userId}/` except gym/route
-data which is shared under `gyms/{gymId}/`.
+In Firestore an account is one document, `users/{userId}`, with a field per synced key. See
+*Firestore structure* below.
 
 ---
 
@@ -62,6 +76,10 @@ interface Session {
   cardioQuantity:     number | null   // distance/lengths logged (optional)
   cardioUnit:         "lengths" | "km" | "miles" | "m" | "laps" | null
   cardioPoolLength:   number | null   // pool length in metres; swim only
+  cardioStrokeType:   "breaststroke" | "front_crawl" | "backstroke" | "butterfly" | "general" | null  // swim only
+  cardioKcalLow:      number | null   // estimated kcal, lower bound; null when no weight was logged by then
+  cardioKcalHigh:     number | null   // estimated kcal, upper bound
+  comp?:              CompSessionBlock | null  // set when the session is a competition scorecard; its climbs are worked out from the card
   createdAt:   string          // ISO datetime, set on creation, never changed
   updatedAt:   string          // ISO datetime, bumped on every edit
   endedAt?:    string | null   // climb and gym sessions saved as you go: null while open, ISO when *Done* / *Finish* ended it (BTL-B76, B109, B154). Absent on sessions logged before then — those are never open
@@ -122,6 +140,9 @@ interface Climb {
   discipline:  "boulder" | "lead" | "toprope"  // always set — matches parent session discipline for standalone logs
   outcome:     "flashed" | "sent" | "repeat" | "attempt"
   attempts:    number          // number of attempts this session, minimum 1
+  location?:   string | null   // copied from the session
+  compCode?:      string | null  // the competition this climb came from
+  compProblemId?: string | null  // which problem on its scoresheet
   // Gym route link — all null for standalone (non-gym) logs
   routeId:     string | null
   gymId:       string | null
@@ -299,16 +320,20 @@ interface RoutineExercise {
 ## Schedule
 
 The user's weekly training schedule. Stored as an array of up to 3 entries under `il_schedule`.
-Managed in Plan → Profile → Schedule card.
+Managed on Plan › Schedule.
 
 ```ts
 type Schedule = ScheduleEntry[]  // max 3 entries
 
 interface ScheduleEntry {
   id:          string          // uuid
-  routineId:   string          // reference to Routine.id (gym or hangboard)
+  routineId:   string          // reference to Routine.id (gym or hangboard), or CLIMB_ENTRY_ID for a climbing session (lib/reminders.js)
   routineName: string          // denormalised for display
   days:        number[]        // 1=Monday … 7=Sunday
+  remindTimes?: string[]       // "HH:MM" local, earliest first, up to 4; absent = no reminder
+  remindAt?:    string         // legacy single time — still read, never written
+  tz?:          string         // IANA zone the times were set in, e.g. "Europe/London"
+  remindFrom?:  string         // "YYYY-MM-DD", the first scheduled day; adherence counts nothing before it
 }
 ```
 
@@ -320,7 +345,7 @@ auto-migrates this to the new array format on first read.
 
 ## WeightEntry
 
-One bodyweight measurement. Created in Plan → Profile → Weight log.
+One bodyweight measurement. Created on Log › Health.
 Appears inline in the History feed (date-grouped alongside sessions) with edit/delete.
 
 ```ts
@@ -337,7 +362,7 @@ interface WeightEntry {
 ## AthleteProfile
 
 User profile data. Used by the AI coach and for personalised stats.
-Lives in the Plan → Profile tab.
+Name and height are set in Settings; the coach page sets `goals`.
 
 ```ts
 interface AthleteProfile {
@@ -348,6 +373,10 @@ interface AthleteProfile {
   climbingSince: string | null   // ISO date (not in UI yet)
   homeGym:      string | null    // free text (not in UI yet)
   goals:        string           // free text
+  dashWidgets?:     string[]                  // which Dashboard widgets are shown
+  widgetOrder?:     string[]                  // their order
+  widgetCollapsed?: { [key: string]: boolean }
+  widgetWindow?:    { [key: string]: string } // timeframe per widget, e.g. { cardioStats: "90d" }
   updatedAt:    string
 }
 ```
@@ -360,11 +389,27 @@ with the app, so there is nothing to cache. The key is dropped on load and on cl
 ### UI scope (current)
 The Profile form exposes: `name`, `heightCm`, `weightKg`, `goals`.
 The remaining fields (`apeIndex`, `climbingSince`, `homeGym`) are retained in the data model
-for future use (e.g. AI coach context) but have no UI input currently. `venues` has no form of
-its own: it is written by picking, adding or placing a venue in the climb logger and read by the
-same form's chips.
+for future use (e.g. AI coach context) but have no UI input currently.
 
 ---
+
+## Goals, drinks, moods, off periods, week scores and competitions
+
+Their shapes are in `src/lib/types.js`, and what each field means is in its own spec:
+
+| Type | Spec |
+|---|---|
+| `Goal`, `GoalAchievedBy` | `betalog_goals_spec.md`, `betalog_grade_pyramid_spec.md` §8 |
+| `DrinkEntry` | `betalog_health_log_spec.md` |
+| `MoodEntry`, `MoodPrompt` | `betalog_mood_log_spec.md` |
+| `OffPeriod`, `OffPeriodDetail` | `betalog_illness_detail_spec.md` |
+| `WeekScore` | `betalog_shameometer_spec.md` |
+| `Competition`, `CompEntry`, `CompSessionBlock`, `CompEntryRef` | `betalog_competitions_spec.md` |
+
+---
+
+> **Gym, Centre, CentreStaff and Route below are a design for the gym partnership, not something the app
+> stores.** The `gyms/` collection does not exist and `firestore.rules` has no block for it.
 
 ## Gym
 
@@ -497,8 +542,10 @@ When a member logs a standalone climb (no centre):
 
 ```
 users/
-  {userId}/                    User's private data — full read/write by owner
-    sessions, exercises, routines, schedule, weightLog, athleteProfile
+  {userId}/                    One document — full read/write by owner
+    sessions, exercises, routines, schedule, weightLog, athleteProfile,
+    goals, drinkLog, offPeriods, weekScores, compEntries
+    updatedAt: string          ISO datetime of the last sync
     friends: string[]          Array of friend UIDs
     friendCode: string         Current friend code
     friendCodeExpires: string  ISO datetime
@@ -514,6 +561,15 @@ friendCodes/
   {code}/                      e.g. "BL-A3X7K-120426"
     uid: string                Owner's UID
     expiresAt: string          ISO datetime
+```
+
+### Competitions
+
+```
+competitions/
+  {code}                       Competition — the join code is the document id
+    private/grades             Grades hidden until the close — organisers only
+    entries/{uid}              CompEntry — one card per entrant
 ```
 
 ### Walls — `src/lib/walls.json`, shipped with the app (2026-09-29)
@@ -534,7 +590,7 @@ Not a Firestore collection: a JSON file in the repo, curated by hand (`betalog_w
 The `venues/` collection of the morning's registry was removed the same day; its rules block is
 gone from `firestore.rules` (a deploy removes it from the project).
 
-### Gym data (new)
+### Gym data (design, not built)
 
 ```
 gyms/
@@ -558,7 +614,7 @@ gyms/
 
 ---
 
-## Firestore rules (gym data)
+## Firestore rules (gym data — design, not built)
 
 MVP access model — routes are readable by any authenticated user, writable by staff only.
 
@@ -629,4 +685,5 @@ backwards compatibility with existing data.
 | 2026-04-12 | Added Gym, Centre, CentreStaff, and Route data models for gym integration (Phase 2). Defined Firestore structure for `gyms/{gymId}/centres/{centreId}/routes/{routeId}` and `staff/{userId}`. Documented Route lifecycle (active → retired, never deleted). Documented Climb ↔ Route link via existing `routeId`/`gymId`/`centreId` fields. Added MVP Firestore rules for gym data (open read, staff-only write). |
 | 2026-05-27 | Added `"cardio"` as a fourth `Session.type`. Added six cardio-specific fields: `cardioActivity`, `cardioLabel`, `cardioDurationMins`, `cardioQuantity`, `cardioUnit`, `cardioPoolLength`. Updated session field matrix with cardio column. Activities: swim / run / cycle / row / walk / yoga / other. |
 | 2026-09-29 | Morning: venues became a shared registry (`venues/{venueId}`), `Session.venueId` beside `location`, `AthleteProfile.venues` a cache. Evening: the registry and the cache removed; `Wall` is a row of `src/lib/walls.json` shipped with the app, `Session.venueId` holds a wall id, a typed place stays text, `profile.venues` dropped on load. `Competition.venue.id` is a wall id. Specs: `betalog_walls_spec.md` (current), `betalog_venues_spec.md` (superseded). |
+| 2026-12-24 | Brought in step with the app: the storage keys, session, climb, schedule and profile fields added since May, the one-document account, competitions; the gym models marked as a design. |
 | 2026-09-12 | `cardioDurationMins` may now be `null` — a session can be logged with a distance and no timing, and calories then come from the distance (`getDistanceKcalRange`). Added `cardioKcalBasis` recording which of the four models produced `cardioKcalLow`/`High`, so a figure can say what it was derived from. |

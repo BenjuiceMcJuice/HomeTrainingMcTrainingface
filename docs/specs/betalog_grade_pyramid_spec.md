@@ -5,8 +5,8 @@ the goal picker and both Dashboard climbing widgets, and `src/lib/pyramidForecas
 putting a projected date and a deadline margin on the goal card. Phase 4 (the two goal
 kinds) built 2026-09-13 — `Goal.kind`, *send* by default, §8.
 **Superseded so far:** the four tuning constants in `lib/gradeGoalScore.js`, all
-deleted. The single consistent-grade reading in `lib/goals.js` still stands beside the
-pyramid on the goal header and in the public profile — §6.3.
+deleted, and the single consistent-grade reading: the goal header, the Dashboard and the
+public profile all read the pyramid's base — §6.3.
 
 > Written 2026-09-12 after three defects shipped in one day, all in the grade goal
 > feature, all found by Ben from screenshots. The bugs were not three mistakes — they

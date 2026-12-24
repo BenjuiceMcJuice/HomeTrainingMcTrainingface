@@ -1,9 +1,9 @@
 # betalog-push
 
 Sends BetaLog schedule reminders as web push. This is **Route B** of
-`docs/specs/betalog_reminders_spec.md`; the calendar feed (Route A) is
-`workers/betalog-calendar` and the two are independent — either, both or neither
-can be on.
+`docs/specs/betalog_reminders_spec.md`; it is the only route
+left. The calendar feed (Route A, `workers/betalog-calendar`) was removed from the
+app on 2026-10-11.
 
 ## What it does
 
@@ -91,6 +91,11 @@ bundles across the directory boundary. This follows the precedent set by the
 calendar Worker, which keeps the whole `.ics` builder in the app for the same
 reason: one tested implementation rather than two that drift.
 
+**The daily mood reminder is an ordinary entry.** It arrives with the id `mood`
+and is due, sent and deduped like any other. This Worker words it as a routine;
+the app's service worker (`betalog-react/public/sw.js`) swaps in the mood wording
+when it shows the notification. No score ever comes here.
+
 **Everything is in the user's own timezone.** Each entry carries the `tz` it was
 created in and comparisons are done against the wall clock there, never by
 arithmetic on UTC offsets. That is what keeps 07:00 meaning 07:00 through a DST
@@ -102,8 +107,7 @@ rather than sent. If the Worker were down all morning, the alternative is every
 missed reminder arriving at once, telling you to do things you have already
 missed.
 
-**A subscription is per device, not per user.** Unlike the calendar feed — one
-URL meant to be shared between devices — each browser issues its own endpoint,
+**A subscription is per device, not per user.** Each browser issues its own endpoint,
 so each device subscribes for itself and `il_pushSub` is deliberately excluded
 from Firestore sync. Turning notifications off on the phone leaves the laptop
 alone.
