@@ -7,7 +7,7 @@
  */
 export var DEFAULT_WIDGET_ORDER = [
   'boulderLevel', 'ropeLevel', 'activityCalendar', 'shameometer',
-  'cardioStats', 'alcoholFree', 'coachTip', 'weight',
+  'cardioStats', 'alcoholFree', 'coachTip', 'weight', 'mood',
 ]
 
 /**

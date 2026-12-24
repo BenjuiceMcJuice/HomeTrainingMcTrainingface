@@ -22,7 +22,7 @@ function GradeChip({ grade, gradeSystem }) {
   return <span className="font-bold" style={{ ...barlow, color: gradeColor(grade, gradeSystem) }}>{grade}</span>
 }
 
-export default function LevelCard({ label, icon, accent, peakStats, currentStats, gradeSystem, goal, goalSends, achievability, reading, daysAgo, widgetKey, editMode }) {
+export default function LevelCard({ label, logTo, icon, accent, peakStats, currentStats, gradeSystem, goal, goalSends, achievability, reading, daysAgo, widgetKey, editMode }) {
   const Icon = icon
   // The bars carry their own window, defaulting to 90 days, and it persists
   // per card in the profile like every other widget window — flipping to all
@@ -88,7 +88,7 @@ export default function LevelCard({ label, icon, accent, peakStats, currentStats
             for rope, matching the icon inside it, so the two climbing cards
             read apart at a glance. The level colour would fight the icon and
             is already spelled out in the word beside it. */}
-        <WidgetShell widgetKey={widgetKey} editMode={editMode} header={
+        <WidgetShell widgetKey={widgetKey} editMode={editMode} logTo={logTo} logLabel={'Log a ' + label.toLowerCase() + ' session'} accent={accent} header={
           <>
           {/* The headline is the level as a badge and the grade it comes from
               (2026-09-13, Ben): "ADVANCED · 6c" at a glance, in the level's

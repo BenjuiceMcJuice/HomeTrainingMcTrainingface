@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
 import useProfile from '../../hooks/useProfile'
 import { isCollapsed, toggleCollapsed } from '../../lib/widgetCollapse'
 
@@ -39,9 +40,14 @@ import { isCollapsed, toggleCollapsed } from '../../lib/widgetCollapse'
  * `header` must contain no interactive elements of its own — nested buttons are
  * invalid HTML and ambiguous to tap. Anything that changes the detail belongs
  * at the top of the body, next to what it changes.
+ *
+ * **The + goes to this widget's place on Log** (`logTo`, handled by Log.jsx), on
+ * every widget that has something to log and on no other. It is a sibling laid
+ * over a space the header leaves for it, never a button inside the header's own.
  */
 
-export default function WidgetShell({ widgetKey, header, preview, editMode, headerClassName, className, children }) {
+export default function WidgetShell({ widgetKey, header, preview, editMode, headerClassName, className, logTo, logLabel, accent, children }) {
+  var navigate = useNavigate()
   var { profile, saveProfile } = useProfile()
   var collapsed = isCollapsed(profile, widgetKey)
 
@@ -53,7 +59,7 @@ export default function WidgetShell({ widgetKey, header, preview, editMode, head
   var headerNode = typeof header === 'function' ? header(collapsed) : header
 
   return (
-    <div className={className || ''}>
+    <div className={'relative ' + (className || '')}>
       {editMode ? (
         <div className={rowClass}>
           <div className="flex-1 min-w-0">{headerNode}</div>
@@ -70,12 +76,26 @@ export default function WidgetShell({ widgetKey, header, preview, editMode, head
           {collapsed && preview && (
             <span className="shrink-0 self-center">{preview}</span>
           )}
+          {logTo && <span className="shrink-0 w-7" />}
           {/* Decorative: the row around it is the control, so the chevron is a
               span. Hover still lights it up, from the row. */}
           <span className="shrink-0 -mr-1 -mt-0.5 p-1 rounded-lg transition-colors group-hover:bg-[#f4f5f9]">
             {collapsed
               ? <ChevronDown size={16} className="text-[#7a8299]" />
               : <ChevronUp   size={16} className="text-[#7a8299]" />}
+          </span>
+        </button>
+      )}
+      {/* 28px to look at, 44px to hit; it stops where the chevron starts. */}
+      {logTo && !editMode && (
+        <button
+          type="button"
+          aria-label={logLabel}
+          onClick={function () { navigate('/log', { state: { logTo: logTo } }) }}
+          className="absolute -top-[10px] right-5 w-11 h-11 flex items-center justify-center"
+        >
+          <span className="w-7 h-7 rounded-[9px] flex items-center justify-center" style={{ background: accent + '18', color: accent }}>
+            <Plus size={17} strokeWidth={2.75} />
           </span>
         </button>
       )}

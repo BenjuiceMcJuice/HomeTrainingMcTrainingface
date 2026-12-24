@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MOODS, moodDay, moodLabel, moodOn, recentMoodDays, setMood, clearMood, mergeMoods, shouldAskMood, moodReminderEntries, MOOD_QUESTION } from '../mood'
+import { MOODS, moodDay, moodLabel, moodOn, setMood, clearMood, editMood, mergeMoods, shouldAskMood, moodReminderEntries, MOOD_QUESTION } from '../mood'
 import { mirrorEntries, dueEntries, notificationFor } from '../pushSchedule'
 
 var at = '2026-12-23T08:00:00.000Z'
@@ -18,8 +18,12 @@ describe('mood log', function () {
     expect(moodDay(new Date(2027, 0, 1, 1, 0))).toBe('2026-12-31')
   })
 
-  it('lists the last days oldest first', function () {
-    expect(recentMoodDays('2026-03-02', 3)).toEqual(['2026-02-28', '2026-03-01', '2026-03-02'])
+  it('is corrected in place or moved, never onto a day that has one', function () {
+    var log = setMood(setMood([], '2026-12-21', 4, at), '2026-12-23', 2, at)
+    var days = function (l) { return l.map(function (e) { return e.date.slice(8) + ':' + e.score }) }
+    expect(days(editMood(log, '2026-12-23', '2026-12-23', 5, at))).toEqual(['21:4', '23:5'])
+    expect(days(editMood(log, '2026-12-23', '2026-12-20', 2, at))).toEqual(['20:2', '21:4'])
+    expect(editMood(log, '2026-12-23', '2026-12-21', 2, at)).toBe(log)
   })
 
   it('holds one mood a day: a second tap replaces the score and its time', function () {

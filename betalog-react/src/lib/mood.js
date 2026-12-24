@@ -39,17 +39,6 @@ export function moodDay(date) {
   return localIso(d)
 }
 
-/** The last `n` mood days up to `today`, oldest first. */
-export function recentMoodDays(today, n) {
-  var out = []
-  for (var i = n - 1; i >= 0; i--) {
-    var d = new Date(today + 'T12:00:00')
-    d.setDate(d.getDate() - i)
-    out.push(localIso(d))
-  }
-  return out
-}
-
 function isEntry(e) {
   return !!e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && moodLabel(e.score) !== null
 }
@@ -79,6 +68,16 @@ export function setMood(log, date, score, at) {
 /** The log without one day's mood. */
 export function clearMood(log, date) {
   return (log || []).filter(function (e) { return e && e.date !== date })
+}
+
+/**
+ * One mood corrected from History: its score, its day, or both. Moving it onto a
+ * day that already has a mood changes nothing, so a correction never costs
+ * another day's entry.
+ */
+export function editMood(log, from, to, score, at) {
+  if (from !== to && moodOn(log, to)) return log
+  return setMood(clearMood(log, from), to, score, at)
 }
 
 function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0 }

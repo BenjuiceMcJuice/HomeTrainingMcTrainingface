@@ -7,7 +7,7 @@ describe('orderWidgets', function () {
   })
 
   it('leaves a saved order alone', function () {
-    var mine = ['shameometer', 'weight', 'alcoholFree', 'boulderLevel', 'ropeLevel', 'cardioStats', 'activityCalendar', 'coachTip']
+    var mine = ['shameometer', 'weight', 'alcoholFree', 'boulderLevel', 'ropeLevel', 'cardioStats', 'activityCalendar', 'coachTip', 'mood']
     expect(orderWidgets(mine)).toEqual(mine)
   })
 

@@ -169,6 +169,7 @@ describe('lastClimbDiscipline', () => {
 
   it('is null with nothing to go on', () => {
     expect(lastClimbDiscipline([])).toBe(null)
+    expect(lastClimbDiscipline([climb('2026-10-02', null, [{ discipline: 'boulder', grade: 'V2', outcome: 'sent' }])], ['toprope', 'lead'])).toBe(null)
     expect(lastClimbDiscipline(null)).toBe(null)
   })
 })

@@ -3,16 +3,19 @@ import useCompetitions from '../hooks/useCompetitions'
 import useSessions from '../hooks/useSessions'
 import useWeightLog from '../hooks/useWeightLog'
 import useDrinkLog from '../hooks/useDrinkLog'
+import useMood from '../hooks/useMood'
 import useProfile from '../hooks/useProfile'
 import useGoals from '../hooks/useGoals'
 import SessionCard from '../components/log/SessionCard'
 import SessionDetailSheet from '../components/log/SessionDetailSheet'
 import DrinkLogSheet from '../components/log/DrinkLogSheet'
 import WeightEditSheet from '../components/log/WeightEditSheet'
+import MoodEditSheet from '../components/log/MoodEditSheet'
 import { GOAL_META } from '../components/goals/GoalsSection'
-import { Scale, Droplets, Check, X } from 'lucide-react'
+import { Scale, Droplets, Smile, Check, X } from 'lucide-react'
 import { getMETRange, estimateCalories, getPaceMET, getSwimKcalRange, deriveSessionMetres } from '../lib/stats'
 import { goalKindLabel, describeAchievedBy } from '../lib/goals'
+import { moodLabel } from '../lib/mood'
 import { localIso, localToday, dayHeading } from '../lib/dates'
 
 // ---------------------------------------------------------------------------
@@ -75,7 +78,7 @@ var DRINK_TYPE_LABELS = { beer_cider: 'Beer/Cider', wine: 'Wine', spirit: 'Spiri
 
 /**
  * Group items by date. Each item must have a .date string.
- * Items are tagged with ._kind = 'session' | 'weight' | 'drink' | 'goal'.
+ * Items are tagged with ._kind = 'session' | 'weight' | 'drink' | 'mood' | 'goal'.
  * Returns [ { label, date, items[] }, ... ] newest-first.
  *
  * Achieved goals sit in the feed on the day of the evidence that achieved them
@@ -83,7 +86,7 @@ var DRINK_TYPE_LABELS = { beer_cider: 'Beer/Cider', wine: 'Wine', spirit: 'Spiri
  * beside the session that did it rather than the day the app noticed
  * (2026-09-13, Ben: the achievement belongs in History, not only in Plan).
  */
-function groupByDate(sessions, weightEntries, drinkEntries, achievedGoals) {
+function groupByDate(sessions, weightEntries, drinkEntries, moods, achievedGoals) {
   var all = []
   sessions.forEach(function (s) {
     all.push(Object.assign({}, s, { _kind: 'session', _sortKey: s.createdAt || s.date }))
@@ -93,6 +96,9 @@ function groupByDate(sessions, weightEntries, drinkEntries, achievedGoals) {
   })
   ;(drinkEntries || []).forEach(function (d) {
     all.push(Object.assign({}, d, { _kind: 'drink', _sortKey: d.createdAt || d.date }))
+  })
+  moods.forEach(function (m) {
+    all.push(Object.assign({}, m, { _kind: 'mood', _sortKey: m.date }))
   })
   ;(achievedGoals || []).forEach(function (g) {
     if (!g.achievedDate) return
@@ -170,6 +176,23 @@ function DrinkRow({ entry, onEdit }) {
 }
 
 // ---------------------------------------------------------------------------
+// MoodRow — one day's mood, tapped to correct it like a weigh-in
+// ---------------------------------------------------------------------------
+
+function MoodRow({ entry, onEdit }) {
+  return (
+    <div
+      className="flex items-center gap-2 px-3 py-1.5 cursor-pointer hover:bg-[#f8f9fc] transition-colors border-t border-[#f0f1f5]"
+      onClick={function () { onEdit(entry) }}
+    >
+      <Smile size={12} className="text-[#7a8299] shrink-0" />
+      <span className="text-[12px] text-[#6b7189] flex-1">Mood</span>
+      <span className="text-[13px] font-bold text-[#1a1d2e]" style={barlow}>{entry.score} · {moodLabel(entry.score)}</span>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // GoalRow — an achieved goal, on the day it was achieved. The row is the goal:
 // removing it deletes the goal, the same as the X on Plan › Goals › Achieved.
 // Two taps — the first turns the X into "Remove?", the second removes — so a
@@ -221,12 +244,14 @@ export default function History({ user }) {
   useEffect(function () { catchUpClosed() }, [user && user.uid]) // eslint-disable-line react-hooks/exhaustive-deps
   var { entries: weightEntries, deleteEntry } = useWeightLog()
   var { entries: drinkEntries, deleteEntry: deleteDrink } = useDrinkLog()
+  var { log: moods } = useMood()
   var { profile } = useProfile()
   var { goals, deleteGoal } = useGoals()
   var profileWeight = profile && profile.weightKg ? profile.weightKg : null
   var [selected,       setSelected]       = useState(null)
   var [editingWeight,  setEditingWeight]  = useState(null)
   var [editingDrink,   setEditingDrink]   = useState(null)
+  var [editingMood,    setEditingMood]    = useState(null)
   var [confirmGoalId,  setConfirmGoalId]  = useState(null)
 
   // Same two-tap shape as Plan › Goals: first tap arms, second tap within
@@ -244,8 +269,8 @@ export default function History({ user }) {
   }
 
   var achievedGoals = (goals || []).filter(function (g) { return g.achieved })
-  var groups   = groupByDate(sessions, weightEntries, drinkEntries, achievedGoals)
-  var hasItems = sessions.length > 0 || weightEntries.length > 0 || drinkEntries.length > 0 || achievedGoals.length > 0
+  var groups   = groupByDate(sessions, weightEntries, drinkEntries, moods, achievedGoals)
+  var hasItems = sessions.length > 0 || weightEntries.length > 0 || drinkEntries.length > 0 || moods.length > 0 || achievedGoals.length > 0
 
   return (
     <div className="flex flex-col min-h-full pb-8">
@@ -269,6 +294,7 @@ export default function History({ user }) {
         var sessionItems = group.items.filter(function (i) { return i._kind === 'session' })
         var weightItems  = group.items.filter(function (i) { return i._kind === 'weight' })
         var drinkItems   = group.items.filter(function (i) { return i._kind === 'drink' })
+        var moodItems    = group.items.filter(function (i) { return i._kind === 'mood' })
         var goalItems    = group.items.filter(function (i) { return i._kind === 'goal' })
 
         return (
@@ -313,6 +339,9 @@ export default function History({ user }) {
                   />
                 )
               })}
+              {moodItems.map(function (m) {
+                return <MoodRow key={'mood-' + m.date} entry={m} onEdit={setEditingMood} />
+              })}
               {goalItems.map(function (g) {
                 return (
                   <GoalRow
@@ -336,6 +365,10 @@ export default function History({ user }) {
         onSaved={function () { setEditingWeight(null) }}
         onDelete={deleteEntry}
       />
+
+      {editingMood && (
+        <MoodEditSheet entry={editingMood} onClose={function () { setEditingMood(null) }} />
+      )}
 
       {/* Detail sheet */}
       <SessionDetailSheet

@@ -1,7 +1,7 @@
 # Mood log — one tap a day, kept on the phone
 
-*What it specifies: a daily mood score on Log › Health, and an optional question when the app is first
-opened each day. Build status is in `BACKLOG.md` (BTL-B187).*
+*What it specifies: a daily mood score on Log › Health, an optional question when the app is first
+opened each day, and where moods are seen and corrected. Build status is in `BACKLOG.md`.*
 
 ---
 
@@ -34,7 +34,7 @@ il_moodPrompt   { on: boolean, skipped: date | null, remindTime: "HH:MM" | null 
 ```
 
 - **A day with no entry is blank.** Never OK, never bad.
-- **`loggedAt`** is the tap that set the score, so a mood filled in days later can be told from one
+- **`loggedAt`** is the tap that set the score, so a mood corrected days later can be told from one
   logged that day.
 - **The day starts at 04:00**, a deliberate exception to `lib/dates.js`: 00:30 is the end of a day.
 - **Device-local**, like the illness detail and for the same reason: not in `SYNC_KEYS`, never in
@@ -49,9 +49,17 @@ Pure functions in `lib/mood.js`; `hooks/useMood.js` writes.
 
 ## 4. What the athlete sees
 
-**The card**, first on Log › Health: the five buttons, saved on the tap; the last seven days, any of
-which can be tapped to fill in, change or clear; and the switch *Ask me when I first open the app each
-day*, off until switched on.
+**The card**, first on Log › Health: the five buttons for today, saved on the tap, and the switch *Ask me
+when I first open the app each day*, off until switched on. It had a strip of the last seven days to
+fill in; Ben, 2026-12-24: *"Mood should match weight … it's an in the moment thing"*. So, as with weight,
+Log takes today's, the Dashboard shows them, and History corrects them.
+
+**The Dashboard widget** (`MoodWidget`): today's mood or *Not logged today*, then a line over 30d, 90d or
+12m (weekly averages at 90d, monthly at 12m), the days logged and their average. The axis is always 1 to
+5, so steady weeks look steady. A missed day is a gap, never joined across. Shown once a mood is logged.
+
+**History** has a row for each mood, under its day. Tapping it opens a sheet to change the score or the
+date, or delete it. A day holds one mood, so it will not move onto a day that has one.
 
 **The daily question** covers the whole screen: a sheet would leave the Shameometer showing, and the
 answer should come before the score. Five buttons and *Skip*. A skip records no mood, and the question
@@ -76,7 +84,7 @@ Turning notifications off in Plan › Schedule stops it too.
 
 ## 5. Reading it later
 
-Nothing reads mood yet. When something does (BTL-B188):
+The widget shows moods and draws no conclusion from them. When something does (BTL-B188):
 
 - Compare a day's mood with the days **before** it. On the same day, a good mood may be why somebody
   trained.

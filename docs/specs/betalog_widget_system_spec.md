@@ -101,6 +101,11 @@ of data being summarised*. How a chart buckets that window is the chart's busine
 - **No interactive controls in the header.** Nested buttons are invalid HTML and ambiguous to tap,
   which is exactly why the chips must move down. `LevelCard` already works this way after
   2026-08-20, so the pattern exists rather than being invented here.
+- **The + goes to the widget's place on Log** (2026-12-24). Every widget with something to log has one, in
+  its own colour, left of the chevron: Boulder and Rope (the climb form, set to that discipline), Cardio,
+  Alcohol (the drink form, open), Weight, Mood. Activity, Shameometer and Coach tip log nothing of their
+  own and have none. It is a sibling laid over the header, 44px to hit, so the rule above still holds; it
+  is the *shortcut* the declutter's Rule 1 allows, never a second place to log. Gone in edit mode.
 - **Chips live at the top of the body**, because they change the body.
 - **Collapsed still says something** — unchanged from the declutter's contract.
 
@@ -116,6 +121,7 @@ Standardise on window length: **`30d` · `90d` · `12m`**, not every card offeri
 | Level ×2 | 90d / All time | 90d |
 | Training load | — (a 7d:30d ratio; the windows *are* the metric) | — |
 | Weight | 30d / 90d / 12m | 30d |
+| Mood | 30d / 90d / 12m | 30d |
 | Calendar | month stepper (it is a calendar) | this month |
 
 **Weight was missed by phases B and D and built on 2026-09-04** — it was the last widget with no

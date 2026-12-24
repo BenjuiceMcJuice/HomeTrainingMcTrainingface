@@ -84,7 +84,7 @@ export default function WeightCard({ profile, weightEntries, goals, sessionsPerW
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
-        <WidgetShell widgetKey="weight" editMode={editMode} header={
+        <WidgetShell widgetKey="weight" editMode={editMode} logTo="weight" logLabel="Log your weight" accent={ACCENT} header={
           <>
             <div className="flex items-baseline gap-1.5">
               <WidgetMark icon={Scale} accent={ACCENT} />
@@ -92,7 +92,7 @@ export default function WeightCard({ profile, weightEntries, goals, sessionsPerW
               <span className="font-black text-[#1a1d2e] text-lg leading-none" style={barlow}>{w} kg</span>
               {bmiCat && (
                 <span className="text-[12px] font-bold px-1.5 py-0.5 rounded" style={{ background: bmiCat.bg, color: bmiCat.color, ...barlow }}>
-                  BMI {bmi.toFixed(1)} · {bmiCat.label}
+                  BMI {bmi.toFixed(1)}<span className="max-[379px]:hidden"> · {bmiCat.label}</span>
                 </span>
               )}
             </div>

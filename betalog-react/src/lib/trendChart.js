@@ -51,6 +51,7 @@ function round2(v) {
  *   height?: number,
  *   emptyHeight?: number,
  *   minSpan?: number,
+ *   range?: [number, number],  a fixed axis, for a value on a scale of its own (mood, 1 to 5)
  * }} [opts]
  * @returns {{
  *   isEmpty: boolean,
@@ -132,6 +133,7 @@ function buildTrendGeometry(values, opts) {
 
   var lo   = round2(Math.floor(lo1 / SNAP) * SNAP)
   var hi   = round2(Math.ceil(hi1 / SNAP) * SNAP)
+  if (o.range) { lo = o.range[0]; hi = o.range[1] }
   var span = round2(hi - lo)
 
   var n = vals.length
@@ -176,15 +178,20 @@ function buildTrendGeometry(values, opts) {
  * in the record, not a change in bodyweight, and a line that stops dead at each
  * one is unreadable at 30 daily buckets. The dots say where the readings are.
  *
+ * `breakGaps` is for the reading where that does not hold: a day without a mood
+ * is not halfway between its neighbours, so only days side by side are joined.
+ *
  * @param {({ x: number, y: number } | null)[]} points
  * @param {number} height
+ * @param {boolean} [breakGaps]
  * @returns {string} - empty when there is nothing, or only one point, to join
  */
-function trendPath(points, height) {
+function trendPath(points, height, breakGaps) {
   var d = ''
-  ;(points || []).forEach(function (p) {
+  ;(points || []).forEach(function (p, i, all) {
     if (!p) return
-    d += (d ? ' L ' : 'M ') + round2(p.x) + ' ' + round2(height - p.y)
+    var lift = breakGaps && !all[i - 1]
+    d += (d ? (lift ? ' M ' : ' L ') : 'M ') + round2(p.x) + ' ' + round2(height - p.y)
   })
   return d.indexOf('L') === -1 ? '' : d
 }

@@ -26,6 +26,7 @@ var WINDOW_OPTIONS = {
   // going" — and offering the same three as the other charts is the point of
   // rule 2.
   weight:       ['30d', '90d', '12m'],
+  mood:         ['30d', '90d', '12m'],
   // The level cards compare recent form against everything ever logged, which
   // is a different question from "how much, lately" — so they keep their own
   // pair rather than being forced onto the shared three.
@@ -41,6 +42,8 @@ var WINDOW_DEFAULTS = {
   // against the window average, and it was a 30d average before this. The spec
   // asks for 30d here too.
   weight:       '30d',
+  // One point a day, which is what was logged; 90d draws weekly averages.
+  mood:         '30d',
   boulderLevel: '90d',
   ropeLevel:    '90d',
 }
