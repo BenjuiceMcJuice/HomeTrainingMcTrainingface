@@ -30,7 +30,7 @@ there 5 is the hardest, here it is the best.
 
 ```
 il_moodLog      MoodEntry[]   { date, score: 1–5, loggedAt }   one per day
-il_moodPrompt   { on: boolean, skipped: date | null }
+il_moodPrompt   { on: boolean, skipped: date | null, remindTime: "HH:MM" | null }
 ```
 
 - **A day with no entry is blank.** Never OK, never bad.
@@ -60,6 +60,19 @@ foreground, never in between, and stays away:
 
 - on any `/comp` page, or while a competition the athlete entered is running;
 - while a climb or gym session of today's is open. One left open on another day does not count.
+
+**The notification** is a second switch, *Send me a notification*, with a time that starts at 08:00.
+Either switch works without the other. It needs notifications on this device: switching it on turns
+them on, which asks the phone's permission once, and if that is declined it stays off and says why.
+Turning notifications off in Plan › Schedule stops it too.
+
+- It reaches the push Worker as an ordinary schedule entry (`moodReminderEntries`, id `mood`), due every
+  day, so the Worker needs no change. `public/sw.js` replaces the Worker's *Scheduled for …* line with
+  *Tap to log your mood*.
+- The Worker learns that a reminder is wanted and when, and nothing about any answer. So it also comes
+  on a day already logged.
+- Tapping it opens `/log?routine=mood`, which lands on Log › Health; the daily question covers that
+  when it is switched on and due.
 
 ## 5. Reading it later
 
