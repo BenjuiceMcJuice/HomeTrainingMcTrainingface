@@ -150,7 +150,7 @@ export default function AlcoholFreeCard({ drinkEntries, editMode }) {
   return (
     <div className="px-4">
       <div className="bg-white rounded-2xl border border-[#e5e7ef] shadow-[0_1px_3px_rgba(26,29,46,0.06)] px-4 py-3 relative">
-        <WidgetShell widgetKey="alcoholFree" editMode={editMode} header={
+        <WidgetShell widgetKey="alcoholFree" editMode={editMode} logTo="alcohol" logLabel="Add a drink" accent={ACCENT} header={
           <div className="flex items-baseline gap-1.5">
             <WidgetMark icon={Wine} accent={ACCENT} />
             <span className="text-[13px] font-bold text-[#3d4258] uppercase tracking-wide" style={barlow}>Alcohol</span>
@@ -158,7 +158,7 @@ export default function AlcoholFreeCard({ drinkEntries, editMode }) {
               {streak.days} {streak.days === 1 ? 'day' : 'days'}
             </span>
             <span className="text-[12px] font-bold text-[#6b7189]" style={barlow}>alcohol-free</span>
-            {longer && <span className="text-[12px] text-[#7a8299]" style={barlow}>· {longer}</span>}
+            {longer && <span className="text-[12px] text-[#7a8299] max-[379px]:hidden" style={barlow}>· {longer}</span>}
           </div>
         }>
           <div className="mt-1.5">

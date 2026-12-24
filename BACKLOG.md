@@ -171,6 +171,7 @@ Built the same day as BTL-B110; B58 and B59 closed by it. `docs/specs/betalog_ve
 
 | ID | Item | Closed |
 |---|---|---|
+| BTL-B191 | **A mood widget, and a + on each widget** — mood works like weight: today's goes in on Log › Health, the Dashboard shows them, History corrects them. The + goes from a widget to its place on Log. Specs `betalog_mood_log_spec.md` §4 and `betalog_widget_system_spec.md`. Merged on Ben's word (*"Merge."*); not seen by me on an iPhone | 2026-12-24 |
 | BTL-B190 | **A daily mood notification** — a switch and a time (08:00 to begin with) on the mood card, sent by the existing push Worker as an ordinary entry; `public/sw.js` gives it its own words, so the Worker needed no deploy. Ben: *"can you make it so the mood thingy … is also a iOS notification please"*, *"Default to 08:00 … Just Jfdi and merge the lot"*. Not yet seen arriving on an iPhone | 2026-12-24 |
 | BTL-B189 | **The weight chart shows whole dates** — *21/12* read *21/1*: each label was clipped to its own bucket. Now placed as `BarTimeline` already did | 2026-12-24 |
 | BTL-B187 | **The mood log** — one score a day on Log › Health, and an optional question when the app is first opened each day; kept on the device. Spec `docs/specs/betalog_mood_log_spec.md`. Merged on Ben's word (*"Just Jfdi and merge the lot"*); not seen on an iPhone | 2026-12-24 |

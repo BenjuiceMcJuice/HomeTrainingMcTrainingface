@@ -25,6 +25,8 @@ import { barlow } from '../../lib/utils'
  *   unitLabel?: string,
  *   target?: number | null,
  *   targetLabel?: string,
+ *   range?: [number, number],  a fixed axis instead of one zoomed to the data
+ *   breakGaps?: boolean,       leave a gap where a bucket has no reading
  *   format?: (v: number) => string,
  *   cardBg?: string,
  *   selected?: number | null,
@@ -41,12 +43,12 @@ var AXIS_W = 26
 
 export default function TrendTimeline({
   buckets, accentColor, unitLabel,
-  target, targetLabel, format, cardBg,
+  target, targetLabel, range, breakGaps, format, cardBg,
   selected, onSelect,
   gap, labelMode, labelStep, endLabel,
 }) {
   var bars   = buckets || []
-  var geo    = buildTrendGeometry(bars.map(function (b) { return b.value }), { target: target })
+  var geo    = buildTrendGeometry(bars.map(function (b) { return b.value }), { target: target, range: range })
   var barGap = gap === undefined ? 3 : gap
   var units  = unitLabel === undefined ? '' : unitLabel
   var fmt    = format || function (v) { return String(v) }
@@ -135,7 +137,7 @@ export default function TrendTimeline({
             aria-hidden="true"
           >
             <path
-              d={trendPath(geo.points, geo.chartHeight)}
+              d={trendPath(geo.points, geo.chartHeight, breakGaps)}
               fill="none"
               stroke={accentColor}
               strokeWidth="1.5"

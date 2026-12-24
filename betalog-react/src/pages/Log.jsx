@@ -526,7 +526,7 @@ function HangMode({ hangRoutines, hangTimer, setHangTimer, onSaved }) {
 // Health mode — mood, weight, alcohol, off periods
 // ---------------------------------------------------------------------------
 
-function HealthMode({ onDrinkSheetOpen }) {
+function HealthMode({ onDrinkSheetOpen, toWeight }) {
   var { profile, saveProfile } = useProfile()
   var { entries, addEntry, updateEntry } = useWeightLog()
   var { entries: drinkEntries, deleteEntry: deleteDrink } = useDrinkLog()
@@ -534,6 +534,13 @@ function HealthMode({ onDrinkSheetOpen }) {
   var barlow      = { fontFamily: "'Barlow Condensed', sans-serif" }
   var labelCls    = 'text-[12px] font-bold text-[#6b7189] uppercase tracking-widest mb-2'
   var inputCls    = 'px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white focus:outline-none focus:border-[' + HEALTH_ACCENT + '] transition-colors'
+
+  // Arriving from the Weight widget's +: bring the card into view. The browser's
+  // own scroll, because the page scrolls inside the app's shell.
+  var weightRef = useRef(null)
+  useEffect(function () {
+    if (toWeight && weightRef.current) weightRef.current.scrollIntoView({ block: 'center' })
+  }, [toWeight])
 
   var today      = localToday()
   var lastEntry  = entries.length > 0 ? entries[0] : null
@@ -583,7 +590,7 @@ function HealthMode({ onDrinkSheetOpen }) {
       <MoodCard accent={HEALTH_ACCENT} />
 
       {/* Weight section */}
-      <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
+      <div ref={weightRef} className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
         <p className={labelCls} style={barlow}>Weight</p>
         <div className="flex items-center gap-2">
           <input
@@ -691,6 +698,9 @@ const MODES = [
   { key: 'health', label: 'Health', accent: HEALTH_ACCENT },
 ]
 
+// Where a Dashboard widget's + lands (`logTo`, WidgetShell).
+const LOG_TO_MODE = { boulder: 'climb', rope: 'climb', cardio: 'cardio', alcohol: 'health', weight: 'health', mood: 'health' }
+
 const TRAIN_TABS = [
   { key: 'exercises', label: 'Exercises' },
   { key: 'routines',  label: 'Routines' },
@@ -716,7 +726,10 @@ export default function Log() {
   var arrivingSession = arriving ? sessions.filter(function (s) { return s.id === arriving })[0] || null : null
   var arrivingGym = !!(arrivingSession && arrivingSession.type === 'gym')
 
-  const [mode, setMode]               = useState(arrivingGym ? 'train' : 'climb')
+  // Arriving from a Dashboard widget's +. Read once; the effect below clears it.
+  const [logTo] = useState((location.state && location.state.logTo) || null)
+
+  const [mode, setMode]               = useState(arrivingGym ? 'train' : LOG_TO_MODE[logTo] || 'climb')
   const [tab, setTab]                 = useState(arrivingGym && arrivingSession.routineId ? 'routines' : 'exercises')
   // `session` is a snapshot of the open gym session being continued (the
   // sheet re-seeds when it changes, so never the live copy); `askFeel` opens
@@ -728,7 +741,7 @@ export default function Log() {
   })
   const [hangTimer,      setHangTimer]      = useState({ open: false, routine: null })
   const [cardioSheetActivity, setCardioSheetActivity] = useState(null)
-  const [drinkSheetOpen,  setDrinkSheetOpen]  = useState(false)
+  const [drinkSheetOpen,  setDrinkSheetOpen]  = useState(logTo === 'alcohol')
   const [toast, setToast]                   = useState(null)
 
   // The open climb session, continued in the logging form (BTL-B75). Arriving
@@ -799,9 +812,12 @@ export default function Log() {
   }, [location.state, hangRoutines])
 
   useEffect(function () {
-    if (location.state && location.state.continueSession) navigate('/log', { replace: true, state: null })
+    if (location.state && (location.state.continueSession || location.state.logTo)) navigate('/log', { replace: true, state: null })
   }, [location.state, navigate])
 
+  var defaultDiscipline = logTo === 'boulder' ? 'boulder'
+    : logTo === 'rope' ? lastClimbDiscipline(sessions, ['toprope', 'lead']) || 'toprope'
+    : lastClimbDiscipline(sessions)
   var today = localToday()
   var continuingSession = continuing
     ? sessions.filter(function (s) { return s.id === continuing })[0] || null
@@ -954,7 +970,7 @@ export default function Log() {
               onFinish={function () { finishSession(continueCard) }}
             />
           )}
-          <ClimbLogger key="new" live onSaved={handleClimbDone} onClimbCount={setNewClimbCount} defaultDiscipline={lastClimbDiscipline(sessions)} />
+          <ClimbLogger key="new" live onSaved={handleClimbDone} onClimbCount={setNewClimbCount} defaultDiscipline={defaultDiscipline} />
         </>
       )}
 
@@ -1003,7 +1019,7 @@ export default function Log() {
 
       {/* ── HEALTH mode ── */}
       {mode === 'health' && (
-        <HealthMode onDrinkSheetOpen={function () { setDrinkSheetOpen(true) }} />
+        <HealthMode onDrinkSheetOpen={function () { setDrinkSheetOpen(true) }} toWeight={logTo === 'weight'} />
       )}
 
       <CardioLogSheet

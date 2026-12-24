@@ -1,6 +1,6 @@
 import { useData } from '../App'
 import Storage, { now } from '../lib/storage'
-import { setMood, clearMood } from '../lib/mood'
+import { setMood, clearMood, editMood } from '../lib/mood'
 
 /**
  * The mood log and its daily question (lib/mood.js, mood log spec).
@@ -15,6 +15,7 @@ import { setMood, clearMood } from '../lib/mood'
  *   log: import('../lib/types').MoodEntry[],
  *   prompt: import('../lib/types').MoodPrompt,
  *   logMood: (date: string, score: number) => void,
+ *   updateMood: (from: string, to: string, score: number) => void,
  *   removeMood: (date: string) => void,
  *   setAsking: (on: boolean) => void,
  *   skipDay: (date: string) => void,
@@ -41,6 +42,7 @@ export default function useMood() {
     log: log,
     prompt: prompt,
     logMood:    function (date, score) { saveLog(setMood(log, date, score, now())) },
+    updateMood: function (from, to, score) { saveLog(editMood(log, from, to, score, now())) },
     removeMood: function (date) { saveLog(clearMood(log, date)) },
     setAsking:  function (on) { savePrompt({ on: on }) },
     skipDay:    function (date) { savePrompt({ skipped: date }) },

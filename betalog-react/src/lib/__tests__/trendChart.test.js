@@ -86,3 +86,17 @@ describe('trendPath', () => {
     expect(trendPath(g.points, g.chartHeight)).toBe('')
   })
 })
+
+describe('a value on its own scale (mood)', () => {
+  it('keeps the axis at the scale however little the values move', () => {
+    const g = buildTrendGeometry([4, 4, 5], { range: [1, 5], height: 40 })
+    expect([g.lo, g.mid, g.hi]).toEqual([1, 3, 5])
+    expect(g.points.map(p => p.y)).toEqual([30, 30, 40])
+  })
+
+  it('joins only days side by side when gaps are left open', () => {
+    const g = buildTrendGeometry([1, 5, null, 3, 3], { range: [1, 5], height: 40 })
+    expect(trendPath(g.points, 40, true)).toBe('M 10 40 L 30 0 M 70 20 L 90 20')
+    expect(trendPath(g.points, 40)).toBe('M 10 40 L 30 0 L 70 20 L 90 20')
+  })
+})

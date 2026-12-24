@@ -13,7 +13,7 @@ import { coachConfig } from '../../lib/coach'
  * `dashWidgets`, the ordering here writing `widgetOrder`.
  */
 
-// Eight widgets exist. The cap is above that on purpose: at MAX === the number
+// Nine widgets exist. The cap is above that on purpose: at MAX === the number
 // of options the picker renders every chip disabled-looking the moment they
 // are all on, and nothing new can be added without editing this line again.
 var MAX_WIDGETS = 12
@@ -23,6 +23,7 @@ var WIDGET_OPTS = [
   { key: 'ropeLevel',     label: 'Rope level' },
   { key: 'coachTip',      label: 'Coach tip' },
   { key: 'weight',        label: 'Weight' },
+  { key: 'mood',          label: 'Mood' },
   { key: 'alcoholFree',   label: 'Alcohol' },
   { key: 'cardioStats',   label: 'Cardio' },
   { key: 'activityCalendar', label: 'Activity calendar' },
@@ -45,7 +46,7 @@ export default function WidgetPicker() {
     // while the Dashboard showed them anyway, so the first time you toggled
     // *any* widget the picker wrote them false and two cards you had never
     // touched vanished. There is also no longer a limit argument for opt-in:
-    // eight widgets against a cap of twelve.
+    // nine widgets against a cap of twelve.
     var dw = (profile && profile.dashWidgets) || {}
     var wg = {}
     WIDGET_OPTS.forEach(function (opt) {

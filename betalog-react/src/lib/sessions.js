@@ -224,16 +224,18 @@ function deriveDiscipline(climbs) {
  * session opens with its grade chips ready for the same one (2026-10-11). The
  * logger used to open unselected: one tap every session for the usual answer.
  * @param {object[]} sessions
+ * @param {string[]} [among]  only sessions of these disciplines count
  * @returns {string|null}
  */
-export function lastClimbDiscipline(sessions) {
+export function lastClimbDiscipline(sessions, among) {
   var best = null
+  function disciplineOf(s) { return s.discipline || s.climbs[0].discipline || null }
   ;(sessions || []).forEach(function (s) {
     if (!s || s.type !== 'climb' || !(s.climbs || []).length) return
+    if (among && among.indexOf(disciplineOf(s)) === -1) return
     if (!best || (s.date || '') > (best.date || '')) best = s
   })
-  if (!best) return null
-  return best.discipline || (best.climbs[0] && best.climbs[0].discipline) || null
+  return best ? disciplineOf(best) : null
 }
 
 export function climbSessionFields(form) {

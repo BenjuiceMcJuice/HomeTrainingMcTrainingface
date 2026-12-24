@@ -26,6 +26,7 @@ import { barlow } from '../lib/utils'
 import TodayCard         from '../components/dashboard/TodayCard'
 import ActivityCalendar  from '../components/dashboard/ActivityCalendar'
 import WeightCard        from '../components/dashboard/WeightCard'
+import MoodWidget        from '../components/dashboard/MoodWidget'
 import CoachTip          from '../components/dashboard/CoachTip'
 import LevelCard, { V_GRADES_DASH, FRENCH_GRADES_DASH } from '../components/dashboard/LevelCard'
 import AlcoholFreeCard   from '../components/dashboard/AlcoholFreeCard'
@@ -269,7 +270,7 @@ export default function Dashboard() {
     switch (key) {
       case 'cardioStats':  return <CardioStatsCard sessions={sessions} weightEntries={weightEntries} profileWeight={profileWeight} goals={goals} editMode={editMode} />
       case 'boulderLevel': return (
-        <LevelCard label="Boulder" peakStats={boulderPeak} currentStats={boulderCurrent} gradeSystem="v"
+        <LevelCard label="Boulder" logTo="boulder" peakStats={boulderPeak} currentStats={boulderCurrent} gradeSystem="v"
           icon={Mountain} accent="#c0622a"
           goal={boulderGoal} goalSends={boulderGoalSends} achievability={boulderAchievability}
           reading={boulderReading} daysAgo={boulderDaysAgo}
@@ -277,7 +278,7 @@ export default function Dashboard() {
         />
       )
       case 'ropeLevel': return (
-        <LevelCard label="Rope" peakStats={ropePeak} currentStats={ropeCurrent} gradeSystem="french"
+        <LevelCard label="Rope" logTo="rope" peakStats={ropePeak} currentStats={ropeCurrent} gradeSystem="french"
           icon={MountainSnow} accent="#4f7ef8"
           goal={ropeGoal} goalSends={ropeGoalSends} achievability={ropeAchievability}
           reading={ropeReading} daysAgo={ropeDaysAgo}
@@ -288,6 +289,7 @@ export default function Dashboard() {
       case 'alcoholFree': return drinkEntries.length === 0 ? null : <AlcoholFreeCard drinkEntries={drinkEntries} editMode={editMode} />
       case 'coachTip':    return <CoachTip sessions={sessions} profile={profile} config={coach} goals={goals} weightLog={weightEntries} drinkLog={drinkEntries} offPeriods={data.offPeriods} offPeriodDetails={data.offPeriodDetails} />
       case 'weight':      return <WeightCard profile={profile} weightEntries={weightEntries} goals={goals} sessionsPerWeek={sessionsPerWeek} editMode={editMode} />
+      case 'mood':        return data.moodLog?.length ? <MoodWidget log={data.moodLog} editMode={editMode} /> : null
       case 'activityCalendar': return (
         <ActivityCalendar sessions={sessions} scheduleEntries={scheduleEntries} drinkLog={drinkEntries} editMode={editMode} />
       )
