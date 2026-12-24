@@ -16,6 +16,7 @@ import { climbsToCsv, csvFilename } from '../../lib/climbCsv'
 import { CLAUDE_MODELS, CLAUDE_DEFAULT_MODEL, CLAUDE_KEY_PREFIX, GROQ_MODEL, checkCoachKey, providerName, isClaudeModel } from '../../lib/coach'
 import Layer from '../ui/Layer'
 import { localToday } from '../../lib/dates'
+import { mergeMoods } from '../../lib/mood'
 
 const labelCls = 'text-[12px] font-bold text-[#3d4258] uppercase tracking-wide mb-1'
 const inputCls = 'w-full px-2.5 py-1.5 rounded-lg border border-[#e5e7ef] text-sm text-[#1a1d2e] bg-white placeholder:text-[#bbbcc8] focus:outline-none focus:border-[#4f7ef8] transition-colors'
@@ -317,6 +318,9 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
       if (imported.schedule)       Storage.saveSchedule(imported.schedule)
       if (imported.weightLog)      Storage.saveWeightLog(imported.weightLog)
       if (imported.athleteProfile) Storage.saveAthleteProfile(imported.athleteProfile)
+      // Mood has no other backup than this file, so it comes back; days the phone
+      // already holds are kept (mood log spec).
+      Storage.saveMoodLog(mergeMoods(Storage.load().moodLog, imported.moodLog))
       setData(Storage.load())
       setImportNotice({ title: 'Data imported', message: 'Your log now matches the file.', done: true })
     } catch (err) {
@@ -334,6 +338,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
     delete dump.coachKeyState
     delete dump.calendarFeed
     delete dump.pushSub
+    delete dump.moodPrompt
     const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' })
     const url  = URL.createObjectURL(blob)
     const a    = document.createElement('a')
@@ -349,7 +354,7 @@ export default function SettingsSheet({ open, onClose, data, setData, user, onSi
       <ConfirmDialog
         open={!!pendingImport}
         title="Replace all your data?"
-        message="Importing replaces your sessions, exercises, routines, schedule, weight log and profile with the file's. Your goals, drinks and sealed weeks stay."
+        message="Importing replaces your sessions, exercises, routines, schedule, weight log and profile with the file's. Your goals, drinks and sealed weeks stay, and any moods in it fill the days this phone has none for."
         confirmLabel="Replace"
         danger
         onConfirm={() => runImport(pendingImport)}

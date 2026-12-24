@@ -116,3 +116,19 @@ describe('illness detail stays on the device (illness detail spec)', function ()
     expect(Storage.cloudHasLocalNotes({ offPeriods: JSON.parse(mem.il_offPeriods) })).toBe(false)
   })
 })
+
+describe('mood stays on the device (mood log spec)', function () {
+  beforeEach(function () { mem = {} })
+
+  it('is loaded, never synced, and survives a cloud merge', function () {
+    expect(Storage.load().moodLog).toEqual([])
+    expect(Storage.load().moodPrompt.on).toBe(false)
+    Storage.saveMoodLog([{ date: '2026-12-23', score: 2, loggedAt: 'x' }])
+    Storage.saveMoodPrompt({ on: true, skipped: null })
+    Storage.updatePublicProfile = function () { return Promise.resolve() }
+    Storage.syncToFirestore('u1')
+    expect(JSON.stringify(lastPayload)).not.toMatch(/mood/i)
+    Storage.mergeFromCloud({ sessions: [], moodLog: [] })
+    expect(Storage.load().moodLog).toHaveLength(1)
+  })
+})

@@ -1,0 +1,88 @@
+import { describe, it, expect } from 'vitest'
+import { MOODS, moodDay, moodLabel, moodOn, recentMoodDays, setMood, clearMood, mergeMoods, shouldAskMood } from '../mood'
+
+var at = '2026-12-23T08:00:00.000Z'
+
+describe('mood log', function () {
+  it('is five words, Rough to Great', function () {
+    expect(MOODS.map(function (m) { return m.label })).toEqual(['Rough', 'Meh', 'OK', 'Good', 'Great'])
+    expect(moodLabel(2)).toBe('Meh')
+    expect(moodLabel(0)).toBeNull()
+  })
+
+  it('a day starts at 04:00, across a month end too', function () {
+    expect(moodDay(new Date(2026, 11, 24, 0, 30))).toBe('2026-12-23')
+    expect(moodDay(new Date(2026, 11, 24, 3, 59))).toBe('2026-12-23')
+    expect(moodDay(new Date(2026, 11, 24, 4, 0))).toBe('2026-12-24')
+    expect(moodDay(new Date(2027, 0, 1, 1, 0))).toBe('2026-12-31')
+  })
+
+  it('lists the last days oldest first', function () {
+    expect(recentMoodDays('2026-03-02', 3)).toEqual(['2026-02-28', '2026-03-01', '2026-03-02'])
+  })
+
+  it('holds one mood a day: a second tap replaces the score and its time', function () {
+    var log = setMood([], '2026-12-23', 2, at)
+    log = setMood(log, '2026-12-21', 4, at)
+    log = setMood(log, '2026-12-23', 5, '2026-12-23T20:00:00.000Z')
+    expect(log).toEqual([
+      { date: '2026-12-21', score: 4, loggedAt: at },
+      { date: '2026-12-23', score: 5, loggedAt: '2026-12-23T20:00:00.000Z' },
+    ])
+    expect(moodOn(log, '2026-12-22')).toBeNull()
+    expect(clearMood(log, '2026-12-21')).toHaveLength(1)
+  })
+
+  it('refuses a score that is not one of the five', function () {
+    var log = setMood([], '2026-12-23', 3, at)
+    expect(setMood(log, '2026-12-23', 6, at)).toBe(log)
+    expect(setMood(log, '2026-12-23', '4', at)).toBe(log)
+  })
+
+  it('an import fills empty days, keeps the phone\'s own, and drops junk', function () {
+    var log = setMood([], '2026-12-23', 3, at)
+    var out = mergeMoods(log, [
+      { date: '2026-12-23', score: 1, loggedAt: at },
+      { date: '2026-12-20', score: 5, loggedAt: at },
+      { date: 'yesterday', score: 5 }, { date: '2026-12-19', score: 9 }, null,
+    ])
+    expect(out.map(function (e) { return e.date + ':' + e.score })).toEqual(['2026-12-20:5', '2026-12-23:3'])
+    expect(mergeMoods(log, undefined)).toBe(log)
+  })
+})
+
+describe('shouldAskMood', function () {
+  var now = new Date(2026, 11, 23, 9, 0)
+  function ask(patch, date, path) {
+    return shouldAskMood(Object.assign({ moodPrompt: { on: true, skipped: null }, moodLog: [], sessions: [], compEntries: [] }, patch), date || now, path || '/')
+  }
+
+  it('asks only when switched on', function () {
+    expect(ask({})).toBe(true)
+    expect(ask({ moodPrompt: { on: false, skipped: null } })).toBe(false)
+    expect(ask({ moodPrompt: undefined })).toBe(false)
+  })
+
+  it('asks once: not after an answer or a skip, and again the next day', function () {
+    var skipped = { moodPrompt: { on: true, skipped: '2026-12-23' } }
+    expect(ask(skipped)).toBe(false)
+    expect(ask(skipped, new Date(2026, 11, 24, 0, 30))).toBe(false)
+    expect(ask(skipped, new Date(2026, 11, 24, 4, 0))).toBe(true)
+    expect(ask({ moodLog: setMood([], '2026-12-23', 3, at) })).toBe(false)
+  })
+
+  it('stays out of a session in progress, but not one left open on another day', function () {
+    expect(ask({ sessions: [{ type: 'climb', date: '2026-12-23', endedAt: null }] })).toBe(false)
+    expect(ask({ sessions: [{ type: 'gym', date: '2026-12-23', endedAt: null }] })).toBe(false)
+    expect(ask({ sessions: [{ type: 'climb', date: '2026-12-20', endedAt: null }] })).toBe(true)
+    expect(ask({ sessions: [{ type: 'climb', date: '2026-12-23', endedAt: at }] })).toBe(true)
+  })
+
+  it('stays out of competitions: their pages, and one that is running', function () {
+    expect(ask({}, now, '/comp')).toBe(false)
+    expect(ask({}, now, '/comp/CP-ABCDE/card')).toBe(false)
+    var ms = now.getTime()
+    expect(ask({ compEntries: [{ startMs: ms - 1000, endMs: ms + 1000 }] })).toBe(false)
+    expect(ask({ compEntries: [{ startMs: ms - 2000, endMs: ms - 1000 }, { startMs: null, endMs: null }] })).toBe(true)
+  })
+})

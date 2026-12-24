@@ -19,6 +19,7 @@ import HangboardTimer from '../components/log/HangboardTimer'
 import CardioLogSheet from '../components/log/CardioLogSheet'
 import DrinkLogSheet from '../components/log/DrinkLogSheet'
 import OffPeriodsCard from '../components/log/OffPeriodsCard'
+import MoodCard from '../components/log/MoodCard'
 import { FINGERS_OPTS, GRIP_TYPE_OPTS, EDGE_OPTS, DEFAULT_EDGE, gripDisplayName, defaultGrip, HANG_WEIGHT } from '../components/routines/HangRoutineModal'
 import NumericStepper from '../components/ui/NumericStepper'
 import { localToday } from '../lib/dates'
@@ -521,7 +522,7 @@ function HangMode({ hangRoutines, hangTimer, setHangTimer, onSaved }) {
 }
 
 // ---------------------------------------------------------------------------
-// Health mode — weight, alcohol, off periods
+// Health mode — mood, weight, alcohol, off periods
 // ---------------------------------------------------------------------------
 
 function HealthMode({ onDrinkSheetOpen }) {
@@ -577,6 +578,8 @@ function HealthMode({ onDrinkSheetOpen }) {
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-4">
+
+      <MoodCard accent={HEALTH_ACCENT} />
 
       {/* Weight section */}
       <div className="bg-white rounded-2xl border border-[#e5e7ef] px-4 pt-3 pb-4 shadow-[0_1px_3px_rgba(26,29,46,0.06)]">
