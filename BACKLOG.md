@@ -15,7 +15,6 @@ Feature · Chore. **State:** Ready or Blocked.
 
 | ID | Item | Kind | Who | State | Blocked on |
 |---|---|---|---|---|---|
-| BTL-B191 | **A mood widget, and a + on each widget** — built on `claude/clever-shannon-eomhrb`, not released: try it on the preview and say merge. Mood works like weight: today's goes in on Log › Health, the Dashboard shows them, History corrects them. The + goes from a widget to its place on Log. Specs `betalog_mood_log_spec.md` §4 and `betalog_widget_system_spec.md` | Check | **Ben** | Ready | — |
 | BTL-B188 | **A patterns page** — a few fixed questions asked of the log (drinking and weight, exercise and mood, …), each answered *clear pattern*, *nothing showing* or *not enough yet* with the count behind it. Arithmetic on the phone, not AI. Two traps found trying it on a real log, 2026-12-23: two series that both drift correlate by chance (test against shifted copies, not an ordinary p-value), and easy social sessions read as poor performance (leave out sessions that felt Easy). Needs a spec. The mood question also needs weeks of mood logged first | Feature | **Ben** | Ready | — |
 | BTL-B179 | **Two different streaks, neither labelled** — the Dashboard counts weeks with any session, Friends counts weeks with climbing. One rule, or two names? Spec §12 Q4, as B176. Found 2026-12-22 | Decision | **Ben** | Ready | — |
 | BTL-B180 | **Simpler to use** — six steps: a faster climb logger (done, BTL-B181), a recap on Done (done, BTL-B182), the Dashboard opening on climbing (done, BTL-B186), loggers that start from last time, a History with months and filters, a guided first session; then five extras. `docs/specs/betalog_simpler_to_use_spec.md`, order in §11. Needs Ben's answers to §12 and a word on which to start | Decision | **Ben** | Ready | — |
@@ -172,6 +171,7 @@ Built the same day as BTL-B110; B58 and B59 closed by it. `docs/specs/betalog_ve
 
 | ID | Item | Closed |
 |---|---|---|
+| BTL-B191 | **A mood widget, and a + on each widget** — mood works like weight: today's goes in on Log › Health, the Dashboard shows them, History corrects them. The + goes from a widget to its place on Log. Specs `betalog_mood_log_spec.md` §4 and `betalog_widget_system_spec.md`. Merged on Ben's word (*"Merge."*); not seen by me on an iPhone | 2026-12-24 |
 | BTL-B190 | **A daily mood notification** — a switch and a time (08:00 to begin with) on the mood card, sent by the existing push Worker as an ordinary entry; `public/sw.js` gives it its own words, so the Worker needed no deploy. Ben: *"can you make it so the mood thingy … is also a iOS notification please"*, *"Default to 08:00 … Just Jfdi and merge the lot"*. Not yet seen arriving on an iPhone | 2026-12-24 |
 | BTL-B189 | **The weight chart shows whole dates** — *21/12* read *21/1*: each label was clipped to its own bucket. Now placed as `BarTimeline` already did | 2026-12-24 |
 | BTL-B187 | **The mood log** — one score a day on Log › Health, and an optional question when the app is first opened each day; kept on the device. Spec `docs/specs/betalog_mood_log_spec.md`. Merged on Ben's word (*"Just Jfdi and merge the lot"*); not seen on an iPhone | 2026-12-24 |
