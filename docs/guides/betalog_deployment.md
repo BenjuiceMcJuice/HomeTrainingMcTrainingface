@@ -1,6 +1,6 @@
 # BetaLog — Deployment Guide (Cloudflare Pages)
 
-> Last updated: 2026-08-10
+> Last updated: 2026-12-24
 
 BetaLog is deployed via **Cloudflare Pages** — auto-builds from GitHub on every push to `main`, served on a global CDN at `betalog.co.uk`.
 
@@ -28,7 +28,7 @@ BetaLog is deployed via **Cloudflare Pages** — auto-builds from GitHub on ever
 | **Root directory** | _(leave blank)_ |
 
 **Pages Functions.** `functions/` at the repo root (the root directory above) is picked up by
-Cloudflare on every build — no setting. Today it holds one: `functions/comp/[[path]].js`, which
+Cloudflare on every build — no setting. It holds two: `functions/comp/[[path]].js`, which
 gives comp links their own link preview (BTL-B121), and `functions/__/auth/[[path]].js`, which
 serves Firebase's sign-in handler from betalog.co.uk by passing `/__/auth/*` through to
 `betalog-340b3.firebaseapp.com` (BTL-B123). That one is what lets Google sign-in work in the
@@ -101,11 +101,15 @@ Cloudflare truncates the branch alias at 28 characters, so a long branch name (c
 
 ## Environment Variables
 
-If needed in future (e.g. API keys that shouldn't be in code), add them in:
+Set in Cloudflare Dashboard → Pages project → Settings → Environment variables. Vite reads them at
+build time, so a change needs a new deploy.
 
-Cloudflare Dashboard → Pages project → Settings → Environment variables
+| Variable | What it is for |
+|---|---|
+| `VITE_VAPID_PUBLIC_KEY` | The public half of the push key pair. **Without it the app hides the notifications card**, so nobody can turn reminders on. The private half is a secret on the push Worker — see `workers/betalog-push/README.md` |
 
-Currently not needed — Firebase config is public (by design) and the Groq API key is user-supplied at runtime.
+Nothing else is needed: the Firebase config is public by design, and the coach's Groq or Claude key
+is each user's own, entered in Settings and kept on their device.
 
 ---
 
@@ -131,3 +135,6 @@ firebase deploy --only firestore:rules
 ```
 
 This only needs to happen when `firestore.rules` changes. It's independent of the app deployment.
+Check the rules first — see *Firestore Rules* in `betalog_sdlc.md`.
+
+The push reminder Worker (`workers/betalog-push/`) also deploys separately, with `npx wrangler deploy`.

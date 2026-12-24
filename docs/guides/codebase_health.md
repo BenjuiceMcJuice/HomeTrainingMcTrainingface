@@ -1,5 +1,8 @@
 # BetaLog — Codebase Health & Tidy-up Recommendations
 
+> **Historical — an audit from 2026-05-31, kept for its reasoning.** Much of it has since been done
+> (ESLint and unit tests among them). What is outstanding now is in `BACKLOG.md`.
+
 Written: 2026-05-31. Based on a full read of the active `betalog-react/` source.
 
 This is an honest audit, not a rewrite plan. The app works, ships, and has real users.

@@ -113,7 +113,7 @@
     <div class="toc">
       <a href="#what"><b>What BetaLog is</b><small>One paragraph</small></a>
       <a href="#start"><b>Getting started</b><small>Install, sign in</small></a>
-      <a href="#around"><b>Getting around</b><small>Four tabs, three buttons</small></a>
+      <a href="#around"><b>Getting around</b><small>Four tabs, four buttons</small></a>
       <a href="#log"><b>Log</b><small>Climb · Hang · Train · Cardio · Health</small></a>
       <a href="#grade"><b>Your grade and goals</b><small>Base, pyramid, dots</small></a>
       <a href="#dashboard"><b>Dashboard</b><small>The widgets</small></a>
@@ -133,7 +133,7 @@
   <section id="what">
     <div class="eyebrow">1</div>
     <h2>What BetaLog is <a class="to-top" href="#top">↑ top</a></h2>
-    <p>BetaLog is a training log for climbers. You write down what you did &mdash; a climbing session, a gym workout, a hangboard routine, a run or a swim, a weigh-in, a drink &mdash; and it reads what that adds up to: the grade you own, whether you are ready for the next one, how the week went against the plan you made for it.</p>
+    <p>BetaLog is a training log for climbers. You write down what you did &mdash; a climbing session, a gym workout, a hangboard routine, a run or a swim, a weigh-in, a drink, how you feel &mdash; and it reads what that adds up to: the grade you own, whether you are ready for the next one, how the week went against the plan you made for it.</p>
     <p>It is free. It runs in your browser and installs on your phone like an app. It needs an account, so your log is the same on every device you sign in on, and so your friends can see how you are getting on.</p>
     <div class="note"><b>What it is not.</b> BetaLog describes your log. It does not tell you what to climb, and a grade it has nothing to say about is not a grade you cannot do &mdash; only one you have not logged enough of yet.</div>
   </section>
@@ -170,10 +170,10 @@
     <p>Four tabs along the bottom on a phone, along the top on a computer &mdash; five once the Coach has its key (chapter 9).</p>
     <div class="kv">
       <b>Dashboard</b><span>What your log adds up to: your grade, your week, your trends. Read here, change things elsewhere.</span>
-      <b>Log</b><span>Where you record a session, a weigh-in or a drink.</span>
+      <b>Log</b><span>Where you record a session, a weigh-in, a drink or your mood.</span>
       <b>History</b><span>Everything you have logged, newest first. Tap a session to edit or delete it.</span>
       <b>Plan</b><span>Your goals, your weekly schedule and reminders, your routines and your exercise library.</span>
-      <b>Coach</b><span>An AI reading of your last 30 days, in one of four voices. Needs a free key, and the tab appears once you have entered one.</span>
+      <b>Coach</b><span>An AI reading of your last 30 days, in one of four voices. Needs a key of your own (Groq's is free, Claude's is paid), and the tab appears once it is accepted.</span>
     </div>
     <p style="margin-top:12px">Four buttons sit in the top bar: <b>Help</b> (the blue chip, which opens this guide and the feedback form), <b>Competitions</b> (the trophy), <b>Friends</b> (the people icon) and <b>Settings</b> (the cog).</p>
   </section>
@@ -420,11 +420,11 @@
       <b>Scoresheet</b><span>The problems. A new comp starts with ten problems &mdash; green 10 points, blue 20, red 30, black 50 &mdash; and <span class="ui">Generate a sheet by circuit</span> makes any other number in one go. Each row can then be changed: its number, colour, points and its grade &mdash; every problem needs one before entries open &mdash; picked from the V-scale for a boulder comp or French grades for a rope comp. A rope comp uses the same card &mdash; the zone is a marked hold, the top is the chains &mdash; and its climbs land in your log as top rope. Changing the type clears the grades.</span>
     </div>
     <p style="margin-top:12px"><b>Grades and the eye.</b> The setter grades every problem and chooses whether entrants see the grades. Grades start <b>hidden</b>: the switch at the top of the scoresheet reads <em>Grades NOT visible to entrants</em>; turn it on to show them all (<em>Grades visible to entrants</em>). Each problem's eye sets that one alone &mdash; an open eye means entrants see its grade, a crossed-out eye means hidden until the close &mdash; and the switch then says how many are visible. A hidden grade never reaches an entrant's phone; it is shown to everyone the moment the comp closes. Graded problems become climbs in each entrant's own log (see below), so grading is worth doing even if you hide it for the day.</p>
-    <p><span class="ui">Open entries</span> checks everything is filled in and gives the comp its <b>join code</b>, like <b>CP-K7M2Q</b>, with a QR code that opens it. From here the comp has a <b>Manage</b> tab: the steps and the <b>Next step</b> card (<span class="ui">Start scoring now</span>, <span class="ui">End scoring now</span>, <span class="ui">Change end time</span>, <span class="ui">Reopen scoring</span>, <span class="ui">Close and publish results</span> &mdash; each asks for a second tap), the code and QR to put on the poster &mdash; <span class="ui">Poster (PDF)</span> downloads an A4 one ready to print, with the name, date, venue, your notes, the QR and the code &mdash; who has entered, <span class="ui">Edit</span>, <span class="ui">Copy to a new comp</span> (a new draft in the same format &mdash; scoring, categories and the scoresheet, with the grades left blank for the new set &mdash; dated today, for the comp you run every month), <span class="ui">Export results</span> as a spreadsheet, and delete.</p>
+    <p><span class="ui">Open entries</span> checks everything is filled in and gives the comp its <b>join code</b>, like <b>CP-K7M2Q</b>, with a QR code that opens it. From here the comp has a <b>Manage</b> tab: the steps and the <b>Next step</b> card (<span class="ui">Start scoring now</span>, <span class="ui">End scoring now</span>, <span class="ui">Change end time</span>, <span class="ui">Reopen scoring</span>, <span class="ui">Close and publish results</span> &mdash; each asks for a second tap), the code and QR to put on the poster &mdash; <span class="ui">Poster (PDF)</span> downloads an A4 one ready to print, with the name, date, venue, your notes, the QR and the code, and <span class="ui">Copy link</span> copies a link to share &mdash; who has entered, <span class="ui">Edit</span>, <span class="ui">Copy to a new comp</span> (a new draft in the same format &mdash; scoring, categories and the scoresheet, with the grades left blank for the new set &mdash; dated today, for the comp you run every month), <span class="ui">Export results</span> as a spreadsheet, and delete.</p>
     <p>Once scoring is live the scoring rule, the points and the problem list are fixed, because every card is being scored against them. You can still add a problem and show or hide a grade.</p>
 
     <h3>Entering</h3>
-    <p>Scan the poster's QR code, or tap the trophy and type the code into <span class="ui">Join</span>. The comp page shows the date, the venue, the scoring rule and the scoresheet. Tap <span class="ui">Enter</span>, give the name you want on the board (your Settings name is filled in), pick a category, and you are in. Your comps are listed under <em>Mine</em>, each with its stage &mdash; <em>Pending start</em>, <em>Running</em>, <em>Judging</em> or <em>Final</em> &mdash; and the Dashboard's top box shows a comp from 24 hours before it starts until it ends. <span class="ui">How comps work</span>, on the comps page, the organiser's editor and your scorecard, opens the stages above.</p>
+    <p>Scan the poster's QR code, or tap the trophy and type the code into <span class="ui">Join</span>. The comp page shows the date, the venue, the scoring rule and the scoresheet. Tap <span class="ui">Enter</span>, give the name you want on the board (your Settings name is filled in), pick a category, and you are in. Your comps are listed under <em>Mine</em>, each with its stage &mdash; <em>Pending start</em>, <em>Running</em>, <em>Judging</em> or <em>Final</em> &mdash; and the card at the top of the Dashboard shows a comp from 24 hours before it starts until it ends. <span class="ui">How comps work</span>, on the comps page, the organiser's editor and your scorecard, opens the stages above.</p>
 
     <h3>The scorecard</h3>
     <p>On the day, the card has a row per problem: a <b>goes</b> counter (&minus; and +), a <b>Zone</b> button and a <b>Top</b> button. Tap + for each go. Zone and Top mark the go you are on; a top on the first go reads <em>Flash</em>. Once a problem is topped, &minus; and + move the top to an earlier or later go &mdash; for a miscount &mdash; and the points follow. The counter stops at the comp's maximum. Your score, tops, zones and goes sit at the top and move with every tap. The card works with no signal and catches up when you have some. The controls only work while the comp is running: before the start the card says when it opens, from the end it is locked while the judges check, and after the close it is the record.</p>
@@ -452,9 +452,9 @@
       <b>Name</b><span>Required. It is what your friends see.</span>
       <b>Height</b><span>In centimetres. Used with your weight for BMI.</span>
       <b>AI Coach</b><span>Tick it to choose Groq or Claude and enter your key. See <a href="#coach">Coach</a>.</span>
-      <b>Save</b><span>Name, height and key only take effect when you tap Save.</span>
       <b>Locations</b><span>Everywhere in your log, most used first, each a <em>wall</em> from the list or <em>your place</em> &mdash; a name you typed. Tap a place and <span class="ui">This is &hellip;</span> opens the same picker as the logger: tap a wall to link every session with that name to it, or type a new name to rename it. A wall's <span class="ui">Move sessions to &hellip;</span> fixes a mislink. A <em>No location</em> row, when you have one, gives location-less climb sessions one. The button always says how many sessions it will change, and competition sessions are never changed here.</span>
-      <b>Data</b><span><b>Export JSON</b> downloads your log as one file, a backup you own; your AI keys and push subscription are left out, because they belong to the device. <b>Climbs CSV</b> gives one row per climb for a spreadsheet. <b>Import JSON</b> loads an export back in, replacing your sessions, exercises, routines, schedule, weight log and profile with the file's; it asks first, and it leaves your goals, drinks, off periods and sealed weeks as they are. Moods in the file fill the days this phone has none for.</span>
+      <b>Save</b><span>Name, height and key only take effect when you tap Save.</span>
+      <b>Data</b><span><b>Export JSON</b> downloads your log as one file, a backup you own; your AI keys and push subscription are left out, because they belong to the device. <b>Climbs CSV</b> gives one row per climb for a spreadsheet. <b>Import JSON</b> loads an export back in, replacing your sessions, exercises, routines, schedule, weight log and profile with the file's; it asks first, and it leaves your goals, drinks, off periods (and what you wrote about an illness) and sealed weeks as they are. Moods in the file fill the days this phone has none for.</span>
       <b>Restore defaults</b><span>Puts the built-in exercises, or the built-in routines, back as they came. Your own stay. Each needs a second tap.</span>
       <b>Feedback</b><span><b>Send feedback</b> opens the same form as the Help chip and <a href="#feedback">the bottom of this page</a>.</span>
       <b>Account</b><span>Who you are signed in as, <b>Sign out</b>, and <b>Delete account…</b>. Signing out does not delete anything. Deleting is explained in <a href="#data">Your data</a>.</span>
@@ -467,7 +467,7 @@
     <div class="eyebrow">13</div>
     <h2>Your data <a class="to-top" href="#top">↑ top</a></h2>
     <p><b>Where it lives.</b> Your log is stored on each device you use, and in your account in the cloud (Google's Firebase, hosted in London). Every change you make is sent to the cloud a moment later, and when you sign in on a device the cloud copy is loaded onto it. The public part your friends see is written at the same time, and only they can read it.</p>
-    <p><b>What stays on one device.</b> Your AI keys, your choice of Groq or Claude, your chosen coach, what it said about a session and your notification setting are never synced.</p>
+    <p><b>What stays on one device.</b> Your AI keys, your choice of Groq or Claude, your chosen coach, what it said about a session, your moods and the daily question's setting, the details and note of an ill or injured period, and your notification setting are never synced. <b>Export JSON</b> is how you move moods to another device.</p>
     <p><b>Who else sees it.</b></p>
     <ul>
       <li><b>Groq</b> or <b>Anthropic</b> (Claude), whichever you chose, only when you tap Analyse on the Coach, ask about a session, or the daily tip refreshes, and only what <a href="#coach">Coach</a> describes. Nothing if you have no key.</li>
@@ -493,7 +493,7 @@
       <b>My friend says they climb 7a</b><span>The board shows Base, the grade owned, not the hardest thing sent once. Switch to <em>Last 30 days</em> for hardest sends.</span>
       <b>My session moved</b><span>Sessions sit under the date they were given, so editing the date moves the session to that day in History.</span>
       <b>No calories on my run</b><span>The estimate needs a weigh-in on the Health tab dated on or before the run.</span>
-      <b>Where is the delete button?</b><span>Sessions: History → tap → Delete. Accounts: Settings → Delete account…, see <a href="#data">chapter 12</a>.</span>
+      <b>Where is the delete button?</b><span>Sessions: History → tap → Delete. Accounts: Settings → Delete account…, see <a href="#data">chapter 13</a>.</span>
     </div>
   </section>
 

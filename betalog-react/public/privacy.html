@@ -134,7 +134,7 @@
     <ul>
       <li>Your name as you set it in Settings</li>
       <li>Your climbing level for bouldering and for rope: your base grade, best send, hardest flash and all-time best</li>
-      <li>Your grade pyramid, and how many attempts, sends and flashes you have logged at each grade</li>
+      <li>Your grade pyramid, and how many attempts, sends, repeats and flashes you have logged at each grade</li>
       <li>Your last 30 days (hardest send, sends, flashes and number of sessions) and the date you last climbed</li>
       <li>Your weekly training streak</li>
       <li>Your last five sessions, as a date, a type and a one-line count ("12 climbs, 8 sent", "5 exercises")</li>
@@ -164,6 +164,7 @@
       <li>Your profile: name, height and weight if you have entered them</li>
       <li>Your goals and how far along them you are</li>
       <li>From your health log: your weight now, a month and three months back; the alcohol units you logged per week over the last five weeks; and your off periods, with their notes (on the device that holds an illness's details, those too: what it was and how it hit)</li>
+      <li>When you ask about a finished session: what your schedule holds over the next seven days</li>
       <li>Today's date and a six-month count of sessions per month</li>
       <li>Your question</li>
     </ul>
@@ -178,7 +179,7 @@
     <div class="kv">
       <b>Notifications</b><span>The service stores your routine times and the address your browser gives it for sending notifications. Each device is set up separately and switched off separately.</span>
     </div>
-    <p style="margin-top:12px">Nothing else from your log goes to either service, and neither is linked to your account or email.</p>
+    <p style="margin-top:12px">Nothing else from your log goes to that service, and it is not linked to your account or email.</p>
   </section>
 
   <!-- ================================================================ -->
@@ -251,7 +252,7 @@
     <p class="basis"><b>Legal basis:</b> contract performance (friends are a feature you choose to use by exchanging a code).</p>
 
     <h4>2.4 AI coaching data</h4>
-    <p>When you use the AI coach, the following is sent to Groq or Anthropic (third-party AI providers; whichever you chose), from your browser, using your own API key: a structured summary of your training sessions including session notes; your athlete profile fields (name, height, weight if entered); your goals and progress towards them; from your health log, your weight trend, weekly alcohol units and off periods, with the illness details held on that device; and your coaching query. Your email address and user ID are never sent to either. Your API key is stored in your browser's localStorage only and is never transmitted to Firebase or to us.</p>
+    <p>When you use the AI coach, the following is sent to Groq or Anthropic (third-party AI providers; whichever you chose), from your browser, using your own API key: a structured summary of your training sessions including session notes; your athlete profile fields (name, height, weight if entered); your goals and progress towards them; from your health log, your weight trend, weekly alcohol units and off periods, with the illness details held on that device; when you ask about a finished session, what your schedule holds over the next seven days; and your coaching query. Your email address and user ID are never sent to either. Your API key is stored in your browser's localStorage only and is never transmitted to Firebase or to us.</p>
     <p>Each provider processes this data under its own terms, available at <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">groq.com/privacy-policy</a> and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">anthropic.com/legal/privacy</a>. We recommend reviewing them if you intend to use the AI coach feature.</p>
     <p class="basis"><b>Legal basis:</b> consent (the AI coach is an optional feature requiring you to supply your own API key).</p>
 
@@ -260,7 +261,7 @@
     <ul>
       <li><b>Push notifications:</b> the push endpoint and keys your browser issues, and your scheduled routines (names, days, times, timezone) and the time of your daily mood reminder if you set one, stored against a random token per device. Deleted when you switch notifications off on that device, when you delete your account from that device, or automatically when your browser's push service reports the subscription is gone.</li>
     </ul>
-    <p>Neither service stores your user ID, email or any other part of your log.</p>
+    <p>The service does not store your user ID, email or any other part of your log.</p>
     <p class="basis"><b>Legal basis:</b> consent (reminders are off until you turn them on).</p>
 
     <h4>2.6 Feedback submissions</h4>
@@ -272,8 +273,8 @@
     <table>
       <tr><th>Service</th><th>Purpose</th><th>Data sent</th><th>Privacy policy</th></tr>
       <tr><td>Firebase (Google)</td><td>Sign-in and data storage</td><td>Account data, training data, friend profile</td><td><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">firebase.google.com/support/privacy</a></td></tr>
-      <tr><td>Groq</td><td>AI coaching responses (only with your own key)</td><td>Training summary, athlete profile, goals, coaching query</td><td><a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">groq.com/privacy-policy</a></td></tr>
-      <tr><td>Anthropic</td><td>AI coaching responses with Claude (only with your own key)</td><td>Training summary, athlete profile, goals, coaching query</td><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">anthropic.com/legal/privacy</a></td></tr>
+      <tr><td>Groq</td><td>AI coaching responses (only with your own key)</td><td>Training summary, health-log summary, upcoming schedule, athlete profile, goals, coaching query</td><td><a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener">groq.com/privacy-policy</a></td></tr>
+      <tr><td>Anthropic</td><td>AI coaching responses with Claude (only with your own key)</td><td>Training summary, health-log summary, upcoming schedule, athlete profile, goals, coaching query</td><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">anthropic.com/legal/privacy</a></td></tr>
       <tr><td>Cloudflare Workers</td><td>Push reminders, feedback form</td><td>Routine names and times, push endpoint, feedback submission</td><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">cloudflare.com/privacypolicy</a></td></tr>
       <tr><td>Cloudflare Web Analytics</td><td>Aggregate page-view statistics</td><td>Page URL, referrer, browser and country; no cookies, no identifiers</td><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">cloudflare.com/privacypolicy</a></td></tr>
       <tr><td>Resend</td><td>Feedback emails</td><td>Your name and email address, only when you give them in feedback</td><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">resend.com/legal/privacy-policy</a></td></tr>
@@ -315,7 +316,7 @@
 
 <footer>
   <div class="wrap">
-    <p>This page describes BetaLog as built on 26 September 2026. When the app changes what it does with your data, this page changes with it. If something here does not match what you see in the app, that is a bug: <a href="/help.html#feedback">tell us</a>.</p>
+    <p>When the app changes what it does with your data, this page changes with it. If something here does not match what you see in the app, that is a bug: <a href="/help.html#feedback">tell us</a>.</p>
     <a class="back" href="/">← Back to BetaLog</a>
     <a class="back" style="background:#fff;color:var(--blue);border:1px solid var(--line);margin-left:8px" href="/help.html">The guide →</a>
   </div>

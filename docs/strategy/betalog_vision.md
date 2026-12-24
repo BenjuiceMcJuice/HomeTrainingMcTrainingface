@@ -2,11 +2,11 @@
 
 This is the ideas doc. It covers what BetaLog is trying to become, the commercial
 opportunity, the feature roadmap, and the thinking behind key decisions. No build
-instructions here — those live in betalog_technical.md.
+instructions here — those live in `CLAUDE.md` and `docs/guides/`.
 
 Repo: github.com/BenjuiceMcJuice/HomeTrainingMcTrainingface
 Live: betalog.co.uk
-Technical doc: betalog_technical.md
+Technical doc: `CLAUDE.md` in the repo root
 
 ---
 
@@ -15,12 +15,14 @@ Technical doc: betalog_technical.md
 A climbing training web app built by a climber, for climbers.
 
 Right now it:
-- Logs boulder, lead, top rope, gym, and hangboard sessions
-- Tracks grade progression with visual charts
+- Logs boulder, lead, top rope, gym, hangboard and cardio sessions, plus weight, drinks and mood
+- Reads the grade you own from your log, and how ready you are for the next one
 - Runs structured hangboard timers with audio
-- Provides an AI coach that analyses real training data
+- Provides an AI coach that analyses real training data (Groq or Claude, with your own key)
+- Has goals, a weekly schedule with reminders, and friends you can compare levels with
+- Runs bouldering competitions on climbers' own phones
 - Works offline, installable on phone home screen like a native app
-- Is free, requires no account, stores data locally on device
+- Is free; an account keeps the log in step across devices
 
 It started as a personal tool. The question is what it becomes.
 
@@ -751,5 +753,4 @@ Mar 2026   Location: entered at session level, stored at climb level   User ente
 ---
 
 Last updated: March 2026
-App version: v4.3
-See betalog_technical.md for build instructions, code architecture, and Firebase migration.
+See `CLAUDE.md` for code architecture and `docs/guides/` for build, deployment and Firebase.

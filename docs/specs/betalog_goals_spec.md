@@ -10,7 +10,7 @@
 
 ## Overview
 
-Users can set personal goals for climbing grades, bodyweight, and cardio performance, each with a target date. Progress is auto-detected from existing session/weight data. Goals surface in the Plan tab, on the Dashboard, and are injected into the AI Coach context so Groq can give targeted advice.
+Users can set personal goals for climbing grades, bodyweight, and cardio performance, each with a target date. Progress is auto-detected from existing session/weight data. Goals surface in the Plan tab, on the Dashboard, and are injected into the AI Coach context so it can give targeted advice.
 
 ---
 

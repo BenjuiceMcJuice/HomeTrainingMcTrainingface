@@ -9,7 +9,7 @@
 
 BetaLog is a climbing training app built by a climber, for climbers. Members install it on their phone like a native app — no app store, just a link — and use it to log sessions, track progress, run hangboard timers, and get AI coaching based on their real training data.
 
-It is free for members. It requires no account to start using. Data is stored privately on the member's own device.
+It is free for members. They sign in with Google or an email address, so their log is the same on every device they use. Other members see nothing of it unless they are added as a friend, and then only a summary of the climbing.
 
 It is already live at **betalog.co.uk**.
 
@@ -21,21 +21,25 @@ These features are built and working today.
 
 ### Session logging
 Members log every type of training in one place:
-- **Bouldering, lead, and top rope sessions** — discipline, grades, outcomes (flash, send, attempt, project), notes
+- **Bouldering, lead, and top rope sessions** — discipline, grades, outcomes (flash, send, repeat, attempt), the wall they were at, notes
 - **Gym training sessions** — exercises, sets, reps, weights, linked to a personal routine library
 - **Hangboard sessions** — structured timer with audio cues, configurable grips and protocols
+- **Cardio** — runs, swims, rides and more, with a calorie estimate
 
 ### Personal exercise and routine library
 A full library of exercises with coaching notes, categorised by muscle group. Members can build and save their own training routines. Gym training can be pre-programmed or logged ad-hoc.
 
 ### Progress tracking
-Grade progression over time. Session history with full breakdown. Streak tracking. Everything a motivated climber wants to see about their own training.
+The grade a member really owns, worked out from what they have sent, and how close they are to the next one. Goals with a forecast. A weekly schedule with phone reminders. Session history with full breakdown, and streaks.
 
 ### Hangboard timer
-Structured timer for finger training protocols. Configurable grip type (crimp, open hand, slab, pinch), hang and rest durations, sets and reps. Audio countdown and phase cues. Works fully offline — important inside climbing walls where signal is poor.
+Structured timer for finger training protocols. Configurable grip type (half crimp, open hand, sloper, pinch and more), hang and rest durations, sets and reps. Audio countdown and phase cues. Works offline once installed and signed in — important inside climbing walls where signal is poor.
 
 ### AI coaching
-Four distinct coaching personas with different personalities and approaches. Each analyses the member's actual session data to give relevant, personalised feedback. Powered by Groq (fast, free for the member to access with their own API key).
+Four distinct coaching personas with different personalities and approaches. Each analyses the member's actual session data to give relevant, personalised feedback. Powered by the member's choice of Groq (free) or Claude (paid), with their own API key.
+
+### Competitions
+BetaComp runs a bouldering or rope competition on climbers' own phones. The organiser builds the scoresheet and prints a QR poster; climbers scan it, enter, and score their goes; the leaderboard is live and the results export to a spreadsheet. **It needs no gym integration — any centre can run one today.** The full guide is at **betalog.co.uk/comps.html**.
 
 ---
 
@@ -45,7 +49,7 @@ The following features require a gym to be on the platform. They are designed to
 
 ### Route board — members log against real routes
 
-Members visiting your centre open BetaLog and see your active routes. They tap a route and log their outcome: Flash, Send, Attempt, or Project. That outcome is stored against the specific route ID.
+Members visiting your centre open BetaLog and see your active routes. They tap a route and log their outcome: Flash, Send, Repeat or Attempt. That outcome is stored against the specific route ID.
 
 This is the foundation everything else builds on. Once climbs are linked to real routes rather than just grades, the data becomes meaningful in ways it never was before.
 
@@ -149,10 +153,12 @@ For a multi-centre operator, this is particularly useful: consistent grading acr
 | Exercise and routine library | ✅ Live now |
 | Grade progression and history | ✅ Live now |
 | Hangboard timer with audio | ✅ Live now |
-| AI coaching (member's own API key) | ✅ Live now |
+| AI coaching, Groq or Claude (member's own API key) | ✅ Live now |
 | Account and cross-device sync (Firebase) | ✅ Live now |
 | Friends, leaderboard, and grade comparison | ✅ Live now |
-| Session location tagging | 🔧 Planned |
+| Goals, schedule and phone reminders | ✅ Live now |
+| Session location tagging | ✅ Live now |
+| Competitions (BetaComp) | ✅ Live now |
 | Route board (list view, one centre) | 📋 Designed, ready to build |
 | Wall map plan view | 📋 Designed, ready to build |
 | Setter tools | 📋 Designed, ready to build |
@@ -181,4 +187,4 @@ The first partner shapes the product. Features that matter to that gym get prior
 
 *BetaLog is an independent platform — not named after any one gym, not owned by any one gym. The relationship is "Powered by BetaLog." This is intentional: it means the platform can grow across operators, and the data and tools are yours to use, not locked to a vendor relationship.*
 
-*Last updated: May 2026*
+*Last updated: December 2026*

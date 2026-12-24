@@ -1,7 +1,8 @@
 # BetaLog — Schedule Reminders Spec
 
 **Date:** 11 August 2026 · updated 3 September 2026
-**Status:** Step 1, Route A and Route B all built and **live**. Route B was deployed and verified
+**Status:** Step 1 and Route B are built and **live**. Route A, the calendar feed, was built, then **removed
+from the app on 2026-10-11** (BTL-B150); its sections below are the record. Route B was deployed and verified
 on a real iPhone on 2026-09-04 — the whole chain, cron through to a notification tap. Several
 reminder times per routine merged the same day, and the push Worker carrying `remindTimes` went
 out with it (verified 2026-09-12 against `wrangler deployments list`).

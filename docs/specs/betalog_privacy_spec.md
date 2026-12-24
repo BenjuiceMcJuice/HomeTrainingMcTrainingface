@@ -1,6 +1,9 @@
 # BetaLog — Privacy & Data Spec
 
-*2026-10-11: the calendar feed route was removed from the app; `public/privacy.html` no longer mentions it, and the draft copy below is behind on that one point.*
+**The live copy is `betalog-react/public/privacy.html`. Change that, not the draft below**, which is the text
+as first written on 2026-09-26 and is behind on: the calendar feed (removed from the app), Claude as a
+choice beside Groq, off periods and illness detail, moods and their reminder, and what asking the coach
+about one session sends.
 
 > This document covers two things:
 > 1. The spec for building and maintaining the privacy page
