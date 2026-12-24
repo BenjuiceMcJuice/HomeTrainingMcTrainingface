@@ -68,7 +68,9 @@
 // bundle is precached with the page that names it (BTL-B184).
 // v112 -> v113: the Dashboard opens on climbing, one card at the top (BTL-B186).
 // v113 -> v114: the mood log, and its daily question (BTL-B187).
-var CACHE_NAME = 'betalog-v114'
+// v114 -> v115: the daily mood notification (BTL-B190), and whole dates under the
+// weight chart (BTL-B189).
+var CACHE_NAME = 'betalog-v115'
 
 // Cache app shell on install — and the hashed scripts and styles index.html
 // names. The page can go on running the old bundle for a while after this
@@ -163,6 +165,11 @@ self.addEventListener('push', function (e) {
     // BetaLog-branded fallback beats "This website has been updated".
     payload = {}
   }
+
+  // The daily mood reminder travels as an ordinary schedule entry, so the push
+  // Worker words it as a training session. Its own words are put on here, which
+  // needs no Worker deploy (BTL-B190). The id is MOOD_ENTRY_ID in lib/mood.js.
+  if (payload.entryId === 'mood') payload.body = 'Tap to log your mood'
 
   var title = payload.title || 'BetaLog'
   var options = {

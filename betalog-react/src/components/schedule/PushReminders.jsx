@@ -5,6 +5,7 @@ import { detectEnv, shouldOfferPush } from '../../lib/push'
 import usePush from '../../hooks/usePush'
 import useSchedule from '../../hooks/useSchedule'
 import { entryTimes } from '../../lib/reminders'
+import useMood from '../../hooks/useMood'
 
 /**
  * Push reminder setup — the switch, and the three support states.
@@ -18,6 +19,7 @@ import { entryTimes } from '../../lib/reminders'
 export default function PushReminders() {
   const { enabled, support, configured, busy, error, enable, disable } = usePush()
   const { entries } = useSchedule()
+  const { prompt: mood } = useMood()
   const [confirm, setConfirm] = useState(false)
 
   // Counts routines with at least one reminder time, not reminders: an entry can
@@ -76,6 +78,7 @@ export default function PushReminders() {
               ? 'On for this device. No routine has a reminder time yet — set one above and the notification will follow.'
               : 'On for this device. ' + timed + (timed === 1 ? ' routine has' : ' routines have') +
                 ' a reminder time. Turn it on separately on each device you want notified.'}
+            {mood.remindTime && ' Your daily mood reminder uses it too, and stops if you turn this off.'}
           </p>
           <button
             onClick={() => { if (!confirm) { setConfirm(true); return } setConfirm(false); disable() }}

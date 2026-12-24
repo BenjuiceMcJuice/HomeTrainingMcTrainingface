@@ -204,15 +204,21 @@ export default function TrendTimeline({
             <span className="text-[12px] text-[#7a8299]" style={barlow}>{endLabel || (bars.length ? bars[bars.length - 1].label : '')}</span>
           </div>
         ) : (
-          <div style={{ display: 'flex', gap: barGap, marginTop: 4 }}>
+          // Centred on its point and free to run wider than the bucket, as in
+          // `BarTimeline`; clipped to it, 21/12 read as 21/1 (BTL-B189).
+          <div style={{ display: 'flex', gap: barGap, marginTop: 4, height: 14 }}>
             {bars.map(function (b, i) {
+              var edge = i === 0 ? { left: 0 } : i === bars.length - 1 ? { right: 0 } : { left: '50%', transform: 'translateX(-50%)' }
               return (
-                <span
-                  key={b.key}
-                  className="text-[12px] text-[#7a8299] tabular-nums"
-                  style={{ ...barlow, flex: 1, textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap' }}
-                >
-                  {labelled[i] ? b.label : ''}
+                <span key={b.key} style={{ flex: 1, position: 'relative' }}>
+                  {labelled[i] && (
+                    <span
+                      className="text-[12px] text-[#7a8299] tabular-nums"
+                      style={{ ...barlow, position: 'absolute', top: 0, lineHeight: '14px', whiteSpace: 'nowrap', ...edge }}
+                    >
+                      {b.label}
+                    </span>
+                  )}
                 </span>
               )
             })}

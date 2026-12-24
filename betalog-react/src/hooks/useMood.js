@@ -18,6 +18,7 @@ import { setMood, clearMood } from '../lib/mood'
  *   removeMood: (date: string) => void,
  *   setAsking: (on: boolean) => void,
  *   skipDay: (date: string) => void,
+ *   setRemindTime: (time: string|null) => void,
  * }}
  */
 export default function useMood() {
@@ -43,5 +44,6 @@ export default function useMood() {
     removeMood: function (date) { saveLog(clearMood(log, date)) },
     setAsking:  function (on) { savePrompt({ on: on }) },
     skipDay:    function (date) { savePrompt({ skipped: date }) },
+    setRemindTime: function (time) { savePrompt({ remindTime: time }) },
   }
 }

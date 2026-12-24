@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useData } from '../App'
 import Storage from '../lib/storage'
 import { mirrorEntries } from '../lib/pushSchedule'
+import { moodReminderEntries } from '../lib/mood'
+import { localTimeZone } from '../lib/reminders'
 import {
   VAPID_PUBLIC_KEY, detectEnv, pushSupport, newPushToken, urlBase64ToUint8Array,
   serializeSubscription, publishSubscription, revokeSubscription, mirrorHash,
@@ -22,7 +24,7 @@ var inFlight = {}
  * web at all, only undone in iOS Settings. So we never probe on load.
  */
 export default function usePush() {
-  var { data, setData } = useData()
+  var { data, setLocalData } = useData()
   var [busy,  setBusy]  = useState(false)
   var [error, setError] = useState(null)
 
@@ -32,12 +34,14 @@ export default function usePush() {
   var configured = !!VAPID_PUBLIC_KEY
 
   function save(next) {
+    // The subscription never syncs, so it must not mark the log as unsynced: a
+    // mirror upload can finish while the cloud copy is still coming down.
     Storage.savePushSub(next)
-    setData(function (prev) { return Object.assign({}, prev, { pushSub: next }) })
+    setLocalData(function (prev) { return Object.assign({}, prev, { pushSub: next }) })
   }
 
   function body(subscription) {
-    return { subscription: subscription, entries: mirrorEntries(data.schedule || []) }
+    return { subscription: subscription, entries: mirrorEntries((data.schedule || []).concat(moodReminderEntries(data.moodPrompt, localTimeZone()))) }
   }
 
   /**

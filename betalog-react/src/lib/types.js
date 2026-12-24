@@ -560,4 +560,5 @@
  * @typedef {Object} MoodPrompt
  * @property {boolean} on              Off until the athlete switches it on
  * @property {string|null} skipped     The last day it was skipped, YYYY-MM-DD
+ * @property {string|null} [remindTime]  "HH:MM" of the daily notification, or null for none
  */

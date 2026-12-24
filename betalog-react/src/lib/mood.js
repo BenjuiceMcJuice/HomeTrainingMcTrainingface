@@ -11,6 +11,7 @@
  */
 import { localIso } from './dates'
 import { isOpenSession } from './sessions'
+import { isValidRemindAt } from './reminders'
 
 /** @typedef {import('./types').MoodEntry} MoodEntry */
 /** @typedef {import('./types').MoodPrompt} MoodPrompt */
@@ -95,6 +96,28 @@ export function mergeMoods(log, imported) {
   return imported.filter(isEntry).reduce(function (acc, e) {
     return moodOn(acc, e.date) ? acc : setMood(acc, e.date, e.score, e.loggedAt || null)
   }, log || [])
+}
+
+/** The reminder's id in the push mirror and in its link. `public/sw.js` knows it too. */
+export var MOOD_ENTRY_ID = 'mood'
+export var MOOD_REMIND_DEFAULT = '08:00'
+
+/**
+ * The daily notification as a schedule entry, which is all the push Worker
+ * sends: every day, at the athlete's time. It says that they want asking and
+ * when, never what they answered, so it also comes on a day already logged.
+ *
+ * @param {MoodPrompt|null} prompt
+ * @param {string|null} tz  the device's zone now, so the reminder follows it
+ * @returns {import('./types').ScheduleEntry[]} one entry, or none
+ */
+export function moodReminderEntries(prompt, tz) {
+  var time = prompt && prompt.remindTime
+  if (!isValidRemindAt(time)) return []
+  return [{
+    id: MOOD_ENTRY_ID, routineId: MOOD_ENTRY_ID, routineName: MOOD_QUESTION,
+    days: [1, 2, 3, 4, 5, 6, 7], remindTimes: [time], tz: tz,
+  }]
 }
 
 /** Is a competition this account entered running now? */

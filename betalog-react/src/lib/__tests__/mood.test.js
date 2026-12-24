@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { MOODS, moodDay, moodLabel, moodOn, recentMoodDays, setMood, clearMood, mergeMoods, shouldAskMood } from '../mood'
+import { MOODS, moodDay, moodLabel, moodOn, recentMoodDays, setMood, clearMood, mergeMoods, shouldAskMood, moodReminderEntries, MOOD_QUESTION } from '../mood'
+import { mirrorEntries, dueEntries, notificationFor } from '../pushSchedule'
 
 var at = '2026-12-23T08:00:00.000Z'
 
@@ -84,5 +85,24 @@ describe('shouldAskMood', function () {
     var ms = now.getTime()
     expect(ask({ compEntries: [{ startMs: ms - 1000, endMs: ms + 1000 }] })).toBe(false)
     expect(ask({ compEntries: [{ startMs: ms - 2000, endMs: ms - 1000 }, { startMs: null, endMs: null }] })).toBe(true)
+  })
+})
+
+describe('the daily mood notification', function () {
+  it('is nothing without a valid time', function () {
+    expect(moodReminderEntries(null, 'Europe/London')).toEqual([])
+    expect(moodReminderEntries({ on: true, skipped: null }, 'Europe/London')).toEqual([])
+    expect(moodReminderEntries({ on: true, remindTime: '8am' }, 'Europe/London')).toEqual([])
+  })
+
+  it('goes through the push Worker\'s own rules as an entry due every day, and carries no mood', function () {
+    var mirror = mirrorEntries(moodReminderEntries({ on: false, skipped: '2026-12-22', remindTime: '08:00' }, 'Europe/London'))
+    expect(mirror).toEqual([{ id: 'mood', routineId: 'mood', routineName: MOOD_QUESTION, days: [1, 2, 3, 4, 5, 6, 7], remindTimes: ['08:00'], tz: 'Europe/London' }])
+    var due = dueEntries(mirror, Date.parse('2026-12-26T08:03:00Z'), {})
+    expect(due).toHaveLength(1)
+    expect(dueEntries(mirror, Date.parse('2026-12-26T08:08:00Z'), { 'mood@08:00': '2026-12-26' })).toEqual([])
+    expect(dueEntries(mirror, Date.parse('2026-07-01T07:00:00Z'), {})).toHaveLength(1)   // 08:00 BST
+    var note = notificationFor(due[0].entry, due[0].time)
+    expect([note.title, note.url, note.entryId]).toEqual([MOOD_QUESTION, '/log?routine=mood', 'mood'])
   })
 })

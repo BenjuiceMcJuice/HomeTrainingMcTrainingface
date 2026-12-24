@@ -20,6 +20,7 @@ import CardioLogSheet from '../components/log/CardioLogSheet'
 import DrinkLogSheet from '../components/log/DrinkLogSheet'
 import OffPeriodsCard from '../components/log/OffPeriodsCard'
 import MoodCard from '../components/log/MoodCard'
+import { MOOD_ENTRY_ID } from '../lib/mood'
 import { FINGERS_OPTS, GRIP_TYPE_OPTS, EDGE_OPTS, DEFAULT_EDGE, gripDisplayName, defaultGrip, HANG_WEIGHT } from '../components/routines/HangRoutineModal'
 import NumericStepper from '../components/ui/NumericStepper'
 import { localToday } from '../lib/dates'
@@ -759,6 +760,7 @@ export default function Log() {
   useEffect(function () {
     if (!routineParam) return
     var kind = routineParam === CLIMB_ENTRY_ID ? 'climb'
+      : routineParam === MOOD_ENTRY_ID ? 'mood'
       : hangRoutines.some(function (r) { return r.id === routineParam }) ? 'hang'
       : gymRoutines.some(function (r) { return r.id === routineParam }) ? 'gym'
       : null
@@ -789,6 +791,10 @@ export default function Log() {
       // A scheduled climbing session: Log on Climb, grades ready (2026-10-11).
       handledRef.current = reqKey
       setMode('climb')
+    } else if (req.kind === 'mood') {
+      // The daily mood reminder: Health, where the mood card is first.
+      handledRef.current = reqKey
+      setMode('health')
     }
   }, [location.state, hangRoutines])
 
