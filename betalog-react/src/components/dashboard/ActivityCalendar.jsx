@@ -3,6 +3,7 @@ import WidgetShell from './WidgetShell'
 import WidgetMark from './WidgetMark'
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 import { todayStr, describeDay } from '../../lib/stats'
+import { periodsOn, periodTitle } from '../../lib/offPeriods'
 import { barlow, jsToScheduleDay } from '../../lib/utils'
 
 /**
@@ -28,6 +29,10 @@ const DOT_COLOR = {
 }
 
 const UNKNOWN_DOT = '#6b7189'
+
+// Off periods run as one line under the days they cover, whatever was logged on
+// them, in a colour no session type uses (BTL-B198).
+const OFF_COLOR = '#4f7ef8'
 
 const DAY_LABELS  = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const MONTH_NAMES = [
@@ -56,7 +61,7 @@ const buildMonthGrid = (year, month) => {
   return rows
 }
 
-export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, editMode }) {
+export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, offPeriods, offDetails, editMode }) {
   const now = new Date()
   const [viewYear,  setViewYear]  = useState(now.getFullYear())
   const [viewMonth, setViewMonth] = useState(now.getMonth())
@@ -101,6 +106,13 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
   }, [sessions, monthPrefix])
 
   const day = selected ? describeDay(selected, sessions, drinkLog) : null
+
+  const isOff = (dateStr) => !!dateStr && periodsOn(offPeriods, dateStr, today).length > 0
+  // Room between the weeks, so the line reads as under one and not over the next.
+  const anyOff = grid.some(row => row.some(isOff))
+  const offText = selected
+    ? periodsOn(offPeriods, selected, today).map(p => periodTitle(p, (offDetails || {})[p.id])).join('  ·  ')
+    : ''
 
   const isScheduled = (dateStr) => {
     if (!dateStr) return false
@@ -188,7 +200,7 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
             </div>
 
             {grid.map((row, ri) => (
-              <div key={ri} className="grid grid-cols-7 gap-1 mb-1">
+              <div key={ri} className={'grid grid-cols-7 gap-1 ' + (anyOff ? 'mb-2.5' : 'mb-1')}>
                 {row.map((ds, ci) => {
                   if (!ds) return <div key={ci} />
                   const dayNum    = parseInt(ds.slice(8), 10)
@@ -197,6 +209,11 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
                   const hasData   = !!dateTypes[ds]
                   const scheduled = !hasData && isScheduled(ds)
                   const dots      = typeDots(ds)
+
+                  const off = isOff(ds)
+                  // Joined to its neighbour across the gap, so a week off is one line.
+                  const offLeft  = off && ci > 0 && isOff(row[ci - 1])
+                  const offRight = off && ci < 6 && isOff(row[ci + 1])
 
                   const isPicked = selected === ds
 
@@ -219,6 +236,13 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
                     >
                       {drinkDays.has(ds) && (
                         <div style={{ position: 'absolute', top: '4px', right: '4px', width: '5px', height: '5px', borderRadius: '50%', background: '#b05080' }} />
+                      )}
+                      {off && (
+                        <div style={{
+                          position: 'absolute', bottom: '-4px', height: '3px', background: OFF_COLOR,
+                          left: offLeft ? '-2px' : '3px', right: offRight ? '-2px' : '3px',
+                          borderRadius: (offLeft ? '0' : '2px') + ' ' + (offRight ? '0' : '2px') + ' ' + (offRight ? '0' : '2px') + ' ' + (offLeft ? '0' : '2px'),
+                        }} />
                       )}
                       <span
                         className="font-bold leading-none"
@@ -245,8 +269,9 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
               {day ? (
                 <p className="text-[13px] text-[#1a1d2e]" style={barlow}>
                   <span className="font-bold">{day.label}</span>
+                  {offText && <span className="text-[#6b7189]"> · {offText}</span>}
                   {day.isEmpty
-                    ? <span className="text-[#7a8299]"> · nothing logged</span>
+                    ? !offText && <span className="text-[#7a8299]"> · nothing logged</span>
                     : <span className="text-[#6b7189]"> · {day.parts.join('  ·  ')}</span>}
                 </p>
               ) : (
@@ -262,9 +287,10 @@ export default function ActivityCalendar({ sessions, scheduleEntries, drinkLog, 
                 { label: 'Cardio',    bg: TYPE_COLOR.cardio.bg },
                 { label: 'Scheduled', bg: '#f0f1f5' },
                 { label: 'Alcohol',   bg: '#b05080', round: true },
+                ...(offPeriods && offPeriods.length ? [{ label: 'Off', bg: OFF_COLOR, line: true }] : []),
               ].map(item => (
                 <div key={item.label} className="flex items-center gap-1.5">
-                  <div style={{ width: '10px', height: '10px', background: item.bg, borderRadius: item.round ? '50%' : '3px', flexShrink: 0 }} />
+                  <div style={{ width: '10px', height: item.line ? '3px' : '10px', background: item.bg, borderRadius: item.round ? '50%' : '3px', flexShrink: 0 }} />
                   <span className="text-[12px] font-semibold text-[#6b7189]" style={barlow}>{item.label}</span>
                 </div>
               ))}

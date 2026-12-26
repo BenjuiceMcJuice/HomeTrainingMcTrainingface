@@ -99,6 +99,9 @@ Notes on Away and Deload periods are untouched and stay synced.
 the line is as today. The coach is told what it already is told: the period explains the gap; it
 describes the log and does not diagnose.
 
+**History and the activity calendar** name what an illness was, on the device that knows; elsewhere they
+say *Ill* (health log spec, *Off periods*).
+
 **Nothing else.** No score, streak, Shameometer week or pyramid reading changes because of a detail,
 just as none changes for a period today (data-honesty §3.6).
 
@@ -121,7 +124,6 @@ just as none changes for a period today (data-honesty §3.6).
 - Injury detail (body part, type). Different shape; its own spec if wanted.
 - Excusing ill weeks from the Shameometer or the streak. That is a scoring change and a separate
   decision; worth asking, but not here.
-- Showing ill days on the Dashboard calendar or in History.
 
 ## 8. Decisions
 

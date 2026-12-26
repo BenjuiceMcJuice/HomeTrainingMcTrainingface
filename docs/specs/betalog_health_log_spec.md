@@ -266,6 +266,11 @@ period, stay on the device: the illness detail spec.
 Injured. Their detail is `il_offPeriodDetails`, device-local, keyed by period id. Pure helpers in
 `lib/offPeriods.js`, CRUD in `hooks/useOffPeriods.js`.
 
+**Where it shows:** the card holds the last year. **History** has one row for each period, on the day it
+began, with how long it ran; tapping it opens the same form in a sheet (`OffPeriodEditSheet`). The
+**activity calendar** draws one blue line under the days it covers, to today for an open one, and a
+tapped day names it. The line is the same for every kind.
+
 **What reads it:** the AI coach's context (`lib/coach.js` `offPeriodLines`), periods
 touching the last 180 days. Nothing scores differently because of a period — the
 Shameometer, streaks and the pyramid ignore it. Why: the data-honesty spec §3.6.

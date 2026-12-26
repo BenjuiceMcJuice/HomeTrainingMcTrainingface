@@ -291,7 +291,8 @@ export default function Dashboard() {
       case 'weight':      return <WeightCard profile={profile} weightEntries={weightEntries} goals={goals} sessionsPerWeek={sessionsPerWeek} editMode={editMode} />
       case 'mood':        return data.moodLog?.length ? <MoodWidget log={data.moodLog} editMode={editMode} /> : null
       case 'activityCalendar': return (
-        <ActivityCalendar sessions={sessions} scheduleEntries={scheduleEntries} drinkLog={drinkEntries} editMode={editMode} />
+        <ActivityCalendar sessions={sessions} scheduleEntries={scheduleEntries} drinkLog={drinkEntries}
+          offPeriods={data.offPeriods} offDetails={data.offPeriodDetails} editMode={editMode} />
       )
       default: return null
     }

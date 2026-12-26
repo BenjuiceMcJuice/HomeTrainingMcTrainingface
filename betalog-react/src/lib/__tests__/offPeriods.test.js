@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   OFF_KINDS, offKindLabel, isOngoing, periodsSince, periodDays, describePeriod, periodProblem, shortDate,
-  isLocalKind, cleanDetail, periodNote, detailLabels, splitLocalNotes, hasLocalNotes, pruneDetails, splitForm,
+  isLocalKind, cleanDetail, periodNote, detailLabels, splitLocalNotes, hasLocalNotes, pruneDetails, splitForm, periodsOn, periodTitle, periodLength,
 } from '../offPeriods'
 
 const T = '2026-12-18'
@@ -118,5 +118,32 @@ describe('what the form saves', () => {
 
   it('says one day, not one days', () => {
     expect(describePeriod({ kind: 'away', start: '2026-12-10', end: '2026-12-10' }, T)).toMatch(/ 1 day$/)
+  })
+})
+
+describe('on the calendar and in History', () => {
+  const on = (date) => periodsOn([ankle, ill, old], date, T).map(p => p.id)
+
+  it('covers its first and last day, and no more', () => {
+    expect([on('2026-11-11'), on('2026-11-12'), on('2026-12-10'), on('2026-12-11')]).toEqual([[], ['a'], ['a'], []])
+  })
+
+  it('runs an open period to today, and a planned one to its end', () => {
+    expect([on('2026-12-18'), on('2026-12-19')]).toEqual([['b'], []])
+    expect(periodsOn([{ kind: 'away', start: '2026-12-17', end: '2026-12-20' }], '2026-12-20', T)).toHaveLength(1)
+    expect(periodsOn(undefined, T, T)).toEqual([])
+  })
+
+  it('names what it was only where the device knows', () => {
+    expect(periodTitle(ill, { what: 'flu', hit: 'stopped' })).toBe('Ill · Flu / fever')
+    expect(periodTitle(ill)).toBe('Ill')
+    expect(periodTitle(ankle, { what: 'flu' })).toBe('Injured')
+  })
+
+  it('says how long from its first day', () => {
+    expect(periodLength(ill, T)).toBe('to 10 Dec · 29 days')
+    expect(periodLength(ankle, T)).toBe('ongoing')
+    expect(periodLength({ start: '2026-12-17', end: '2026-12-20' }, T)).toBe('until 20 Dec')
+    expect(periodLength({ start: '2026-12-17', end: '2026-12-17' }, T)).toBe('1 day')
   })
 })

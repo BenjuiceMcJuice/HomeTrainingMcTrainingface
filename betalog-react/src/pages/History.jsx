@@ -4,6 +4,7 @@ import useSessions from '../hooks/useSessions'
 import useWeightLog from '../hooks/useWeightLog'
 import useDrinkLog from '../hooks/useDrinkLog'
 import useMood from '../hooks/useMood'
+import useOffPeriods from '../hooks/useOffPeriods'
 import useProfile from '../hooks/useProfile'
 import useGoals from '../hooks/useGoals'
 import SessionCard from '../components/log/SessionCard'
@@ -11,11 +12,13 @@ import SessionDetailSheet from '../components/log/SessionDetailSheet'
 import DrinkLogSheet from '../components/log/DrinkLogSheet'
 import WeightEditSheet from '../components/log/WeightEditSheet'
 import MoodEditSheet from '../components/log/MoodEditSheet'
+import OffPeriodEditSheet from '../components/log/OffPeriodEditSheet'
 import { GOAL_META } from '../components/goals/GoalsSection'
-import { Scale, Droplets, Smile, Check, X } from 'lucide-react'
+import { Scale, Droplets, Smile, CalendarOff, Check, X } from 'lucide-react'
 import { getMETRange, estimateCalories, getPaceMET, getSwimKcalRange, deriveSessionMetres } from '../lib/stats'
 import { goalKindLabel, describeAchievedBy } from '../lib/goals'
 import { moodLabel } from '../lib/mood'
+import { periodLength, periodNote, periodTitle } from '../lib/offPeriods'
 import { localIso, localToday, dayHeading } from '../lib/dates'
 
 // ---------------------------------------------------------------------------
@@ -78,15 +81,17 @@ var DRINK_TYPE_LABELS = { beer_cider: 'Beer/Cider', wine: 'Wine', spirit: 'Spiri
 
 /**
  * Group items by date. Each item must have a .date string.
- * Items are tagged with ._kind = 'session' | 'weight' | 'drink' | 'mood' | 'goal'.
+ * Items are tagged with ._kind = 'session' | 'weight' | 'drink' | 'mood' | 'off' | 'goal'.
  * Returns [ { label, date, items[] }, ... ] newest-first.
  *
  * Achieved goals sit in the feed on the day of the evidence that achieved them
  * (the send's date for a send goal), so "Goal achieved — Send a 6a" lands
  * beside the session that did it rather than the day the app noticed
  * (2026-09-13, Ben: the achievement belongs in History, not only in Plan).
+ *
+ * An off period is one row, on the day it began, however long it ran (BTL-B198).
  */
-function groupByDate(sessions, weightEntries, drinkEntries, moods, achievedGoals) {
+function groupByDate(sessions, weightEntries, drinkEntries, moods, offPeriods, achievedGoals) {
   var all = []
   sessions.forEach(function (s) {
     all.push(Object.assign({}, s, { _kind: 'session', _sortKey: s.createdAt || s.date }))
@@ -99,6 +104,9 @@ function groupByDate(sessions, weightEntries, drinkEntries, moods, achievedGoals
   })
   moods.forEach(function (m) {
     all.push(Object.assign({}, m, { _kind: 'mood', _sortKey: m.date }))
+  })
+  offPeriods.forEach(function (p) {
+    all.push(Object.assign({}, p, { _kind: 'off', date: p.start, _sortKey: p.createdAt || p.start }))
   })
   ;(achievedGoals || []).forEach(function (g) {
     if (!g.achievedDate) return
@@ -193,6 +201,27 @@ function MoodRow({ entry, onEdit }) {
 }
 
 // ---------------------------------------------------------------------------
+// OffRow — an off period, on the day it began, tapped to change it
+// ---------------------------------------------------------------------------
+
+function OffRow({ period, detail, onEdit }) {
+  var note = periodNote(period, detail)
+  return (
+    <div
+      className="flex flex-col px-3 py-1.5 cursor-pointer hover:bg-[#f8f9fc] transition-colors border-t border-[#f0f1f5]"
+      onClick={function () { onEdit(period.id) }}
+    >
+      <div className="flex items-center gap-2">
+        <CalendarOff size={12} className="text-[#7a8299] shrink-0" />
+        <span className="text-[12px] text-[#6b7189] flex-1">{periodTitle(period, detail)}</span>
+        <span className="text-[13px] font-bold text-[#1a1d2e]" style={barlow}>{periodLength(period, localToday())}</span>
+      </div>
+      {note && <p className="text-[12px] text-[#7a8299] truncate italic mt-0.5 ml-5">{note}</p>}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // GoalRow — an achieved goal, on the day it was achieved. The row is the goal:
 // removing it deletes the goal, the same as the X on Plan › Goals › Achieved.
 // Two taps — the first turns the X into "Remove?", the second removes — so a
@@ -245,6 +274,7 @@ export default function History({ user }) {
   var { entries: weightEntries, deleteEntry } = useWeightLog()
   var { entries: drinkEntries, deleteEntry: deleteDrink } = useDrinkLog()
   var { log: moods } = useMood()
+  var { periods: offPeriods, details: offDetails } = useOffPeriods()
   var { profile } = useProfile()
   var { goals, deleteGoal } = useGoals()
   var profileWeight = profile && profile.weightKg ? profile.weightKg : null
@@ -252,6 +282,7 @@ export default function History({ user }) {
   var [editingWeight,  setEditingWeight]  = useState(null)
   var [editingDrink,   setEditingDrink]   = useState(null)
   var [editingMood,    setEditingMood]    = useState(null)
+  var [editingOff,     setEditingOff]     = useState(null)   // a period's id
   var [confirmGoalId,  setConfirmGoalId]  = useState(null)
 
   // Same two-tap shape as Plan › Goals: first tap arms, second tap within
@@ -269,8 +300,8 @@ export default function History({ user }) {
   }
 
   var achievedGoals = (goals || []).filter(function (g) { return g.achieved })
-  var groups   = groupByDate(sessions, weightEntries, drinkEntries, moods, achievedGoals)
-  var hasItems = sessions.length > 0 || weightEntries.length > 0 || drinkEntries.length > 0 || moods.length > 0 || achievedGoals.length > 0
+  var groups   = groupByDate(sessions, weightEntries, drinkEntries, moods, offPeriods, achievedGoals)
+  var hasItems = sessions.length > 0 || weightEntries.length > 0 || drinkEntries.length > 0 || moods.length > 0 || offPeriods.length > 0 || achievedGoals.length > 0
 
   return (
     <div className="flex flex-col min-h-full pb-8">
@@ -295,6 +326,7 @@ export default function History({ user }) {
         var weightItems  = group.items.filter(function (i) { return i._kind === 'weight' })
         var drinkItems   = group.items.filter(function (i) { return i._kind === 'drink' })
         var moodItems    = group.items.filter(function (i) { return i._kind === 'mood' })
+        var offItems     = group.items.filter(function (i) { return i._kind === 'off' })
         var goalItems    = group.items.filter(function (i) { return i._kind === 'goal' })
 
         return (
@@ -342,6 +374,9 @@ export default function History({ user }) {
               {moodItems.map(function (m) {
                 return <MoodRow key={'mood-' + m.date} entry={m} onEdit={setEditingMood} />
               })}
+              {offItems.map(function (p) {
+                return <OffRow key={'off-' + p.id} period={p} detail={offDetails[p.id]} onEdit={setEditingOff} />
+              })}
               {goalItems.map(function (g) {
                 return (
                   <GoalRow
@@ -369,6 +404,10 @@ export default function History({ user }) {
       {editingMood && (
         <MoodEditSheet entry={editingMood} onClose={function () { setEditingMood(null) }} />
       )}
+
+      {offPeriods.filter(function (p) { return p.id === editingOff }).map(function (p) {
+        return <OffPeriodEditSheet key={p.id} period={p} onClose={function () { setEditingOff(null) }} />
+      })}
 
       {/* Detail sheet */}
       <SessionDetailSheet

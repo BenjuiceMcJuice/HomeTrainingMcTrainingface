@@ -69,6 +69,41 @@ export function periodDays(p, today) {
   return Math.max(1, Math.round((new Date(end + 'T00:00:00') - new Date(p.start + 'T00:00:00')) / 86400000) + 1)
 }
 
+/**
+ * The periods that cover a day. An open one runs to today and no further; one
+ * with an end still to come covers the days up to it.
+ *
+ * @param {OffPeriod[]} periods
+ * @param {string} date   YYYY-MM-DD
+ * @param {string} today
+ * @returns {OffPeriod[]}
+ */
+export function periodsOn(periods, date, today) {
+  return (periods || []).filter(function (p) {
+    return p && p.start && p.start <= date && date <= (p.end || today)
+  })
+}
+
+/**
+ * "Ill · Flu / fever": the kind, and what it was if this device knows.
+ *
+ * @param {OffPeriod} p
+ * @param {OffPeriodDetail|null} [detail]
+ * @returns {string}
+ */
+export function periodTitle(p, detail) {
+  var what = p.kind === 'ill' && detail ? labelOf(ILL_WHAT, detail.what) : null
+  return offKindLabel(p.kind) + (what ? ' · ' + what : '')
+}
+
+/** "to 14 Dec · 21 days", "1 day", "until 3 Jan", "ongoing": the rest of it, seen from its first day. */
+export function periodLength(p, today) {
+  if (!p.end) return 'ongoing'
+  if (p.end > today) return 'until ' + shortDate(p.end)
+  var days = periodDays(p, today)
+  return days === 1 ? '1 day' : 'to ' + shortDate(p.end) + ' · ' + days + ' days'
+}
+
 /** Kinds whose note is health data, so it is kept on the device, not synced. */
 export var LOCAL_NOTE_KINDS = ['ill', 'injured']
 
