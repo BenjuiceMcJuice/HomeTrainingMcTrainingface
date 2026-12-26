@@ -70,7 +70,8 @@
 // v113 -> v114: the mood log, and its daily question (BTL-B187).
 // v114 -> v115: the daily mood notification (BTL-B190), and whole dates under the
 // weight chart (BTL-B189).
-var CACHE_NAME = 'betalog-v116'
+// v116 -> v117: answering the mood notification goes on to the Dashboard (BTL-B195).
+var CACHE_NAME = 'betalog-v117'
 
 // Cache app shell on install — and the hashed scripts and styles index.html
 // names. The page can go on running the old bundle for a while after this
