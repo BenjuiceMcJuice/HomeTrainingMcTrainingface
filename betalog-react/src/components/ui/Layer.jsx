@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { trackLayer } from '../../lib/layers'
 
 /**
  * A layer over the whole app — every sheet, modal, dialog and the timer.
@@ -17,5 +19,6 @@ import { createPortal } from 'react-dom'
  * must not be rendered inside an element whose onClick it should not reach.
  */
 export default function Layer({ children }) {
+  useEffect(trackLayer, [])
   return createPortal(children, document.body)
 }

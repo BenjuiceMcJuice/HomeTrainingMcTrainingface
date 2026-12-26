@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useData } from '../../App'
 import useMood from '../../hooks/useMood'
 import Layer from '../ui/Layer'
 import MoodScale from './MoodScale'
-import { MOOD_QUESTION, moodDay, shouldAskMood } from '../../lib/mood'
+import { MOOD_ENTRY_ID, MOOD_QUESTION, moodDay, shouldAskMood } from '../../lib/mood'
+import { openLayers } from '../../lib/layers'
 import { barlow } from '../../lib/utils'
 
 var ACCENT = '#2a9d5c'
@@ -19,10 +20,15 @@ var ACCENT = '#2a9d5c'
  *
  * It covers the whole screen on purpose: a sheet would leave the Shameometer
  * showing above it, and the answer should come before the score.
+ *
+ * Reached by tapping the daily notification, it sits over Log › Health, where
+ * nothing is left to do once it is answered or skipped: it goes on to the
+ * Dashboard (BTL-B195). Otherwise it leaves the app on the page it was on.
  */
 export default function MoodPrompt() {
   var { data } = useData()
-  var { pathname } = useLocation()
+  var { pathname, search } = useLocation()
+  var navigate = useNavigate()
   var { logMood, skipDay } = useMood()
 
   // The day being asked about, or null. Held from the moment of asking, so an
@@ -32,11 +38,23 @@ export default function MoodPrompt() {
     return shouldAskMood(data, d, pathname) ? moodDay(d) : null
   })
 
+  // Did the notification bring us here? Its link is rewritten to /log at once
+  // (Log.jsx), so it is noted as it passes.
+  var reminded = useRef(false)
+  useEffect(function () {
+    if (new URLSearchParams(search).get('routine') === MOOD_ENTRY_ID) reminded.current = true
+    else if (pathname !== '/log') reminded.current = false
+  }, [pathname, search])
+
   var latest = useRef(null)
-  useEffect(function () { latest.current = { data: data, pathname: pathname } })
+  useEffect(function () { latest.current = { data: data, pathname: pathname, asking: !!day } })
   useEffect(function () {
     function onVisible() {
-      if (document.visibilityState !== 'visible') return
+      if (document.visibilityState !== 'visible') {
+        // An older tap says nothing about the next time the app is opened.
+        if (!latest.current.asking) reminded.current = false
+        return
+      }
       var d = new Date()
       // Re-decided from scratch: a question left open overnight becomes today's.
       setDay(shouldAskMood(latest.current.data, d, latest.current.pathname) ? moodDay(d) : null)
@@ -44,6 +62,13 @@ export default function MoodPrompt() {
     document.addEventListener('visibilitychange', onVisible)
     return function () { document.removeEventListener('visibilitychange', onVisible) }
   }, [])
+
+  function done() {
+    setDay(null)
+    // This is one layer; with a second, a sheet on Log is half filled in.
+    if (reminded.current && openLayers() <= 1) navigate('/', { replace: true })
+    reminded.current = false
+  }
 
   if (!day) return null
 
@@ -55,10 +80,10 @@ export default function MoodPrompt() {
           <p className="font-black text-[#1a1d2e] text-center mb-6" style={{ ...barlow, fontSize: '28px', letterSpacing: '-0.2px' }}>
             {MOOD_QUESTION}
           </p>
-          <MoodScale value={null} accent={ACCENT} large onPick={function (score) { logMood(day, score); setDay(null) }} />
+          <MoodScale value={null} accent={ACCENT} large onPick={function (score) { logMood(day, score); done() }} />
           <button
             type="button"
-            onClick={function () { skipDay(day); setDay(null) }}
+            onClick={function () { skipDay(day); done() }}
             className="block mx-auto mt-6 px-8 py-3 text-base font-bold text-[#6b7189]"
             style={barlow}
           >

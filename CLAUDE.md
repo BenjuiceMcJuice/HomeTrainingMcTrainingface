@@ -85,6 +85,7 @@ betalog-react/                 The active React app
       sessions.js              Readings of a session — History's climb summary line, today's session to continue (pure)
       venues.js                Where you climbed — the walls table (walls.json), the athlete's own places from the log, what the picker offers, the tidy-up list (pure)
       walls.json               The walls table: id, name, city, position, other spellings — curated by hand
+      layers.js                How many sheets, dialogs or timers are on screen (counted by ui/Layer)
       mood.js                  Mood — the 1–5 scale, the day that starts at 04:00, when the daily question may be asked (pure)
       offPeriods.js            Off periods — ill / injured / away / deload stretches the athlete marks; illness detail kept on the device (pure)
       coach.js                 AI coach — personas, the context sent (incl. the longer view), Groq and Claude calls

@@ -80,7 +80,10 @@ Turning notifications off in Plan › Schedule stops it too.
 - The Worker learns that a reminder is wanted and when, and nothing about any answer. So it also comes
   on a day already logged.
 - Tapping it opens `/log?routine=mood`, which lands on Log › Health; the daily question covers that
-  when it is switched on and due.
+  when it is switched on and due. Answered or skipped, it then goes on to the Dashboard: nothing is left
+  to do on Health. It stays on Log if a sheet is open underneath, which may be half filled in.
+- With the daily question off, a tap on the card stays on Health, so the score can be seen and changed.
+- The question opened any other way leaves the app on the page it was on.
 
 ## 5. Reading it later
 
