@@ -22,6 +22,7 @@ import CompBoard from './pages/comp/CompBoard'
 import Storage from './lib/storage'
 import PushSync from './components/PushSync'
 import MoodPrompt from './components/mood/MoodPrompt'
+import { pageHeld } from './lib/layers'
 import useViewportSettle from './hooks/useViewportSettle'
 import { auth } from './lib/firebase'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
@@ -64,7 +65,9 @@ function ScrollToTop() {
 
 // ---------------------------------------------------------------------------
 // Reminder taps while the app is already open — the service worker focuses the
-// window and posts the link here, since client.navigate() fails on iOS (BTL-B64)
+// window and posts the link here, since client.navigate() fails on iOS (BTL-B64).
+// Not followed during a hang: Log would change mode, or routine, and the timer
+// would go with it (BTL-B194).
 // ---------------------------------------------------------------------------
 
 function NotificationRouter() {
@@ -73,6 +76,7 @@ function NotificationRouter() {
     if (!('serviceWorker' in navigator)) return
     const onMessage = e => {
       const d = e.data
+      if (pageHeld()) return
       if (d && d.type === 'betalog-open' && typeof d.url === 'string' && d.url.charAt(0) === '/') navigate(d.url)
     }
     navigator.serviceWorker.addEventListener('message', onMessage)

@@ -11,3 +11,18 @@ export function trackLayer() {
 }
 
 export function openLayers() { return open }
+
+/**
+ * Pages in the middle of something that leaving would lose: a hang under way, or
+ * finished and not saved. A tapped notification does not take the app elsewhere
+ * while one is held (BTL-B194).
+ */
+var holds = 0
+
+/** Hold the page; returns the release. */
+export function holdPage() {
+  holds += 1
+  return function () { holds -= 1 }
+}
+
+export function pageHeld() { return holds > 0 }
