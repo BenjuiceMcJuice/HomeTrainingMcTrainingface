@@ -258,6 +258,9 @@ snooze/done as a push capability. That is true of the Push API in general; wheth
 target is the notification itself, which deep-links into the app. Treat any claim about action
 buttons as unproven until someone checks on a device.
 
+**During a hang the link is not followed.** From Start until the hang is saved or discarded, a tap brings
+the app forward and leaves the timer as it was: opening Log at another mode or routine would lose it.
+
 ### Does this affect other users? — No, and here's the design that guarantees it
 
 **It's opt-in, per user, and feature-detected.** Nothing changes for anyone who ignores it.

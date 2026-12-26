@@ -9,6 +9,7 @@ import {
 import ConfirmDialog from '../ui/ConfirmDialog'
 import GripDiagram from './GripDiagram'
 import Layer from '../ui/Layer'
+import { holdPage } from '../../lib/layers'
 import { SessionFeel, SessionDateRow } from './SessionFooter'
 import { FEEL_NEEDED } from '../../lib/sessionFeel'
 import { localToday } from '../../lib/dates'
@@ -222,6 +223,12 @@ export default function HangboardTimer({ routine, open, onClose, onSaved }) {
   // Keep the screen on while a set is running (paused included — the climber is
   // still on the board). Released on done, close, or unmount.
   useWakeLock(Boolean(open) && ts.phase !== 'preview' && ts.phase !== 'done')
+
+  // From Start until it is saved or discarded, a tapped reminder must not take
+  // the app away from the hang (BTL-B194).
+  var underWay = Boolean(open) && ts.phase !== 'preview'
+  useEffect(function () { return underWay ? holdPage() : undefined }, [underWay])
+
   const phaseStartRef = useRef(null)   // { at: Date.now(), timeLeft: n } — wall-clock anchor for current phase run
 
   // Clear the active interval

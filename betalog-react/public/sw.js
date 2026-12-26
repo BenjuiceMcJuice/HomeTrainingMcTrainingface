@@ -71,7 +71,8 @@
 // v114 -> v115: the daily mood notification (BTL-B190), and whole dates under the
 // weight chart (BTL-B189).
 // v116 -> v117: answering the mood notification goes on to the Dashboard (BTL-B195).
-var CACHE_NAME = 'betalog-v117'
+// v117 -> v118: tapping a notification no longer closes a running hang timer (BTL-B194).
+var CACHE_NAME = 'betalog-v118'
 
 // Cache app shell on install — and the hashed scripts and styles index.html
 // names. The page can go on running the old bundle for a while after this
