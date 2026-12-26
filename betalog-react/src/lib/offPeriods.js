@@ -117,6 +117,23 @@ export function cleanDetail(d, kind) {
 }
 
 /**
+ * What the form says, split into the period that is synced and the detail that
+ * stays on the device. An Ill or Injured note goes to the detail, and only
+ * there: whatever kind it was before, no health note is left on the period.
+ *
+ * @param {{kind: string, start: string, end: string|null, note?: string, what?: string|null, hit?: string|null}} form
+ * @returns {{ period: {kind: string, start: string, end: string|null, note: string|null}, detail: OffPeriodDetail|null }}
+ */
+export function splitForm(form) {
+  var local = isLocalKind(form.kind)
+  var note  = form.note ? String(form.note).trim() || null : null
+  return {
+    period: { kind: form.kind, start: form.start, end: form.end || null, note: local ? null : note },
+    detail: local ? cleanDetail({ what: form.what, hit: form.hit, note: note }, form.kind) : null,
+  }
+}
+
+/**
  * The note to show for a period: the device's for an Ill or Injured one, the
  * period's own otherwise.
  *
@@ -167,7 +184,8 @@ export function describePeriod(p, today, detail) {
   if (!p.end || p.end >= today) {
     return head + ' since ' + shortDate(p.start) + ' · ongoing'
   }
-  return head + ' ' + shortDate(p.start) + ' – ' + shortDate(p.end) + ' · ' + periodDays(p, today) + ' days'
+  var days = periodDays(p, today)
+  return head + ' ' + shortDate(p.start) + ' – ' + shortDate(p.end) + ' · ' + days + (days === 1 ? ' day' : ' days')
 }
 
 /**

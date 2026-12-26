@@ -45,11 +45,13 @@ rows says *Details stay on this device; other devices see "Ill" and the dates.*
 *Ill · Flu / fever · couldn't train · 12 Dec – 18 Dec · 7 days*. On a device without them it reads as
 today: *Ill 12 Dec – 18 Dec · 7 days*.
 
-**Editing.** A period can be ended or deleted, and an **Ill** or **Injured** row can be tapped to
-open its details inline, with Save: the two chip rows and the note for Ill, the note alone for
-Injured. That covers the usual case of marking it while ill and knowing more later. An Ill row with
+**Editing.** A period can be ended or deleted, and any row can be tapped to open the form it was added
+with, filled in: kind, dates, details and note, with Save. That covers the usual case of marking it while ill and knowing more later. An Ill row with
 no *what* or *how* yet, or an Injured row with no note, says *Add what it was* / *Add a note* under
-it. Dates are not editable.
+it.
+
+When the kind changes from Ill or Injured to Away or Deload, whose note is synced, the health note leaves
+the field (and comes back if the kind does). Saved that way, the details are deleted from the device.
 
 ## 3. Data
 
@@ -73,8 +75,8 @@ sees it because it is not a sync key.
 - **Pure helpers** in `lib/offPeriods.js`: `ILL_WHAT`, `ILL_HIT`, labels, `describePeriod(p, today,
   detail)` taking the optional detail, `splitLocalNotes(periods, details)` and `hasLocalNotes` for
   §4, `pruneDetails` for orphans.
-- **Hook:** `useOffPeriods` gains `details`, `setDetail(id, detail)`; `addPeriod` puts an Ill or
-  Injured note in the detail; `deletePeriod` drops the period's detail too.
+- **Hook:** `useOffPeriods` gains `details`; `addPeriod` and `editPeriod` put an Ill or Injured note in
+  the detail (`splitForm`); `deletePeriod` drops the period's detail too.
 - **Orphans** (a period deleted on another device) are pruned only after the cloud merge on sign-in,
   never on a cold load, so a slow sync cannot wipe details for periods that are still arriving.
 

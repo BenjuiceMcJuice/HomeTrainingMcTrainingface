@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   OFF_KINDS, offKindLabel, isOngoing, periodsSince, periodDays, describePeriod, periodProblem, shortDate,
-  isLocalKind, cleanDetail, periodNote, detailLabels, splitLocalNotes, hasLocalNotes, pruneDetails,
+  isLocalKind, cleanDetail, periodNote, detailLabels, splitLocalNotes, hasLocalNotes, pruneDetails, splitForm,
 } from '../offPeriods'
 
 const T = '2026-12-18'
@@ -97,5 +97,26 @@ describe('illness detail, kept on the device', () => {
 
   it('drops details whose period is gone', () => {
     expect(pruneDetails([{ id: 'a' }], { a: flu, z: flu })).toEqual({ a: flu })
+  })
+})
+
+describe('what the form saves', () => {
+  const form = { kind: 'ill', start: '2026-11-24', end: '2026-12-14', note: ' Flu then bronchitis ', what: 'flu', hit: 'stopped' }
+
+  it('keeps an illness off the period that is synced', () => {
+    expect(splitForm(form)).toEqual({
+      period: { kind: 'ill', start: '2026-11-24', end: '2026-12-14', note: null },
+      detail: { what: 'flu', hit: 'stopped', note: 'Flu then bronchitis' },
+    })
+    expect(splitForm({ ...form, kind: 'injured' }).detail).toEqual({ what: null, hit: null, note: 'Flu then bronchitis' })
+  })
+
+  it('leaves nothing on the device for a kind whose note is synced', () => {
+    const away = splitForm({ ...form, kind: 'away', end: null, note: 'Skiing' })
+    expect(away).toEqual({ period: { kind: 'away', start: '2026-11-24', end: null, note: 'Skiing' }, detail: null })
+  })
+
+  it('says one day, not one days', () => {
+    expect(describePeriod({ kind: 'away', start: '2026-12-10', end: '2026-12-10' }, T)).toMatch(/ 1 day$/)
   })
 })
