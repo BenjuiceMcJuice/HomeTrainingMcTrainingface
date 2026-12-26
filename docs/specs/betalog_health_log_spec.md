@@ -257,8 +257,8 @@ characters). An open period shows *End today*; any period can be deleted (tap th
 The card lists the last year's periods, newest first.
 
 An **Ill** period can also say what it was (Cold · Flu / fever · COVID · Stomach · Chest · Other)
-and how it hit (Trained through it · Couldn't train), both optional; an Ill or Injured row can be
-tapped to add or change these and the note later. Those details, and the note of an Ill or Injured
+and how it hit (Trained through it · Couldn't train), both optional; any row can be tapped to
+change its kind, dates, details or note later. Those details, and the note of an Ill or Injured
 period, stay on the device: the illness detail spec.
 
 **Data:** `offPeriods: OffPeriod[]` on the user document, synced like the drink log —

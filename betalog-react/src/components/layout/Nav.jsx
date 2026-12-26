@@ -77,7 +77,10 @@ var Logo = function () {
 /**
  * The header (mobile) and the top nav (desktop). Both are plain children of the
  * app shell in `App.jsx` — a full-height column in which only `<main>` scrolls
- * — so neither needs `sticky`: the page moves underneath them, they stay put.
+ * — so neither needs `sticky` to stay put. They have it for iOS 26 and later,
+ * which blurs the top of an installed web app, status bar and header both,
+ * unless a solid sticky or fixed bar is at the edge (BTL-B197). Keep the
+ * background opaque.
  * The bottom tabs are `BottomTabs`, rendered by the shell *after* `<main>`.
  *
  * No z-index on any shell row (BTL-B128). A flex item with a z-index is a
@@ -94,7 +97,7 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
   return (
     <>
       {/* Top header — mobile */}
-      <header className="shrink-0 flex items-center justify-between px-4 py-3 md:hidden"
+      <header className="sticky top-0 shrink-0 flex items-center justify-between px-4 py-3 md:hidden"
         style={{ background: '#ffffff', borderBottom: '1px solid rgba(0,0,0,0.08)', paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
         <Logo />
         <div className="flex items-center gap-1">
@@ -125,7 +128,7 @@ export default function Nav({ onSettingsClick, onFriendsClick, onHelpClick }) {
       </header>
 
       {/* Top nav — desktop */}
-      <nav className="hidden md:flex shrink-0 items-center gap-1 px-4 py-2"
+      <nav className="sticky top-0 hidden md:flex shrink-0 items-center gap-1 px-4 py-2"
         style={{ background: '#ffffff', borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
         <Logo />
         <div className="ml-4 flex gap-1 flex-1">

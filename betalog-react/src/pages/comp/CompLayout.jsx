@@ -9,14 +9,15 @@ import { STATUS_LABEL, STATUS_COLOUR, COMP_GUIDE_URL, STAGES, compPhase } from '
  *
  * Same app, same sign-in, same data; a header of its own. The main app's
  * bottom tabs are hidden on these routes (App.jsx), so a phone at the wall
- * sees the comp and nothing else, and a QR code on a poster lands here.
+ * sees the comp and nothing else, and a QR code on a poster lands here. The
+ * header is opaque for iOS, as in `Nav` (BTL-B197).
  */
 export default function CompLayout() {
   return (
     <div className="min-h-full bg-[#eceef3] text-[#1a1d2e]">
       <header
         className="sticky top-0 z-40 flex items-center justify-between px-4 py-3"
-        style={{ background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(0,0,0,0.08)' }}
+        style={{ background: '#ffffff', borderBottom: '1px solid rgba(0,0,0,0.08)' }}
       >
         <Link to="/" className="flex items-center gap-1 text-[#6b7189] text-xs font-bold uppercase tracking-wide" style={barlow}>
           <ArrowLeft size={14} /> BetaLog

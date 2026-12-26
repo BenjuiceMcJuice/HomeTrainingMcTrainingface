@@ -72,7 +72,9 @@
 // weight chart (BTL-B189).
 // v116 -> v117: answering the mood notification goes on to the Dashboard (BTL-B195).
 // v117 -> v118: tapping a notification no longer closes a running hang timer (BTL-B194).
-var CACHE_NAME = 'betalog-v118'
+// v118 -> v119: an off period can be edited, and the header stays clear of the iOS fade
+// (BTL-B196, B197).
+var CACHE_NAME = 'betalog-v119'
 
 // Cache app shell on install — and the hashed scripts and styles index.html
 // names. The page can go on running the old bundle for a while after this
